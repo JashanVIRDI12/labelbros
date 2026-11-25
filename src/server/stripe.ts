@@ -62,6 +62,28 @@ function cadShipping(cents: number): Stripe.Checkout.SessionCreateParams.Shippin
   return undefined;
 }
 
+/**
+ * The cart's own shipping price (lib/shipping.ts) as Checkout's only option, and where it may ship:
+ * Canada for CAD orders, the one country the customer chose for USD orders. Shipping is taxed like
+ * the goods (GST/HST follows the parcel), so it carries Stripe's shipping tax code.
+ */
+export function quotedShipping(q: { label: string; price: number; currency: "cad" | "usd" }, country: string) {
+  return {
+    shipping_address_collection: { allowed_countries: [(q.currency === "cad" ? "CA" : country) as Country] },
+    shipping_options: [
+      {
+        shipping_rate_data: {
+          display_name: q.label.slice(0, 100),
+          type: "fixed_amount" as const,
+          fixed_amount: { amount: Math.round(q.price * 100), currency: q.currency },
+          tax_behavior: "exclusive" as const,
+          tax_code: "txcd_92010001",
+        },
+      },
+    ],
+  } satisfies Partial<Stripe.Checkout.SessionCreateParams>;
+}
+
 /** Start a Stripe Checkout for a saved order or sample kit; returns the page to send them to. */
 type Item = { name: string; description: string; cents: number; quantity?: number };
 

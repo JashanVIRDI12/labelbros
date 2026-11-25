@@ -1,8 +1,9 @@
 import "server-only";
 import { after } from "next/server";
 import type Stripe from "stripe";
+import { shippingDiffers } from "@/lib/shipping";
 import { env } from "./env";
-import { filesWithBytes, markInvoicePaid, markPaid } from "./inbox";
+import { addEvent, filesWithBytes, markInvoicePaid, markPaid } from "./inbox";
 import { confirmToCustomer, notifyShop, safely } from "./mail";
 import { paidDetails, paymentOfInvoice } from "./stripe";
 
@@ -24,14 +25,19 @@ export const adminUrl = (ref: string) => (env.siteUrl ? `${env.siteUrl}/admin/${
 /** A finished checkout: paid now (card), or nothing yet (a bank payment still on its way). */
 export async function completeCheckout(session: Stripe.Checkout.Session) {
   if (session.payment_status !== "paid" && session.payment_status !== "no_payment_required") return null;
-  const row = await markPaid(session.id, paidDetails(session));
+  const details = paidDetails(session);
+  const row = await markPaid(session.id, details);
   if (!row) return null;
+
+  // shipping was priced from the postal code given in the cart: if Stripe's address is in another zone, say so
+  const shipNote = shippingDiffers(row.details.ship_to, details.shipping?.address?.postal_code ?? null);
+  if (shipNote) await safely(() => addEvent(row.id, "stripe", "shipping zone differs", shipNote));
 
   later(async () => {
     const files = await filesWithBytes(row.id);
     await notifyShop(row, {
       adminUrl: adminUrl(row.ref),
-      headline: row.kind === "sample_kit" ? "Sample kit paid" : "New paid order",
+      headline: row.kind === "sample_kit" ? "Sample kit paid" : shipNote ? "New paid order: check shipping" : "New paid order",
       attachments: files.map((f) => ({ name: f.name, bytes: f.bytes })),
     });
   });

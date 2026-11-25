@@ -55,12 +55,22 @@ export function whatsappLink(text = "Hi Label Bros, I'd like a quote for labels.
 }
 
 /*
- * Online payment (Stripe Checkout) is on (2026-11-25, Stripe account verified): the cart offers
- * "Pay now" (Stripe) and "Order on WhatsApp". "Pay now" needs STRIPE_SECRET_KEY on the server (a
- * live key on the host), or it answers "offline". Set this to false to go back to WhatsApp-only
- * ordering: checkout then saves the order without charging and hands it to WhatsApp.
+ * Online payment (Stripe Checkout) is on (2026-11-25, Stripe account verified): the cart takes
+ * payment through Stripe ("Order on WhatsApp" beside it only with ORDER_ON_WHATSAPP). It needs
+ * STRIPE_SECRET_KEY on the server (a live key on the host), or it answers "offline". Set this to
+ * false to go back to WhatsApp-only ordering: checkout then saves the order without charging and
+ * hands it to WhatsApp.
  */
 export const PAY_ONLINE: boolean = true;
+
+/*
+ * With online payment on, also offer "Order on WhatsApp" at checkout (nothing charged, the order
+ * confirmed in a chat). Off since 2026-11-25: customers pay online only. While PAY_ONLINE is off,
+ * WhatsApp is the way to order whatever this says.
+ */
+export const ORDER_ON_WHATSAPP: boolean = false;
+/** Whether checkout can hand an order to WhatsApp: always without online payment, else by choice. */
+export const CHAT_ORDERS = !PAY_ONLINE || ORDER_ON_WHATSAPP;
 
 /*
  * What the site says while PAY_ONLINE is false (2026-11-25: the gateway is being set up and goes

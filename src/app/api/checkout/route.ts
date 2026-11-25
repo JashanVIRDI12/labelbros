@@ -3,13 +3,15 @@ import { INVOICE_MIN } from "@/lib/facts";
 import { BULK_FROM, FINISH_IDS, FORMAT_IDS, MATERIAL_IDS, SHAPE_IDS, sizeText, type FinishId, type FormatId, type MaterialId, type ShapeId } from "@/lib/options";
 import { priceIn } from "@/lib/pricing";
 import { checkLine, lineSummary, productBySlug, unitPriceUsd } from "@/lib/products";
-import { INVOICE_ON, PAY_ONLINE } from "@/lib/site";
+import { USD_COUNTRIES } from "@/lib/countries";
+import { cleanPostal, quoteShipping, type WeighLine } from "@/lib/shipping";
+import { CHAT_ORDERS, INVOICE_ON, PAY_ONLINE } from "@/lib/site";
 import { env, ready } from "@/server/env";
 import { retrying } from "@/server/db";
 import { createSubmission, setSession } from "@/server/inbox";
 import { notifyShop } from "@/server/mail";
 import { clientIp, ipHash, rateLimit, reply, sameOrigin, siteOrigin } from "@/server/security";
-import { createCheckout } from "@/server/stripe";
+import { createCheckout, quotedShipping } from "@/server/stripe";
 import { checkFile, cleanName, currencySchema, fieldErrors, person } from "@/server/validate";
 
 /*
@@ -17,9 +19,9 @@ import { checkFile, cleanName, currencySchema, fieldErrors, person } from "@/ser
  * each line's artwork as file_<line id>). Every line is checked against the product list and
  * priced here; the browser's prices are never used. Three ways it goes:
  *   card     one Stripe Checkout with a line per item (Stripe takes the address and phone)
- *   whatsapp chosen in the cart, or every order while online payment is off (PAY_ONLINE in
- *            lib/site.ts): saved as "Confirm on WhatsApp", nothing charged; the customer sends it
- *            on WhatsApp and the shop confirms it and how to pay
+ *   whatsapp chosen in the cart (only with ORDER_ON_WHATSAPP), or every order while online payment
+ *            is off (PAY_ONLINE in lib/site.ts): saved as "Confirm on WhatsApp", nothing charged;
+ *            the customer sends it on WhatsApp and the shop confirms it and how to pay
  *   invoice  (INVOICE_ON) business orders over INVOICE_MIN: saved as "Invoice requested" with the
  *            business's billing address and PO number; the shop checks the artwork and sends a
  *            Stripe invoice from the admin.
@@ -51,6 +53,9 @@ const customerSchema = z.object({
     .refine((v) => !v || /^\d{4}-\d{2}-\d{2}$/.test(v), "Pick a date."),
   currency: currencySchema,
   pay: z.enum(["card", "invoice", "whatsapp"]).catch("card"),
+  // where it ships, for the shipping price: a Canadian postal code (CAD) or a country (USD)
+  ship_postal: optional(10),
+  ship_country: optional(2).transform((v) => v?.toUpperCase()),
 });
 
 const billingSchema = z.object({
@@ -103,7 +108,8 @@ export async function POST(req: Request) {
   const c = customer.data;
   const cur = c.currency;
   const invoice = INVOICE_ON && c.pay === "invoice";
-  const mode = invoice ? "invoice" : PAY_ONLINE && c.pay === "card" ? "card" : "whatsapp";
+  // with WhatsApp orders off (ORDER_ON_WHATSAPP), every order pays online, whatever the request asks
+  const mode = invoice ? "invoice" : PAY_ONLINE && (c.pay === "card" || !CHAT_ORDERS) ? "card" : "whatsapp";
   if (mode === "card" && !ready.stripe()) return reply({ error: "offline" }, 503);
   const billing = invoice ? billingSchema.safeParse(fields) : null;
   if (billing && !billing.success) return reply({ error: "invalid", fields: fieldErrors(billing.error) }, 422);
@@ -119,6 +125,7 @@ export async function POST(req: Request) {
 
   // each line: a real product, possible choices, its price worked out here, its artwork
   const lines = [];
+  const weigh: WeighLine[] = [];
   const files: { name: string; bytes: Uint8Array }[] = [];
   let bytes = 0;
   for (const [i, l] of parsed.data.entries()) {
@@ -158,11 +165,22 @@ export async function POST(req: Request) {
       bulk: p.kind === "custom" && choice.qty >= BULK_FROM ? "yes" : undefined,
       notes: l.notes || undefined,
     });
+    weigh.push({ w: choice.w, h: choice.h, qty: choice.qty, packs: choice.packs, material: choice.material, deal: p.kind === "deal" });
   }
   const total = lines.reduce((n, l) => n + l.cents, 0);
   if (total < 50 || total > STRIPE_MAX) return reply({ error: "invalid", fields: { form: "This order is too large to pay online. Contact us and we invoice you." } }, 422);
   if (invoice && total < INVOICE_MIN * 100)
     return reply({ error: "invalid", fields: { form: `Pay by invoice is for orders of $${INVOICE_MIN} or more. Pay by card instead.` } }, 422);
+
+  // shipping, by distance and weight (lib/shipping.ts), worked out again here: a card order needs a place to ship
+  const country = cur === "usd" ? (c.ship_country ?? "") : "CA";
+  const postal = cur === "cad" && c.ship_postal ? (cleanPostal(c.ship_postal) ?? undefined) : undefined;
+  const quote = quoteShipping({ currency: cur, subtotal: total / 100, lines: weigh, postal, country });
+  if (mode === "card") {
+    if (cur === "cad" && !quote) return reply({ error: "invalid", fields: { ship_postal: "Add the postal code it ships to, for the shipping price." } }, 422);
+    const shipsThere = (USD_COUNTRIES as readonly string[]).includes(country) && (!env.shipCountriesUsd.length || env.shipCountriesUsd.includes(country));
+    if (cur === "usd" && (!quote || !shipsThere)) return reply({ error: "invalid", fields: { ship_country: country && !shipsThere ? "We don't ship there from the site yet. Contact us for a quote." : "Pick the country it ships to." } }, 422);
+  }
 
   const ip = ipHash(clientIp(req.headers));
   const limits = await retrying(() => Promise.all([rateLimit(`checkout:${ip}`, 10, 600), rateLimit("checkout:all", 150, 600)]));
@@ -189,6 +207,11 @@ export async function POST(req: Request) {
       bulk: lines.some((l) => l.bulk) ? "yes" : undefined,
       payment: mode,
       billing: b,
+      // what shipping was charged for: the place given in the cart, its zone, the estimated weight
+      ship_to:
+        quote && mode === "card"
+          ? { place: cur === "cad" ? (postal ?? "Canada") : country, zone: quote.zone, charged: `${quote.label}, $${quote.price} ${quote.currency.toUpperCase()}`, weight: `${quote.kg} kg (estimate)`, kg: quote.kg, free: quote.free }
+          : undefined,
       source: "shop",
     },
   };
@@ -218,7 +241,7 @@ export async function POST(req: Request) {
       s,
       lines.map((l) => ({ name: l.product, description: l.summary, cents: l.unit_cents, quantity: l.packs })),
       siteOrigin(req),
-      {},
+      quote ? quotedShipping(quote, country) : {},
       { path: "/cart", hash: "" },
     );
     await retrying(() => setSession(s.id, session.id));

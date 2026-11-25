@@ -4,7 +4,7 @@ import { ProductThumb } from "@/components/store/ProductMedia";
 import { PROOF, SHIPPING } from "@/lib/facts";
 import { BULK_FROM } from "@/lib/options";
 import { DEALS, LABEL_PRODUCTS, SAMPLE_PACK, STICKER_PRODUCTS, type Product } from "@/lib/products";
-import { ORDERING, PAY_ONLINE } from "@/lib/site";
+import { CHAT_ORDERS, ORDERING, PAY_ONLINE } from "@/lib/site";
 import { Arrow } from "./Arrow";
 import { HeaderScroll } from "./HeaderScroll";
 import { Logo } from "./Logo";
@@ -24,7 +24,7 @@ const PROMISES = [
   PROOF,
   `Bulk pricing from ${BULK_FROM.toLocaleString("en-CA")} labels`,
   SHIPPING,
-  PAY_ONLINE ? "Pay online or order on WhatsApp" : ORDERING.bar,
+  PAY_ONLINE ? (CHAT_ORDERS ? "Pay online or order on WhatsApp" : "Pay online: card, Apple Pay or Google Pay") : ORDERING.bar,
 ];
 
 function MenuLink({ p }: { p: Product }) {

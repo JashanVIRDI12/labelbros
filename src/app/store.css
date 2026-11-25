@@ -707,9 +707,11 @@
     transform: translateY(-84px);
   }
 }
-/* the cart is a checkout: nothing floats over its form, or over what's next once the order is placed */
+/* the cart is a checkout: nothing floats over its form, or over what's next once the order is placed;
+   nor over a proof's "Approve and print" (the page has its own contact line) */
 body:has(.cart-pay) .qc,
-body:has(.placed) .qc {
+body:has(.placed) .qc,
+body:has(.proof-grid) .qc {
   display: none;
 }
 

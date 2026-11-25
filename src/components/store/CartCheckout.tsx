@@ -15,18 +15,21 @@ import { useCurrency } from "@/lib/currency";
 import { sendMail } from "@/lib/emailjs";
 import { CALL, CHECK, INVOICE_DAYS, INVOICE_MIN, PROOF, SHIPS_LONG, money } from "@/lib/facts";
 import { EMAIL } from "@/lib/forms";
+import { USD_COUNTRIES } from "@/lib/countries";
 import { forgetPlaced, orderChat, orderMessage, rememberPlaced, usePlaced, type Placed } from "@/lib/order-message";
-import { INVOICE_ON, ORDERING, PAY_ONLINE } from "@/lib/site";
+import { productBySlug } from "@/lib/products";
+import { cleanPostal, quoteShipping, shipsFree } from "@/lib/shipping";
+import { CHAT_ORDERS, INVOICE_ON, ORDERING, PAY_ONLINE } from "@/lib/site";
 import { useUrlFlag } from "@/lib/use-url-flag";
 import { CartLines, FreeShip, linePrice, usable } from "./CartDrawer";
 
 /*
  * The cart page: the lines on the left; on the right who it's for and how to pay.
  *   Card     name, email, phone, then Stripe's checkout (Stripe takes the address and the card).
- *            Only while PAY_ONLINE (lib/site.ts) is on.
+ *            Only while PAY_ONLINE (lib/site.ts) is on; then the only way, unless ORDER_ON_WHATSAPP.
  *   WhatsApp the order is saved and nothing is charged, then the page shows what's next and a
  *            button that opens WhatsApp with the order typed out. The only way while PAY_ONLINE
- *            is off (then there is no choice to make), one of two once it is on.
+ *            is off (then there is no choice to make); beside card only with ORDER_ON_WHATSAPP.
  *   Invoice  (INVOICE_ON) business orders of INVOICE_MIN or more: the business, billing address
  *            and PO number; nothing is charged now, and we email a proof and a Stripe invoice.
  * Each line's artwork goes with the order; the server prices everything again.
@@ -55,9 +58,18 @@ export function CartCheckout() {
   const subtotal = lines.reduce((n, l) => n + linePrice(l, cur), 0);
   const canInvoice = INVOICE_ON && subtotal >= INVOICE_MIN;
   const invoice = pay === "invoice" && canInvoice;
-  // on to WhatsApp after placing: the WhatsApp choice, or every order while online payment is off
-  const chat = !invoice && (pay === "whatsapp" || !PAY_ONLINE);
-  const choices = Number(PAY_ONLINE) + 1 + Number(INVOICE_ON);
+  // on to WhatsApp after placing: the WhatsApp choice (when offered), or every order while online payment is off
+  const chat = !invoice && CHAT_ORDERS && (pay === "whatsapp" || !PAY_ONLINE);
+  const choices = Number(PAY_ONLINE) + Number(CHAT_ORDERS) + Number(INVOICE_ON);
+
+  // shipping by distance and weight (lib/shipping.ts): a postal code in Canada, a country elsewhere
+  const [postal, setPostal] = useState("");
+  const [country, setCountry] = useState("US");
+  const card = !invoice && !chat;
+  const needsPostal = card && cur === "cad" && !shipsFree(cur, subtotal);
+  const weigh = lines.map((l) => ({ w: l.w, h: l.h, qty: l.qty, packs: l.packs, material: l.material, deal: productBySlug(l.slug)?.kind === "deal" }));
+  const quote = card ? quoteShipping({ currency: cur, subtotal, lines: weigh, postal: cleanPostal(postal) ?? undefined, country }) : null;
+  const shipCost = quote?.price ?? 0;
 
   async function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -68,6 +80,8 @@ export function CartCheckout() {
     if (!v("name")) errs.name = "Tell us your name.";
     if (!EMAIL.test(v("email"))) errs.email = "We need your email to send your proof.";
     if (!/\d(?:\D*\d){6}/.test(v("phone"))) errs.phone = "We need a phone number to call you about your design.";
+    if (needsPostal && !cleanPostal(v("ship_postal"))) errs.ship_postal = "Add the postal code it ships to, for the shipping price.";
+    if (card && cur === "usd" && !v("ship_country")) errs.ship_country = "Pick the country it ships to.";
     if (invoice) {
       if (!v("company")) errs.company = "Which business is it for?";
       if (!v("line1")) errs.line1 = "Add the street address.";
@@ -176,7 +190,18 @@ export function CartCheckout() {
     );
 
   const busy = status === "paying" || status === "sending";
-  const shipping = invoice ? "Added to your invoice" : cur === "cad" && subtotal >= 100 ? "Free" : chat ? "Confirmed on WhatsApp" : "Worked out at checkout";
+  const shipping = invoice
+    ? "Added to your invoice"
+    : shipsFree(cur, subtotal)
+      ? "Free"
+      : chat
+        ? "Confirmed on WhatsApp"
+        : quote
+          ? money(quote.price, cur)
+          : cur === "cad"
+            ? "Add your postal code"
+            : "Pick your country";
+  const total = subtotal + shipCost;
 
   return (
     <>
@@ -221,13 +246,15 @@ export function CartCheckout() {
                     </span>
                   </label>
                 )}
-                <label className="pay-opt" data-checked={chat || undefined}>
-                  <input type="radio" name="pay-method" checked={chat} onChange={() => setPay("whatsapp")} />
-                  <span>
-                    <b>Order on WhatsApp</b>
-                    <small>Nothing charged now: we confirm your order and how to pay in a chat</small>
-                  </span>
-                </label>
+                {CHAT_ORDERS && (
+                  <label className="pay-opt" data-checked={chat || undefined}>
+                    <input type="radio" name="pay-method" checked={chat} onChange={() => setPay("whatsapp")} />
+                    <span>
+                      <b>Order on WhatsApp</b>
+                      <small>Nothing charged now: we confirm your order and how to pay in a chat</small>
+                    </span>
+                  </label>
+                )}
                 {INVOICE_ON && (
                   <label className="pay-opt" data-checked={invoice || undefined} data-disabled={!canInvoice || undefined}>
                     <input type="radio" name="pay-method" checked={invoice} disabled={!canInvoice} onChange={() => setPay("invoice")} />
@@ -295,6 +322,31 @@ export function CartCheckout() {
             <Honeypot />
 
             <ShipTo className="cart-ship" />
+            {needsPostal && (
+              <Field id="co-ship-postal" label="Postal code it ships to" error={errors.ship_postal} hint="Shipping is priced by distance from our shop in Caledon, Ontario.">
+                <input
+                  id="co-ship-postal"
+                  name="ship_postal"
+                  autoComplete="shipping postal-code"
+                  maxLength={7}
+                  value={postal}
+                  onChange={(e) => setPostal(e.target.value.toUpperCase())}
+                  aria-invalid={!!errors.ship_postal}
+                  aria-describedby={describedBy("co-ship-postal", errors.ship_postal, "Shipping is priced by distance from our shop in Caledon, Ontario.")}
+                />
+              </Field>
+            )}
+            {card && cur === "usd" && (
+              <Field id="co-ship-country" label="Country it ships to" error={errors.ship_country}>
+                <select id="co-ship-country" name="ship_country" autoComplete="shipping country" value={country} onChange={(e) => setCountry(e.target.value)} aria-invalid={!!errors.ship_country} aria-describedby={describedBy("co-ship-country", errors.ship_country)}>
+                  {countryOptions().map((c) => (
+                    <option key={c.id} value={c.id}>
+                      {c.name}
+                    </option>
+                  ))}
+                </select>
+              </Field>
+            )}
 
             <dl className="cart-sum">
               <div>
@@ -302,13 +354,13 @@ export function CartCheckout() {
                 <dd>{money(subtotal, cur)}</dd>
               </div>
               <div>
-                <dt>Shipping</dt>
+                <dt>{quote && !quote.free ? quote.label : "Shipping"}</dt>
                 <dd>{shipping}</dd>
               </div>
               <div className="cart-sum-total">
                 <dt>Total</dt>
                 <dd>
-                  {money(subtotal, cur)} <small>{cur.toUpperCase()}</small>
+                  {money(total, cur)} <small>{cur.toUpperCase()}</small>
                 </dd>
               </div>
             </dl>
@@ -325,7 +377,7 @@ export function CartCheckout() {
                     ? "Request invoice"
                     : chat
                       ? "Place order"
-                      : `Pay ${money(subtotal, cur)} ${cur.toUpperCase()}`}
+                      : `Pay ${money(total, cur)} ${cur.toUpperCase()}`}
               <Arrow />
             </button>
             <ul className="buy-trust">
@@ -345,6 +397,16 @@ export function CartCheckout() {
       </div>
     </>
   );
+}
+
+/** The countries an order in USD can ship to, by name, the United States first. */
+let countryList: { id: string; name: string }[] | null = null;
+function countryOptions() {
+  if (countryList) return countryList;
+  const names = typeof Intl.DisplayNames === "function" ? new Intl.DisplayNames(["en"], { type: "region" }) : null;
+  const all = USD_COUNTRIES.map((id) => ({ id, name: names?.of(id) ?? id }));
+  countryList = [all.find((c) => c.id === "US")!, ...all.filter((c) => c.id !== "US").sort((a, b) => a.name.localeCompare(b.name, "en"))];
+  return countryList;
 }
 
 function CartTitle({ text }: { text: string }) {

@@ -50,6 +50,8 @@ export function TrackForm() {
       requestAnimationFrame(() => result.current?.focus());
       return;
     }
+    // a failed lookup clears the last result, so it isn't read as the answer to this one
+    setOrder(null);
     setStatus("error");
     // no answer from a tracking server at all (offline, or a host that serves only pages)
     const noServer = body.error === "offline" || (!body.error && !body.fields);

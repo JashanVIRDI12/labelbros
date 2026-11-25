@@ -46,11 +46,8 @@ await Promise.all([
         const found = endpoints.data.find((x) => x.url === expected && x.status === "enabled" && (x.enabled_events.includes("*") || WEBHOOK_EVENTS.every((t) => x.enabled_events.includes(t))));
         report(Boolean(found && value("STRIPE_WEBHOOK_SECRET").startsWith("whsec_") && value("STRIPE_WEBHOOK_SECRET_SOURCE") !== "cli"), "Public webhook", found ? "Endpoint enabled with the required events; use its Dashboard signing secret." : `Register your public /api/stripe/webhook endpoint with its ${WEBHOOK_EVENTS.length} events; add its signing secret.`);
       }
-      for (const [name, currency] of [["STRIPE_SHIPPING_RATE_ID", "cad"], ["STRIPE_SHIPPING_RATE_ID_USD", "usd"]]) {
-        if (!value(name)) { report(false, `${currency.toUpperCase()} shipping`, `Set ${name} after choosing your shipping charge.`); continue; }
-        const rate = await st.shippingRates.retrieve(value(name));
-        report(rate.active && rate.fixed_amount?.currency === currency, `${currency.toUpperCase()} shipping`, rate.active && rate.fixed_amount?.currency === currency ? "Active rate in the correct currency." : "Rate is inactive or uses the wrong currency.");
-      }
+      // cart orders are priced by the site itself (src/lib/shipping.ts: distance zone and weight); no Stripe rates needed
+      report(true, "Shipping", "Priced by the site by distance and weight (src/lib/shipping.ts); free in Canada over $100.");
       const tax = await st.tax.settings.retrieve();
       const registrations = await st.tax.registrations.list({ status: "active", limit: 100 });
       const taxReady = tax.status === "active" && registrations.data.length > 0;

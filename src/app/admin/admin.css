@@ -327,6 +327,44 @@
   grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
   gap: 8px;
 }
+/* ready-to-send messages: a step per row, its text folded away, WhatsApp and email beside it */
+.adm-msg-lead {
+  margin: 0 0 12px;
+  font-size: 14px;
+}
+.adm-msgs {
+  display: grid;
+  gap: 8px;
+}
+.adm-msgs li {
+  display: grid;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 1.5px solid var(--line);
+  border-radius: 10px 10px 2px 10px;
+}
+.adm-msgs li[data-now] {
+  border-color: var(--ink);
+}
+.adm-msgs summary {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 32px;
+  cursor: pointer;
+}
+.adm-msg-text {
+  margin: 8px 0 0;
+  font-size: 14px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+.adm-msg-btns {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+  gap: 8px;
+}
 /* a job we design: a small yellow flag */
 .adm-flag {
   justify-self: start;

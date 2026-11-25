@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { headers } from "next/headers";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { requireAdmin } from "@/server/auth";
@@ -7,6 +8,7 @@ import { INVOICE_DAYS } from "@/lib/facts";
 import { KIND_LABEL, STATUSES, counts, getJob, listProofs, nextStatus, statusLabel, type Kind } from "@/server/inbox";
 import { changeStatus, saveNotes, sendOrderInvoice, sendProof } from "../actions";
 import { dateTime, money } from "../format";
+import { customerMessages, mailLink, waLink } from "../messages";
 import { AdminShell, Due, SpecGlyph, StatusMark, specOf, type Section } from "../ui";
 
 /*
@@ -95,6 +97,17 @@ async function Job({ params, searchParams }: { params: Params; searchParams: Sea
   const message = str(d.message);
   const theirNotes = str(d.notes);
   const design = d.design_for_them === "yes" || str(d.artwork) === "Design it for me";
+
+  // ready-to-send messages for each step, from the shop's own WhatsApp or mailbox
+  const h = await headers();
+  const site = env.siteUrl || `${(h.get("x-forwarded-proto") ?? (env.isProd ? "https" : "http")).split(",")[0]}://${(h.get("x-forwarded-host") ?? h.get("host") ?? "").split(",")[0]}`;
+  const liveProof = proofs.find((pr) => pr.status !== "replaced");
+  const unpaid = ["whatsapp", "pending_payment", "invoice_requested", "invoiced"].includes(s.status);
+  const messages = customerMessages(
+    { ref: s.ref, kind: s.kind, status: s.status, name: s.name, email: s.email, phone: s.phone, summary: s.summary, amount: money(s.amount_cents, s.currency), paid: Boolean(s.paid_at) || !unpaid },
+    liveProof ? `${site}/proof/${liveProof.token}` : null,
+  );
+  const chat = waLink(s.phone, `Hi ${s.name.split(" ")[0] || "there"}, it's Label Bros about your ${s.kind === "order" || s.kind === "sample_kit" ? "order" : "message"} ${s.ref}.`);
 
   return (
     <AdminShell
@@ -505,6 +518,11 @@ async function Job({ params, searchParams }: { params: Params; searchParams: Sea
                   Call
                 </a>
               )}
+              {chat && (
+                <a href={chat} target="_blank" rel="noopener noreferrer" className="adm-btn">
+                  WhatsApp
+                </a>
+              )}
               {s.email && (
                 <a href={`mailto:${s.email}?subject=${subject}`} className={`adm-btn${s.phone ? "" : " adm-btn-primary"}`}>
                   Reply by email
@@ -512,6 +530,44 @@ async function Job({ params, searchParams }: { params: Params; searchParams: Sea
               )}
             </div>
           </section>
+
+          {messages.length > 0 && (
+            <section className="adm-panel" id="messages" aria-labelledby="msg-title">
+              <div className="adm-panel-head">
+                <h2 id="msg-title">Message the customer</h2>
+              </div>
+              <p className="adm-muted adm-msg-lead">Opens WhatsApp or your email with the message typed out. Check it, then press send.</p>
+              <ul className="adm-msgs">
+                {messages.map((m) => {
+                  const wa = waLink(s.phone, m.text);
+                  return (
+                    <li key={m.id} data-now={m.now || undefined}>
+                      <details>
+                        <summary>
+                          <b>{m.title}</b>
+                          {m.now && <span className="adm-flag">This step</span>}
+                        </summary>
+                        <p className="adm-msg-text">{m.text}</p>
+                      </details>
+                      <span className="adm-msg-btns">
+                        {wa && (
+                          <a href={wa} target="_blank" rel="noopener noreferrer" className={`adm-btn${m.now ? " adm-btn-primary" : ""}`} aria-label={`${m.title} on WhatsApp`}>
+                            WhatsApp
+                          </a>
+                        )}
+                        {s.email && (
+                          <a href={mailLink(s.email, `Your Label Bros order ${s.ref}: ${m.title.toLowerCase()}`, m.text)} className={`adm-btn${m.now && !wa ? " adm-btn-primary" : ""}`} aria-label={`${m.title} by email`}>
+                            Email
+                          </a>
+                        )}
+                      </span>
+                    </li>
+                  );
+                })}
+              </ul>
+              {s.phone && !chat && <p className="adm-muted">The phone number can&apos;t be used for WhatsApp: add the country code in the chat.</p>}
+            </section>
+          )}
 
           {(s.amount_cents != null || ship) && (
             <section className="adm-panel" aria-labelledby="money-title">
