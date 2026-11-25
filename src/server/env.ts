@@ -1,4 +1,5 @@
 import "server-only";
+import { publicUrl } from "@/lib/site";
 
 /*
  * Every server setting, read in one place. Nothing here reaches the browser. Each part of the
@@ -20,8 +21,13 @@ export const env = {
   dbPoolMax: num("DATABASE_POOL_MAX", 5),
   /** Prepared statements (one round trip per query). "false" only for poolers without them. */
   dbPrepare: str("DATABASE_PREPARE") !== "false",
-  /** How long an unused connection stays open, in seconds (reconnecting is the slow part). */
-  dbIdleSeconds: num("DATABASE_IDLE_SECONDS", 300),
+  /**
+   * How long an unused connection stays open, in seconds (reconnecting is the slow part). Under
+   * Neon's five minutes: a database that sleeps after 5 idle minutes drops connections held longer.
+   */
+  dbIdleSeconds: num("DATABASE_IDLE_SECONDS", 240),
+  /** The database plan's storage, in MB (Neon's free plan: 512), for the admin's warning when it fills. */
+  dbLimitMb: num("DATABASE_LIMIT_MB", 512),
 
   stripeSecretKey: str("STRIPE_SECRET_KEY"),
   stripeWebhookSecret: str("STRIPE_WEBHOOK_SECRET"),
@@ -56,7 +62,8 @@ export const env = {
   /** The largest artwork file accepted, in MB (Vercel caps a request at 4.5 MB). */
   maxUploadMb: num("MAX_UPLOAD_MB", 4),
 
-  siteUrl: str("NEXT_PUBLIC_SITE_URL").replace(/\/$/, ""),
+  /** The public address (a localhost value is ignored: links then follow the request's own address). */
+  siteUrl: publicUrl(str("NEXT_PUBLIC_SITE_URL")),
   isProd: process.env.NODE_ENV === "production",
 };
 

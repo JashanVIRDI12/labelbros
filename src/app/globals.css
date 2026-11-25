@@ -37,7 +37,8 @@
   --text-16: 1rem;
   --text-18: 1.125rem;
   --text-20: 1.25rem;
-  --text-hero: clamp(3.4rem, min(9.6vw, 17.5svh), 10.5rem);
+  /* "Print your brand." is 11.7× the type size wide: 7.8vw keeps it on one line (2026-11-23) */
+  --text-hero: clamp(3rem, min(7.8vw, 17.5svh), 9.5rem);
 
   --radius-*: initial;
   --radius-sm: 4px;
@@ -284,20 +285,11 @@ body {
 /* ---------- Logo: the wordmark as a die-cut label ---------- */
 
 .logo {
-  position: relative;
-  display: inline-flex;
-  flex-direction: column;
-  padding: 7px 11px 6px;
-  border-radius: 9px 9px 2px 9px;
-  background: var(--color-signal);
-  color: var(--color-ink);
-  box-shadow: 0 0 0 3px var(--color-liner);
-  font-size: 15px;
-  font-weight: 900;
-  font-stretch: 125%;
-  line-height: 0.86;
-  letter-spacing: -0.02em;
-  text-transform: uppercase;
+  display: block;
+  flex: none;
+  width: 100px;
+  height: auto;
+  aspect-ratio: 5 / 3;
   transform: rotate(-4deg);
   transition: transform 0.5s var(--ease-out);
 }
@@ -311,6 +303,12 @@ body {
 }
 .logo-link:focus-visible {
   outline-offset: 8px;
+}
+
+@media (max-width: 767px) {
+  .logo {
+    width: 90px;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

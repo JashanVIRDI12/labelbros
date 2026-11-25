@@ -1,4 +1,5 @@
 import "server-only";
+import { randomUUID } from "node:crypto";
 import { db, json } from "./db";
 import { newRef } from "./security";
 
@@ -21,6 +22,8 @@ export const KIND_LABEL: Record<Kind, string> = {
 export const STATUSES: Record<Kind, { id: string; label: string }[]> = {
   order: [
     { id: "pending_payment", label: "Awaiting payment" },
+    // placed while online payment is off (PAY_ONLINE): the customer sends it on WhatsApp
+    { id: "whatsapp", label: "Confirm on WhatsApp" },
     { id: "invoice_requested", label: "Invoice requested" },
     { id: "invoiced", label: "Invoice sent" },
     { id: "paid", label: "Paid: check artwork" },
@@ -33,6 +36,7 @@ export const STATUSES: Record<Kind, { id: string; label: string }[]> = {
     { id: "cancelled", label: "Cancelled" },
     { id: "refunded", label: "Refunded" },
     { id: "abandoned", label: "Checkout abandoned" },
+    { id: "payment_failed", label: "Payment failed" },
   ],
   sample_kit: [
     { id: "pending_payment", label: "Awaiting payment" },
@@ -41,6 +45,7 @@ export const STATUSES: Record<Kind, { id: string; label: string }[]> = {
     { id: "done", label: "Done" },
     { id: "refunded", label: "Refunded" },
     { id: "abandoned", label: "Checkout abandoned" },
+    { id: "payment_failed", label: "Payment failed" },
   ],
   quote: [
     { id: "new", label: "New" },
@@ -62,7 +67,7 @@ export const STATUSES: Record<Kind, { id: string; label: string }[]> = {
 };
 
 /** Statuses that need someone to act: shown first and counted on the inbox. */
-export const TODO = ["paid", "new", "approved", "invoice_requested", "changes"];
+export const TODO = ["whatsapp", "paid", "new", "approved", "invoice_requested", "changes"];
 
 export const statusLabel = (kind: Kind, status: string) =>
   STATUSES[kind].find((s) => s.id === status)?.label ?? status;
@@ -209,17 +214,115 @@ export async function markAbandoned(sessionId: string) {
     insert into events (submission_id, actor, action) select id, 'stripe', 'checkout expired' from u`;
 }
 
-export async function markRefunded(paymentIntent: string, amount: string) {
+/* ---------- Payments after checkout (Stripe webhooks) ---------- */
+
+const money = (cents: number, currency: string) => `$${(cents / 100).toFixed(2)} ${currency.toUpperCase()}`;
+
+/** Checkout finished with a payment that clears later (a bank debit): noted, the order still waits. */
+export async function notePaymentProcessing(sessionId: string) {
   const sql = await db();
   await sql`
+    insert into events (submission_id, actor, action, detail)
+    select id, 'stripe', 'payment processing', 'A bank payment: Stripe confirms it in a few days'
+    from submissions where stripe_session_id = ${sessionId} and status = 'pending_payment'`;
+}
+
+/** A delayed payment that failed: the order stops at "Payment failed" (once). Returns the row if this call moved it. */
+export async function markPaymentFailed(sessionId: string) {
+  const sql = await db();
+  const [row] = await sql<Submission[]>`
     with u as (
-      update submissions set status = 'refunded', updated_at = now()
-      where stripe_payment_intent = ${paymentIntent} returning id
+      update submissions set status = 'payment_failed', updated_at = now()
+      where stripe_session_id = ${sessionId} and status = 'pending_payment'
+      returning *
+    ),
+    e as (insert into events (submission_id, actor, action) select id, 'stripe', 'payment failed' from u)
+    select * from u`;
+  return row ?? null;
+}
+
+export async function getByPaymentIntent(paymentIntent: string) {
+  const sql = await db();
+  const [row] = await sql<Submission[]>`select * from submissions where stripe_payment_intent = ${paymentIntent}`;
+  return row ?? null;
+}
+
+/** The order a Stripe invoice was sent for (the invoice it carries now). */
+export async function getByInvoice(invoiceId: string) {
+  const sql = await db();
+  const [row] = await sql<Submission[]>`select * from submissions where kind = 'order' and details->'invoice'->>'id' = ${invoiceId}`;
+  return row ?? null;
+}
+
+/** Remember the payment behind an order (an invoice's), so refunds and disputes find it next time. */
+export async function setPaymentIntent(id: string, paymentIntent: string) {
+  const sql = await db();
+  await sql`update submissions set stripe_payment_intent = ${paymentIntent} where id = ${id} and stripe_payment_intent is null`;
+}
+
+/**
+ * A refund made in Stripe. All of it back: the order moves to "Refunded". Part of it (shipping, a
+ * credit): written in the history, and the job stays where it is. `refundedCents` is the charge's
+ * running total, so the overview counts what was kept and a repeated event changes nothing.
+ */
+export async function recordRefund(id: string, r: { full: boolean; refundedCents: number; currency: string }) {
+  const sql = await db();
+  const [row] = await sql<Submission[]>`
+    with u as (
+      update submissions set updated_at = now(),
+        status = case when ${r.full}::boolean then 'refunded' else status end,
+        details = details || jsonb_build_object('refunded_cents', ${r.refundedCents}::int)
+      where id = ${id} and (status <> 'refunded' or not ${r.full}::boolean)
+        and coalesce((details->>'refunded_cents')::int, 0) <> ${r.refundedCents}::int
+      returning *
+    ),
+    e as (
+      insert into events (submission_id, actor, action, detail)
+      select id, 'stripe', ${r.full ? "refunded" : "partly refunded"}, ${`${money(r.refundedCents, r.currency)} refunded in all`} from u
     )
-    insert into events (submission_id, actor, action, detail) select id, 'stripe', 'refunded', ${amount} from u`;
+    select * from u`;
+  return row ?? null;
+}
+
+export type Dispute = { id: string; status: string; reason: string; amount_cents: number; currency: string; respond_by: string | null };
+
+/** A dispute (chargeback) on an order's payment, opened or settled: kept on the order and in its history. */
+export async function recordDispute(id: string, d: Dispute, action: string, detail: string) {
+  const sql = await db();
+  const [row] = await sql<Submission[]>`
+    with u as (
+      update submissions set updated_at = now(), details = details || jsonb_build_object('dispute', ${json(d)}::text::jsonb)
+      where id = ${id}
+      returning *
+    ),
+    e as (insert into events (submission_id, actor, action, detail) select id, 'stripe', ${action}, ${detail} from u)
+    select * from u`;
+  return row ?? null;
 }
 
 /* ---------- Invoices (business orders paid by invoice) ---------- */
+
+/**
+ * Claim an order to send its invoice, so a double click (or two people at once) can't send two.
+ * The claim lapses after 10 minutes in case a send stopped halfway. Returns the order and the
+ * claim's token, or null when the order isn't waiting for an invoice or one is being sent.
+ */
+export async function claimInvoice(ref: string) {
+  const sql = await db();
+  const token = randomUUID();
+  const [row] = await sql<Submission[]>`
+    update submissions set details = details || jsonb_build_object('invoice_sending', jsonb_build_object('token', ${token}::text, 'at', now()))
+    where ref = ${ref} and kind = 'order' and paid_at is null and details->>'payment' = 'invoice' and details->'invoice' is null
+      and (details->'invoice_sending' is null or (details->'invoice_sending'->>'at')::timestamptz < now() - interval '10 minutes')
+    returning *`;
+  return row ? { row, token } : null;
+}
+
+/** Give a claim back after a send that failed, so the shop can try again straight away. */
+export async function releaseInvoice(ref: string, token: string) {
+  const sql = await db();
+  await sql`update submissions set details = details - 'invoice_sending' where ref = ${ref} and details->'invoice_sending'->>'token' = ${token}`;
+}
 
 /** The Stripe invoice sent for an order: saved on it, and the order moves to "Invoice sent". */
 export async function setInvoice(ref: string, invoice: { id: string; url: string | null; number: string | null; cents: number }, actor: string) {
@@ -228,7 +331,7 @@ export async function setInvoice(ref: string, invoice: { id: string; url: string
   // a proof may already have gone out: the order keeps its place on the line, only a request moves on
   await sql`
     with u as (
-      update submissions set details = details || ${patch}::text::jsonb, updated_at = now(),
+      update submissions set details = (details - 'invoice_sending') || ${patch}::text::jsonb, updated_at = now(),
         status = case when status = 'invoice_requested' then 'invoiced' else status end
       where ref = ${ref} and kind = 'order' and paid_at is null and details->>'payment' = 'invoice' and details->'invoice' is null
       returning id
@@ -236,22 +339,61 @@ export async function setInvoice(ref: string, invoice: { id: string; url: string
     insert into events (submission_id, actor, action, detail) select id, ${actor}, 'invoice sent', ${invoice.number ?? invoice.id} from u`;
 }
 
-/** An invoice Stripe says is paid: the order is paid (once). Returns the row if this call paid it. */
-export async function markInvoicePaid(ref: string, invoiceId: string, cents: number, currency: string) {
+/**
+ * An invoice Stripe says is paid: the order is paid (once). Returns the row if this call paid it.
+ * Normally the order carries this invoice. One exception: Stripe sent it but saving it on the
+ * order failed (the send's claim is still there, see the admin action); then the order takes it
+ * now, so a paid invoice is never lost. Any other invoice naming the order (a failed attempt
+ * Stripe settled at $0, one made by hand) changes nothing.
+ */
+export async function markInvoicePaid(
+  ref: string,
+  invoice: { id: string; url: string | null; number: string | null; cents: number; currency: string },
+  paymentIntent: string | null,
+) {
+  const sql = await db();
+  const patch = json({ invoice: { id: invoice.id, url: invoice.url, number: invoice.number, cents: invoice.cents } });
+  const [row] = await sql<Submission[]>`
+    with u as (
+      update submissions set paid_at = now(), updated_at = now(), amount_cents = ${invoice.cents},
+        stripe_payment_intent = coalesce(${paymentIntent}::text, stripe_payment_intent),
+        details = case when details->'invoice' is null then (details - 'invoice_sending') || ${patch}::text::jsonb else details end,
+        status = case when status in ('invoice_requested', 'invoiced') then 'paid' else status end
+      where ref = ${ref} and kind = 'order' and paid_at is null
+        and (details->'invoice'->>'id' = ${invoice.id}::text or (details->'invoice' is null and details->'invoice_sending' is not null))
+      returning *
+    ),
+    e as (insert into events (submission_id, actor, action, detail) select id, 'stripe', 'invoice paid', ${money(invoice.cents, invoice.currency)} from u)
+    select * from u`;
+  return row ?? null;
+}
+
+/** An unpaid invoice voided in Stripe: taken off the order, which goes back to "Invoice requested" for a new one. */
+export async function markInvoiceVoided(invoiceId: string) {
   const sql = await db();
   const [row] = await sql<Submission[]>`
     with u as (
-      update submissions set paid_at = now(), updated_at = now(), amount_cents = ${cents},
-        status = case when status in ('invoice_requested', 'invoiced') then 'paid' else status end
-      where ref = ${ref} and kind = 'order' and paid_at is null
-        and details->'invoice'->>'id' = ${invoiceId}
+      update submissions set updated_at = now(),
+        details = (details - 'invoice') || jsonb_build_object('voided_invoice', details->'invoice'),
+        status = case when status = 'invoiced' then 'invoice_requested' else status end
+      where kind = 'order' and paid_at is null and details->'invoice'->>'id' = ${invoiceId}
       returning *
     ),
     e as (
       insert into events (submission_id, actor, action, detail)
-      select id, 'stripe', 'invoice paid', '$' || to_char(${cents}::int / 100.0, 'FM999999990.00') || ' ' || upper(${currency}::text) from u
+      select id, 'stripe', 'invoice voided', coalesce(details->'voided_invoice'->>'number', ${invoiceId}::text) from u
     )
     select * from u`;
+  return row ?? null;
+}
+
+/** Something else Stripe says about an order's invoice (a failed payment, written off): a history line. */
+export async function noteInvoice(invoiceId: string, action: string, detail = "") {
+  const sql = await db();
+  const [row] = await sql<Submission[]>`
+    with s as (select * from submissions where kind = 'order' and details->'invoice'->>'id' = ${invoiceId}),
+    e as (insert into events (submission_id, actor, action, detail) select id, 'stripe', ${action}, ${detail} from s)
+    select * from s`;
   return row ?? null;
 }
 
@@ -350,7 +492,7 @@ export async function decideProof(token: string, decision: "approved" | "changes
 
 /** The usual next step for each status (the admin's one-click button). */
 export const NEXT: Partial<Record<Kind, Record<string, string>>> = {
-  order: { paid: "proof_sent", changes: "proof_sent", proof_sent: "approved", approved: "printing", printing: "shipped", shipped: "done" },
+  order: { whatsapp: "paid", paid: "proof_sent", changes: "proof_sent", proof_sent: "approved", approved: "printing", printing: "shipped", shipped: "done" },
   sample_kit: { paid: "shipped", shipped: "done" },
   quote: { new: "replied", replied: "won" },
   business: { new: "replied", replied: "won" },
@@ -359,12 +501,12 @@ export const NEXT: Partial<Record<Kind, Record<string, string>>> = {
 export const nextStatus = (kind: Kind, status: string) => NEXT[kind]?.[status];
 
 /** The production line, in order: the board's columns. */
-export const LINE = ["invoice_requested", "paid", "proof_sent", "approved", "printing", "shipped"] as const;
+export const LINE = ["whatsapp", "invoice_requested", "paid", "proof_sent", "approved", "printing", "shipped"] as const;
 /** Statuses shown in another column of the board: invoiced orders wait with the requests, changes go back to "check artwork". */
 export const COLUMN_OF: Record<string, (typeof LINE)[number]> = { invoiced: "invoice_requested", changes: "paid" };
 
 /** Statuses that end a job early (shown apart from the steps). */
-export const OFF_LINE = ["cancelled", "refunded", "abandoned", "closed"];
+export const OFF_LINE = ["cancelled", "refunded", "abandoned", "payment_failed", "closed"];
 
 export type ListFilter = { kind?: Kind; kinds?: Kind[]; status?: string; statuses?: string[]; q?: string; todo?: boolean };
 
@@ -421,7 +563,9 @@ export async function setStatus(ref: string, status: string, actor: string) {
   await sql`
     with cur as (select id, kind, status from submissions where ref = ${ref}),
     u as (
-      update submissions s set status = ${status}, updated_at = now()
+      update submissions s set status = ${status}, updated_at = now(),
+        -- marked paid by hand (a WhatsApp order paid another way): note when
+        paid_at = case when ${status}::text = 'paid' then coalesce(s.paid_at, now()) else s.paid_at end
       from cur
       where s.id = cur.id and cur.status <> ${status}
         and (${ALLOWED}::text::jsonb -> cur.kind) @> to_jsonb(${status}::text)
@@ -470,6 +614,13 @@ export async function getJob(ref: string) {
   return row;
 }
 
+/** How much room the database uses, in MB (artwork and proofs are most of it). */
+export async function storageMb() {
+  const sql = await db();
+  const [{ bytes }] = await sql<{ bytes: string }[]>`select pg_database_size(current_database())::text as bytes`;
+  return Math.round(Number(bytes) / 1e6);
+}
+
 /* ---------- The overview ---------- */
 
 export type Overview = {
@@ -486,11 +637,12 @@ export async function overview(tz: string, days = 30): Promise<Overview> {
   const [money, byStatus, daily, [late], activity] = await Promise.all([
     sql<{ currency: string; month: number; prev: number; paid: number }[]>`
       select currency,
-        coalesce(sum(amount_cents) filter (where paid_at >= date_trunc('month', now() at time zone ${tz}) at time zone ${tz}), 0)::int as month,
-        coalesce(sum(amount_cents) filter (where paid_at >= (date_trunc('month', now() at time zone ${tz}) - interval '1 month') at time zone ${tz}
+        coalesce(sum(kept) filter (where paid_at >= date_trunc('month', now() at time zone ${tz}) at time zone ${tz}), 0)::int as month,
+        coalesce(sum(kept) filter (where paid_at >= (date_trunc('month', now() at time zone ${tz}) - interval '1 month') at time zone ${tz}
                                              and paid_at < date_trunc('month', now() at time zone ${tz}) at time zone ${tz}), 0)::int as prev,
         count(*) filter (where paid_at >= date_trunc('month', now() at time zone ${tz}) at time zone ${tz})::int as paid
-      from submissions
+      -- what was kept: the amount paid less any part refunded
+      from (select *, coalesce(amount_cents, 0) - coalesce((details->>'refunded_cents')::int, 0) as kept from submissions) s
       where paid_at is not null and status <> 'refunded' and kind in ('order', 'sample_kit')
       group by currency order by currency`,
     sql<{ kind: Kind; status: string; n: number }[]>`

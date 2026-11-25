@@ -87,19 +87,7 @@
 }
 /* our wordmark, as a little sticker on the press */
 .adm-brand-sticker {
-  display: grid;
-  padding: 6px 9px 5px;
-  border: 2px solid var(--color-liner);
-  border-radius: 9px 9px 3px 9px;
-  background: var(--color-signal);
-  color: var(--ink);
-  font-size: 13px;
-  font-weight: 900;
-  font-stretch: 112%;
-  line-height: 0.92;
-  text-transform: uppercase;
-  rotate: -5deg;
-  filter: drop-shadow(0 3px 4px rgba(5, 10, 58, 0.4));
+  width: 80px;
 }
 .adm-brand-sub {
   font-size: 14px;
@@ -644,7 +632,8 @@ a.adm-tile:hover {
 /* the production line: one label per stage, along a roll */
 .adm-line {
   display: grid;
-  grid-template-columns: repeat(5, minmax(120px, 1fr));
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(120px, 1fr);
   gap: 0;
   overflow-x: auto;
 }
@@ -1346,8 +1335,7 @@ a.adm-tile:hover {
   background: var(--color-liner);
 }
 .adm-login .adm-brand-sticker {
-  display: inline-grid;
-  font-size: 18px;
+  width: 120px;
 }
 .adm-login-title {
   margin-top: 22px;
@@ -1458,6 +1446,7 @@ a.adm-tile:hover {
   }
   /* the production line runs down instead of across */
   .adm-line {
+    grid-auto-flow: row;
     grid-template-columns: 1fr;
   }
   .adm-line li + li {

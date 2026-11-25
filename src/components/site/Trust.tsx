@@ -2,12 +2,14 @@ import Image from "next/image";
 import Link from "next/link";
 import { Ph } from "@/components/site/Ph";
 import { PROOF, REPRINT_WINDOW } from "@/lib/facts";
-import { contactOr } from "@/lib/site";
+import { PAY_ONLINE, contactOr } from "@/lib/site";
 
 /*
  * The reasons to trust a first order, said once and the same way everywhere: printed in Canada,
  * paid securely through Stripe (with the cards and wallets it takes), a free proof first, and a
  * reprint if we get it wrong. Flat marks in the UI's colours; the leaf is the only sticker.
+ * While online payment is off (PAY_ONLINE) the payment promise is "orders on WhatsApp for now"
+ * and the card marks are hidden.
  */
 
 /** Canadian flag leaf: https://commons.wikimedia.org/wiki/File:Flag_of_Canada_(leaf).svg */
@@ -24,6 +26,7 @@ export function MapleLeaf({ className }: { className?: string }) {
 
 const ICONS = {
   lock: "M7 10V7.5a5 5 0 0 1 10 0V10M5.5 10h13v10h-13zM12 14v2.5",
+  chat: "M12 4a8 8 0 0 0-6.9 12l-1.1 4 4.1-1.1A8 8 0 1 0 12 4ZM8.5 10.5h7M8.5 13.5h4.5",
   proof: "M5 3.5h9l4 4V20.5H5zM14 3.5v4h4M8.5 13.5l2.2 2.2 4.6-4.7",
   reprint: "M4.5 12a7.5 7.5 0 0 1 13-5.1M19.5 12a7.5 7.5 0 0 1-13 5.1M17.5 3.5v3.6h-3.6M6.5 20.5v-3.6h3.6",
 } as const;
@@ -74,12 +77,21 @@ export function TrustStrip({ compact = false, className = "" }: { compact?: bool
           </span>
         </li>
         <li className="trust-item">
-          <Icon name="lock" />
+          <Icon name={PAY_ONLINE ? "lock" : "chat"} />
           <span className="trust-text">
-            <b>Secure checkout</b>
-            <span>Paid through Stripe</span>
+            {PAY_ONLINE ? (
+              <>
+                <b>Secure checkout</b>
+                <span>Paid through Stripe</span>
+              </>
+            ) : (
+              <>
+                <b>Orders on WhatsApp for now</b>
+                <span>Online payment within a week</span>
+              </>
+            )}
           </span>
-          {!compact && <PayMarks className="trust-pay" />}
+          {!compact && PAY_ONLINE && <PayMarks className="trust-pay" />}
         </li>
         <li className="trust-item">
           <Icon name="proof" />
@@ -100,7 +112,7 @@ export function TrustStrip({ compact = false, className = "" }: { compact?: bool
           </span>
         </li>
       </ul>
-      {compact && <PayMarks className="trust-pay" />}
+      {compact && PAY_ONLINE && <PayMarks className="trust-pay" />}
     </section>
   );
 }

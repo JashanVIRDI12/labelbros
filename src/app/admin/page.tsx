@@ -15,6 +15,8 @@ import { AdminShell, DayBars, Empty, KindMark, StatusMark } from "./ui";
 const TZ = process.env.SHOP_TIMEZONE || "America/Vancouver";
 
 const LINE_LABEL: Record<string, string> = {
+  whatsapp: "Confirm on WhatsApp",
+  invoice_requested: "Invoice requests",
   paid: "Send proof",
   proof_sent: "Proof sent",
   approved: "Approved",

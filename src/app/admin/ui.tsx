@@ -1,7 +1,8 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { Logo } from "@/components/site/Logo";
 import { env, ready } from "@/server/env";
-import { KIND_LABEL, TODO, counts, nextStatus, statusLabel, type Kind, type Submission } from "@/server/inbox";
+import { KIND_LABEL, TODO, counts, nextStatus, statusLabel, storageMb, type Kind, type Submission } from "@/server/inbox";
 import { changeStatus, logout } from "./actions";
 import { ago, isPast, money } from "./format";
 
@@ -83,9 +84,18 @@ export async function AdminShell({
   actions?: ReactNode;
   children: ReactNode;
 }) {
-  const tally = given ?? (ready.db() ? await counts() : []);
+  const [tally, used] = await Promise.all([
+    given ?? (ready.db() ? counts() : []),
+    ready.db() ? storageMb().catch(() => null) : null,
+  ]);
   const todo = (k?: Kind) => (k ? (tally.find((t) => t.kind === k)?.todo ?? 0) : 0);
-  const steps = setupSteps();
+  // artwork and proofs are kept in the database: say so before it fills up
+  const steps = [
+    ...setupSteps(),
+    ...(used != null && used >= env.dbLimitMb * 0.8
+      ? [{ done: false, label: `Storage: ${used} of ${env.dbLimitMb} MB used`, how: "Upgrade the database plan, then set DATABASE_LIMIT_MB" }]
+      : []),
+  ];
   const done = steps.filter((s) => s.done).length;
 
   return (
@@ -104,10 +114,7 @@ export async function AdminShell({
       <aside className="adm-side-wrap" aria-label="Back office">
         <div className="adm-side">
         <Link href="/admin" className="adm-brand" aria-label="Label Bros back office, overview">
-          <span className="adm-brand-sticker">
-            <b>Label</b>
-            <b>Bros</b>
-          </span>
+          <Logo className="adm-brand-sticker" decorative />
           <span className="adm-brand-sub">Back office</span>
         </Link>
         <nav className="adm-nav" aria-label="Sections">
@@ -290,6 +297,8 @@ export function JobCard({ s }: { s: Submission & { file_count?: number } }) {
             <span className="adm-flag adm-flag-inv">{s.paid_at ? "Invoice paid" : (s.details as Record<string, unknown>).invoice ? "Invoice sent" : "Invoice to send"}</span>
           )}
           {s.status === "changes" && <span className="adm-flag adm-flag-bad">Changes asked</span>}
+          {Boolean((s.details as Record<string, unknown>).dispute) && <span className="adm-flag adm-flag-bad">Disputed</span>}
+          {Number((s.details as Record<string, unknown>).refunded_cents) > 0 && s.status !== "refunded" && <span className="adm-flag">Part refunded</span>}
         </span>
       </Link>
       {next && (s.status === "paid" || s.status === "changes") ? (

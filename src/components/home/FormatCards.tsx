@@ -5,7 +5,7 @@ import { CardPrice } from "@/components/store/Price";
 import type { Product } from "@/lib/products";
 
 /*
- * "Or shop by format." Four cards, one per format: the photograph, the name, the line, the price,
+ * "Shop labels by format." Four cards, one per format: the photograph, the name, the line, the price,
  * and a yellow bar to shop it. The whole card is one link.
  * Cards rise in with the page's reveal; hovering lifts one and leans its photo in.
  */
@@ -24,9 +24,9 @@ export function FormatCards({ products }: { products: Product[] }) {
     <section className="shelf-sec fc-sec" aria-labelledby="by-format-title">
       <div className="sec-head">
         <h2 id="by-format-title" className="display sec-title" data-reveal>
-          Or shop by format.
+          Shop Labels by Format
         </h2>
-        <p className="sec-lede">Rolls for your packing line, sheets for small batches, seals for every box. Any shape, any size.</p>
+        <p className="sec-lede">Use rolls for your packing line, sheets for batches you label by hand, and seals to finish off boxes and bags.</p>
       </div>
       <ul className="grid-cards grid-cards-4 fc-grid">
         {items.map((p) => (

@@ -91,10 +91,12 @@
   height: 1px;
   overflow: hidden;
 }
+/* messages are small labels: a cut line all round and the peeled corner, never a side bar */
 .form-alert {
   margin-top: 18px;
   padding: 12px 14px;
-  border-left: 4px solid var(--bad);
+  border: 2px solid var(--bad);
+  border-radius: var(--radius-md) var(--radius-md) 2px var(--radius-md);
   background: rgba(155, 28, 28, 0.07);
   font-size: var(--text-15);
   font-weight: 600;
@@ -108,8 +110,8 @@
 .form-tip {
   margin: -4px 0 18px;
   padding: 12px 14px;
-  border-left: 4px solid var(--color-signal);
-  background: rgba(255, 210, 31, 0.22);
+  border-radius: var(--radius-md) var(--radius-md) 2px var(--radius-md);
+  background: rgba(255, 210, 31, 0.32);
   font-size: var(--text-15);
 }
 .form-foot {

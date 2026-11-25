@@ -77,7 +77,8 @@ async function Job({ params, searchParams }: { params: Params; searchParams: Sea
   // invoice orders: proofs and payment run side by side, so the steps follow the artwork and the
   // payment is shown in its own panel ("Check artwork" covers requested, invoiced and paid)
   const byInvoice = s.kind === "order" && d.payment === "invoice";
-  const path = byInvoice ? ["invoice_requested", ...PATH.order.slice(2)] : PATH[s.kind];
+  const byChat = s.kind === "order" && d.payment === "whatsapp";
+  const path = byInvoice ? ["invoice_requested", ...PATH.order.slice(2)] : byChat ? ["whatsapp", ...PATH.order.slice(1)] : PATH[s.kind];
   const shown = byInvoice && ["invoiced", "paid"].includes(s.status) ? "invoice_requested" : s.status === "changes" ? "proof_sent" : s.status;
   const at = path.indexOf(shown);
   const stepLabel = (st: string) => (byInvoice && st === "invoice_requested" ? "Check artwork" : short(statusLabel(s.kind, st)));

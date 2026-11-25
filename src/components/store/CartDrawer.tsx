@@ -8,6 +8,7 @@ import { useCurrency } from "@/lib/currency";
 import { FREE_SHIPPING, money, type Currency } from "@/lib/facts";
 import { priceIn } from "@/lib/pricing";
 import { MAX_PACKS, checkLine, lineSummary, productBySlug, unitPriceUsd } from "@/lib/products";
+import { ORDERING, PAY_ONLINE } from "@/lib/site";
 import { ProductThumb } from "./ProductMedia";
 
 /*
@@ -168,7 +169,9 @@ export function CartDrawer() {
                     {money(subtotal, cur)} <small>{cur.toUpperCase()}</small>
                   </b>
                 </p>
-                <p className="drawer-note">Shipping and any tax are worked out at checkout. Every item gets a free proof first.</p>
+                <p className="drawer-note">
+                  {PAY_ONLINE ? "Shipping and any tax are worked out at checkout." : `${ORDERING.only} We confirm shipping and payment with you there.`} Every item gets a free proof first.
+                </p>
                 <Link href="/cart" className="btn btn-primary drawer-checkout" onClick={() => setOpen(false)}>
                   Checkout
                   <Arrow />

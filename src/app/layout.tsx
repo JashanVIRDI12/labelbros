@@ -27,7 +27,6 @@ export const metadata: Metadata = {
   title: "Label Bros · Custom product labels for business",
   description: DESCRIPTION,
   applicationName: BRAND,
-  alternates: { canonical: "/" },
   openGraph: { title: "Label Bros · Custom product labels for business", description: DESCRIPTION, url: "/", siteName: BRAND, type: "website", locale: "en_CA" },
   twitter: { card: "summary_large_image", title: "Label Bros · Custom product labels for business", description: DESCRIPTION },
 };

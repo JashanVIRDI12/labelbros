@@ -14,18 +14,19 @@ import { whenReady } from "./when-ready";
  * and screen readers, and without WebGL a flat swatch stands in.
  */
 
-const LAB: { id: MaterialId; substrate: Substrate; line: string; href: string }[] = [
-  { id: "white-bopp", substrate: "white", line: "White gloss film", href: "/shop/custom-labels?material=white-bopp" },
-  { id: "clear-bopp", substrate: "clear", line: "Clear film", href: "/shop/custom-labels?material=clear-bopp" },
-  { id: "paper", substrate: "paper", line: "White paper", href: "/shop/custom-labels?material=paper" },
-  { id: "kraft", substrate: "kraft", line: "Kraft paper", href: "/shop/custom-labels?material=kraft" },
-  { id: "silver", substrate: "silver", line: "Brushed silver", href: "/shop/custom-labels?material=silver" },
-  { id: "gold", substrate: "gold", line: "Brushed gold", href: "/shop/custom-labels?material=gold" },
-  { id: "holographic", substrate: "holo", line: "Holographic foil", href: "/shop/holographic-stickers" },
-  { id: "glitter", substrate: "glitter", line: "Glitter film", href: "/shop/glitter-stickers" },
+// `note`: what each material is for, in the client's words for the homepage (2026-11-23)
+const LAB: { id: MaterialId; substrate: Substrate; line: string; href: string; note: string }[] = [
+  { id: "white-bopp", substrate: "white", line: "White gloss film", href: "/shop/custom-labels?material=white-bopp", note: "A waterproof white film that wipes clean when splashed with oil or water. Use it on food jars, drink bottles, and bath products." },
+  { id: "clear-bopp", substrate: "clear", line: "Clear film", href: "/shop/custom-labels?material=clear-bopp", note: "A transparent, waterproof film for glass and clear plastic. It gives your artwork a printed-on look while keeping what’s inside visible." },
+  { id: "paper", substrate: "paper", line: "White paper", href: "/shop/custom-labels?material=paper", note: "Bright white paper for dry goods packaging, from boxes and bags to jars. Choose uncoated if you need to write dates by hand." },
+  { id: "kraft", substrate: "kraft", line: "Kraft paper", href: "/shop/custom-labels?material=kraft", note: "Natural brown paper with an uncoated finish that gives packaging a handmade feel. Pair it with dark ink for crisp, easy-to-read labels on coffee bags, candle jars, and gift boxes." },
+  { id: "silver", substrate: "silver", line: "Brushed silver", href: "/shop/custom-labels?material=silver", note: "Brushed silver film that catches the light on cosmetic jars, spirits bottles, and gift boxes." },
+  { id: "gold", substrate: "gold", line: "Brushed gold", href: "/shop/custom-labels?material=gold", note: "Brushed gold film adds a warm sheen to candle jars, spirits bottles, and gift boxes. Choose gloss for extra shine or matte for a softer glow." },
+  { id: "holographic", substrate: "holo", line: "Holographic foil", href: "/shop/holographic-stickers", note: "Rainbow foil that changes colour as you tilt it. Use it to add a flash of colour to logo stickers, packaging, or giveaways." },
+  { id: "glitter", substrate: "glitter", line: "Glitter film", href: "/shop/glitter-stickers", note: "Your design is printed on glitter film that sparkles as it catches the light. Try it for logo stickers, party favours, or limited edition packaging." },
 ];
 
-export function MaterialLab({ title = "Printed on the right stuff.", headingId = "lab-title" }: { title?: string; headingId?: string }) {
+export function MaterialLab({ title = "The material makes the label.", headingId = "lab-title" }: { title?: string; headingId?: string }) {
   const stage = useRef<HTMLDivElement>(null);
   const card = useRef<MaterialSticker | null>(null);
   const [pick, setPick] = useState(0);
@@ -79,7 +80,7 @@ export function MaterialLab({ title = "Printed on the right stuff.", headingId =
         <h2 id={headingId} className="display sec-title" data-reveal>
           {title}
         </h2>
-        <p className="sec-lede">Every label in any shape and size, on the material that suits it. Pick one and turn it in the light.</p>
+        <p className="sec-lede">Choose a material that suits where your label will go, from a jar in the fridge to a box on the shelf. Pick a sample and tilt it to see how the finish catches the light.</p>
         <div className="lab-list" role="radiogroup" aria-label="Materials">
           {LAB.map((x, i) => (
             <button
@@ -113,7 +114,7 @@ export function MaterialLab({ title = "Printed on the right stuff.", headingId =
         </div>
         <div className="lab-detail" aria-live="polite">
           <p className="lab-detail-name">{mat.label}</p>
-          <p className="lab-detail-note">{mat.note}</p>
+          <p className="lab-detail-note">{m.note}</p>
           <p className="lab-detail-fin">{mat.finishes.map((f) => FINISHES[f].label).join(" · ")}</p>
           <Link href={m.href} className="text-link">
             {mat.ranges.includes("labels") ? `Shop labels on ${mat.label.toLowerCase()}` : `Shop ${mat.label.toLowerCase()} stickers`}

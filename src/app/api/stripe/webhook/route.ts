@@ -1,16 +1,13 @@
 import type Stripe from "stripe";
-import { completeCheckout, completeInvoice } from "@/server/checkout";
-import { db } from "@/server/db";
+import { db, retrying } from "@/server/db";
 import { env, ready } from "@/server/env";
-import { markAbandoned, markRefunded } from "@/server/inbox";
 import { stripe } from "@/server/stripe";
+import { handleStripeEvent } from "@/server/webhooks";
 
 /*
  * POST /api/stripe/webhook: Stripe tells us what happened to a payment. Every call is checked
- * against the signing secret (anything unsigned is refused) and handled once, by event id.
- * Events to send (Stripe dashboard > Developers > Webhooks): checkout.session.completed,
- * checkout.session.async_payment_succeeded, checkout.session.expired, charge.refunded, and for
- * business invoices invoice.paid.
+ * against the signing secret (anything unsigned is refused) and handled once, by event id; what
+ * each event does is in server/webhooks.ts, the events to send in server/stripe-events.ts.
  */
 export async function POST(req: Request) {
   if (!ready.db() || !ready.stripe() || !env.stripeWebhookSecret) return new Response("not configured", { status: 503 });
@@ -25,33 +22,24 @@ export async function POST(req: Request) {
     return new Response("bad signature", { status: 400 });
   }
 
-  const sql = await db();
-  const fresh = await sql`insert into stripe_events (id, type) values (${event.id}, ${event.type}) on conflict do nothing returning id`;
-  if (fresh.length === 0) return new Response("already handled");
+  let sql: Awaited<ReturnType<typeof db>>;
+  try {
+    sql = await retrying(() => db());
+    const fresh = await retrying(() => sql`insert into stripe_events (id, type) values (${event.id}, ${event.type}) on conflict do nothing returning id`);
+    if (fresh.length === 0) return new Response("already handled");
+  } catch (err) {
+    // the database is out of reach (a dropped connection): Stripe sends the event again later
+    console.error("[webhook] database", event.type, event.id, err instanceof Error ? err.message : err);
+    return new Response("database unavailable", { status: 500 });
+  }
 
   try {
-    switch (event.type) {
-      case "checkout.session.completed":
-      case "checkout.session.async_payment_succeeded":
-        await completeCheckout(event.data.object);
-        break;
-      case "invoice.paid":
-        await completeInvoice(event.data.object);
-        break;
-      case "checkout.session.expired":
-        await markAbandoned(event.data.object.id);
-        break;
-      case "charge.refunded": {
-        const charge = event.data.object;
-        const pi = typeof charge.payment_intent === "string" ? charge.payment_intent : charge.payment_intent?.id;
-        if (pi) await markRefunded(pi, `$${(charge.amount_refunded / 100).toFixed(2)} ${charge.currency.toUpperCase()}`);
-        break;
-      }
-    }
+    // every handler is safe to run twice, so a dropped connection gets one more go
+    await retrying(() => handleStripeEvent(event));
   } catch (err) {
     // let Stripe retry: forget the event so the retry is handled
-    await sql`delete from stripe_events where id = ${event.id}`;
-    console.error("[webhook]", event.type, err instanceof Error ? err.message : err);
+    await retrying(() => sql`delete from stripe_events where id = ${event.id}`).catch(() => {});
+    console.error("[webhook]", event.type, event.id, err instanceof Error ? err.message : err);
     return new Response("error", { status: 500 });
   }
   return new Response("ok");

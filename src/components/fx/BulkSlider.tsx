@@ -28,11 +28,13 @@ const SIZES: { w: number; h: number; label: string }[] = [
 const VB = { w: 600, h: 260, pad: 18 };
 
 export function BulkSlider({
-  title = "The more you order, the less each label costs.",
+  title = "Order More Labels, Get Lower Cost Per Label",
+  lede = `Your price per label drops as your order grows. See bulk pricing upfront with no setup fees, plate charges, or quotes to wait for. Orders over $${INVOICE_MIN} can be paid by invoice.`,
   headingId = "bulk-title",
   slug,
 }: {
   title?: string;
+  lede?: string;
   headingId?: string;
   /** a product page: price this product, and set its buy box */
   slug?: string;
@@ -97,7 +99,7 @@ export function BulkSlider({
         <h2 id={headingId} className="display bs-title" data-reveal>
           {title}
         </h2>
-        <p className="bs-lede">Bulk prices are built into every label: no setup fees, no plate charges, no quote to wait for. Orders over ${INVOICE_MIN} can pay by invoice.</p>
+        <p className="bs-lede">{lede}</p>
       </div>
 
       <div className="bs-panel">

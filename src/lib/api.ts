@@ -5,7 +5,7 @@
  */
 
 export type Result =
-  | { ok: true; ref: string | null; url?: string }
+  | { ok: true; ref: string | null; url?: string; emailed?: boolean }
   | { ok: false; reason: "offline" | "busy" | "error"; fields?: Record<string, string> };
 
 export async function send(path: string, body: FormData | Record<string, unknown>): Promise<Result> {
@@ -23,10 +23,11 @@ export async function send(path: string, body: FormData | Record<string, unknown
     ok?: boolean;
     ref?: string | null;
     url?: string;
+    emailed?: boolean;
     error?: string;
     fields?: Record<string, string>;
   };
-  if (res.ok && data.ok) return { ok: true, ref: data.ref ?? null, url: data.url };
+  if (res.ok && data.ok) return { ok: true, ref: data.ref ?? null, url: data.url, emailed: data.emailed };
   if (data.error === "offline") return { ok: false, reason: "offline" };
   if (data.error === "busy") return { ok: false, reason: "busy" };
   return { ok: false, reason: "error", fields: data.fields };

@@ -47,11 +47,11 @@ export const describedBy = (id: string, error?: string, hint?: string) =>
   error ? `${id}-error` : hint ? `${id}-hint` : undefined;
 
 /** A field every bot fills in and no person sees: if it has a value, the message is dropped. */
-export function Honeypot() {
+export function Honeypot({ id = "qf-website" }: { id?: string }) {
   return (
     <div className="field-trap" aria-hidden="true">
-      <label htmlFor="qf-website">Website</label>
-      <input id="qf-website" name="website" type="text" tabIndex={-1} autoComplete="off" />
+      <label htmlFor={id}>Website</label>
+      <input id={id} name="website" type="text" tabIndex={-1} autoComplete="off" />
     </div>
   );
 }

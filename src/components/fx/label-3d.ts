@@ -568,7 +568,8 @@ export class Label3D {
         m.iridescence = 0.9;
         m.iridescenceMap = ormT;
         m.iridescenceIOR = 1.8;
-        m.iridescenceThicknessRange = [160, 820];
+        m.iridescenceThicknessMinimum = 160;
+        m.iridescenceThicknessMaximum = 820;
       }
     }
     m.onBeforeCompile = (sh) => {

@@ -1,90 +1,305 @@
 import Link from "next/link";
+import type { ReactNode } from "react";
 import { JsonLd, faqData } from "@/components/site/JsonLd";
-import { CALL, FILES, INVOICE_MIN, PROOF, REPRINT, SHIPPING } from "@/lib/facts";
-import { BULK_FROM, MIN_QTY, SIZE_LIMITS, inch } from "@/lib/options";
+import { SAMPLE_PACK } from "@/lib/products";
 import { FaqBoard, type FaqItem } from "./FaqBoard";
 
 /*
- * The questions people ask before a first order, answered once and used across the shop, shown as
- * an answer board (FaqBoard.tsx). Each may point to where to act on it. Answers with no
- * [[placeholders]] also go to search engines as FAQ data.
+ * The questions people ask before an order, shown as an answer board (FaqBoard.tsx). Each page
+ * has its own set, in the client's words (content document, 2026-11-23): the homepage, all labels,
+ * all stickers, bulk & business, and How it works. Each answer may point to where to act on it.
+ * Answers with no [[placeholders]] also go to search engines as FAQ data.
  */
-export const FAQ: FaqItem[] = [
+
+// where an answer leads
+const SIZE = { href: "/shop/custom-labels", link: "Type your size" };
+const ROLLS = { href: "/shop/roll-labels", link: "Shop roll labels" };
+const MATERIAL = { href: "/shop/custom-labels", link: "Choose a material" };
+const DESIGN = { href: "/shop/custom-labels", link: "Start with “Design it for me”" };
+const PRICES = { href: "/business", link: "See bulk prices" };
+const BULK = { href: "/business", link: "Bulk & business" };
+const INVOICE = { href: "/business#invoice", link: "Pay by invoice" };
+const QUOTE = { href: "/business#quote", link: "Get a quote" };
+const HOW = { href: "/how-it-works", link: "How it works" };
+const SHIPPING = { href: "/shipping", link: "Shipping" };
+
+export const HOME_FAQ: FaqItem[] = [
   {
-    q: "How do I measure my label?",
-    a: `Measure the flat area of your product where the label goes, width then height, in inches. Labels go from ${inch(SIZE_LIMITS.labels.min)} to ${inch(SIZE_LIMITS.labels.max)} inches. Type the size on the product page and the price follows; we check the fit when we send your proof.`,
-    href: "/shop/custom-labels",
-    link: "Type your size",
+    q: "How can I tell if a label will fit my packaging?",
+    a: "Cut a piece of paper to the size you’re considering and tape it onto your container. Check that it sits flat and leaves enough room around curves, seams, and lids. Enter the final width and height in inches when you order.",
+    ...SIZE,
   },
   {
-    q: "Roll labels or sheet labels?",
-    a: "Rolls are fastest when you label a lot of products, by hand or with a label applicator; we confirm the core size and the direction they come off the roll with your proof. Sheets are tidy for small batches and peeling by hand. Both cost the same.",
-    href: "/shop/roll-labels",
-    link: "Shop roll labels",
+    q: "Should I order roll labels or sheet labels?",
+    a: "Sheets are handy for small batches you label by hand. Rolls work well when you’re labelling larger batches or using an applicator. If you use a machine, check its roll specifications and unwind direction before ordering.",
+    ...ROLLS,
   },
   {
-    q: "Which material should I choose?",
-    a: "White BOPP film is waterproof and wipes clean, so it suits food, drinks, the fridge and the bathroom. Clear BOPP gives the no-label look on glass. Paper and kraft suit dry goods, and uncoated paper takes a pen. Labels for the freezer, or for wet or curved surfaces? Say so in the notes and we confirm the right material with your proof.",
-    href: "/shop/custom-labels",
-    link: "Choose a material",
+    q: "What label material works best for my product?",
+    a: "White paper is a good fit for dry goods and boxes. Choose waterproof white BOPP for bottles or jars that get splashed, or clear BOPP when you want the packaging or product to show through. Kraft gives packaging a natural brown finish.",
+    ...MATERIAL,
   },
   {
-    q: "I don’t have a design. Can you make one?",
-    a: `Yes. Choose “Design it for me” and tell us your idea: words, colours, style. A designer draws it and sends you a proof. ${CALL}.`,
-    href: "/shop/custom-labels",
-    link: "Start with “Design it for me”",
+    q: "Can I order labels in a custom shape or size?",
+    a: "Yes. Choose your shape and enter the dimensions you need. Custom sizes range from 0.75 to 12 inches.",
+    ...SIZE,
   },
   {
-    q: "How is the price worked out?",
-    a: "From three things: the size of the label, how many you order and the material. The more you order, the less each label costs. There are no setup fees or plate charges, and every order includes a free proof.",
-    href: "/business",
-    link: "See bulk prices",
+    q: "What file should I upload for printing?",
+    a: "A PDF or vector file is a good choice, especially for logos and small text. We accept PDF, AI, EPS, SVG, PNG, JPG, TIF, and PSD. If your artwork isn’t ready yet, you can send it after placing your order.",
+    ...HOW,
   },
   {
-    q: "Do you do bulk orders for businesses?",
-    a: `Yes. Every label has bulk prices from ${BULK_FROM.toLocaleString("en-CA")}, and you can order up to 100,000 straight from the shop. Orders over $${INVOICE_MIN} can be paid by invoice. Bigger, or need many versions? Ask us for a quote.`,
-    href: "/business",
-    link: "Bulk & business",
+    q: "Can you design my label for me?",
+    a: "Yes. Select “Design it for me” and tell us what you have in mind. If you have a logo, brand colours, or examples you like, share them along with the wording you want on the label.",
+    ...DESIGN,
   },
   {
-    q: "How long does it take?",
-    a: `${PROOF}. Your labels are then printed and shipped 2–4 business days after you approve it. ${SHIPPING}.`,
-    href: "/how-it-works",
-    link: "How it works",
+    q: "Can I see my label before you print it?",
+    a: "Yes. Our team checks your artwork and sends a free proof within 12 to 24 hours. You can request changes before approving it. We start printing once you give us the go-ahead.",
+    ...HOW,
   },
   {
-    q: "What files can I send?",
-    a: `${FILES}, up to 4 MB on the site. Bigger files? Choose “Send it later” and email them after ordering. We check every file by hand before it prints.`,
-    href: "/how-it-works",
-    link: "How it works",
+    q: "How much will my labels cost?",
+    a: "Your price updates as you enter your label specs and quantity. Bulk pricing starts at 500 labels, and the price per label drops as your quantity increases. There are no setup fees or plate charges.",
+    ...PRICES,
   },
   {
-    q: "What’s the smallest order?",
-    a: `${MIN_QTY.labels} labels, or ${MIN_QTY.stickers} stickers.`,
-    href: "/labels",
-    link: "Shop labels",
+    q: "Can I pay for a bulk order by invoice?",
+    a: "Yes. Invoice payment is available for orders over $500.",
+    ...INVOICE,
   },
   {
-    q: "What if something’s wrong?",
-    a: `${REPRINT}.`,
-    href: "/reprints",
-    link: "Our reprint guarantee",
+    q: "How soon will my order ship?",
+    a: "We print and ship your order within 2 to 4 business days after you approve the proof. Next-day production is also available. Shipping is free within Canada on orders over $100.",
+    ...HOW,
   },
 ];
 
-export function Faq({ title = "Questions, answered." }: { title?: string }) {
-  const data = faqData(FAQ);
+export const LABELS_FAQ: FaqItem[] = [
+  {
+    q: "How do I choose the right label size?",
+    a: "Measure the area where your label will sit, using width and height in inches. For round labels, measure the diameter. Cut a paper sample and place it on your packaging to check the fit before ordering. Custom sizes range from 0.75 to 12 inches.",
+    ...SIZE,
+  },
+  {
+    q: "Should I choose rolls or sheets?",
+    a: "Sheets are easy to store and convenient for small batches you label by hand. Rolls suit larger packing runs and can be used with dispensers or applicators. If you use a machine, share its roll requirements so we can confirm the core size and unwind direction.",
+    ...ROLLS,
+  },
+  {
+    q: "Which material suits my packaging?",
+    a: "Choose waterproof BOPP for products exposed to splashes, white paper for dry packaging, or kraft for a natural brown finish. Clear BOPP lets your packaging show through, while metallic silver and gold add shine. Tell us about your container and how it will be used if you need help choosing.",
+    ...MATERIAL,
+  },
+  {
+    q: "Can you design my labels for me?",
+    a: "Yes. Choose “Design it for me” and share your logo, label wording, and any examples you like. Our designers will prepare artwork for you to review and approve before printing.",
+    ...DESIGN,
+  },
+  {
+    q: "What determines the price of my labels?",
+    a: "Your price depends on the size, material, finish, format, and quantity you select. Pricing updates on the product page as you choose your options. Bulk savings start at 500 labels, with no setup fees or plate charges.",
+    ...PRICES,
+  },
+  {
+    q: "Can you handle large business orders?",
+    a: "Yes. You can order bulk quantities directly online, and business orders over $500 can be paid by invoice. For more than 100,000 labels, custom materials, or multiple design versions, request a quote so we can price your requirements.",
+    ...BULK,
+  },
+  {
+    q: "Which artwork file types do you accept?",
+    a: "We accept PDF, AI, EPS, SVG, PNG, JPG, TIF, and PSD files. Upload your artwork when ordering or send it later. Our team checks the file and contacts you if anything needs adjusting.",
+    ...HOW,
+  },
+  {
+    q: "Will I see a proof before my labels are printed?",
+    a: "Yes. You’ll receive a free digital proof within 12 to 24 hours for you to check the artwork, layout, and text. Request any changes you need, then approve the proof so we can start printing.",
+    ...HOW,
+  },
+  {
+    q: "How quickly will my order ship?",
+    a: "We print and ship your labels within 2 to 4 business days after proof approval. Next-day production is also available. Delivery time depends on your location and shipping service.",
+    ...HOW,
+  },
+  {
+    q: "Do you offer free shipping?",
+    a: "Yes. Shipping is free within Canada on orders over $100.",
+    ...SHIPPING,
+  },
+];
+
+export const STICKERS_FAQ: FaqItem[] = [
+  {
+    q: "How do I choose the right sticker size?",
+    a: "Measure the space where you’ll place your sticker, then enter the width and height in inches. For circles, use the diameter. A paper cutout helps you check the size in place. Custom sizes range from 1 to 24 inches.",
+    href: "/shop/vinyl-stickers",
+    link: "Type your size",
+  },
+  {
+    q: "Can you cut stickers around my design?",
+    a: "Yes. Choose custom die-cut stickers to follow the outline of your artwork, or select a circle, square, or rounded rectangle. Your digital proof will show the proposed cut line for you to review.",
+  },
+  {
+    q: "Which sticker material should I choose?",
+    a: "Vinyl works well for everyday branding and giveaways. Clear lets the surface show through, while kraft paper gives dry packaging a natural brown finish. Choose holographic for shifting rainbow colour, glitter for sparkle, or silver and gold for a metallic look.",
+  },
+  {
+    q: "Are your stickers waterproof?",
+    a: "Water resistance depends on the material and finish. Choose vinyl for items likely to get splashed, and keep kraft paper stickers for dry, indoor use. For outdoor exposure, frequent washing, or other demanding conditions, ask our team which option suits your project.",
+  },
+  {
+    q: "What’s the smallest quantity I can order?",
+    a: "Orders start at 10 stickers. You can also choose a set pack of 50 custom stickers or 250 vinyl stickers, with each sticker measuring 3 inches on its longest side.",
+  },
+  {
+    q: "Can you help me design my stickers?",
+    a: "Yes. Select “Design it for me” and share your idea, wording, logo, and any references you like. Have artwork ready? Upload a PDF, AI, EPS, SVG, PNG, JPG, TIF, or PSD file. You can also send your file after ordering.",
+    href: "/shop/vinyl-stickers",
+    link: "Start with “Design it for me”",
+  },
+  {
+    q: "Will I see my stickers before you print them?",
+    a: "You’ll receive a free digital proof showing your artwork, dimensions, and cut line. Check the spelling, layout, and border, then request adjustments or approve it for production. Printed colours and special finishes can look different from a screen preview.",
+    ...HOW,
+  },
+  {
+    q: "How is the price calculated, and do you offer bulk pricing?",
+    a: "Your price depends on the size, material, finish, and quantity you choose. It updates on the product page as you select your options. For a larger order, check the bulk pricing for your chosen sticker.",
+  },
+  {
+    q: "How quickly will my stickers ship?",
+    a: "Your order is printed and shipped within 2 to 4 business days after proof approval. Delivery time depends on your location and shipping service. If you’re working towards an event or launch date, ask about next-day production.",
+    ...HOW,
+  },
+  {
+    q: "Can I see the materials before ordering custom stickers?",
+    a: "Yes. Our sample pack includes 15 printed examples of label materials and sticker finishes. Compare their appearance and feel in person to help choose for your project.",
+    ...(SAMPLE_PACK ? { href: `/shop/${SAMPLE_PACK.slug}`, link: "Sample pack" } : {}),
+  },
+];
+
+export const BUSINESS_FAQ: FaqItem[] = [
+  {
+    q: "What is the minimum quantity for bulk labels?",
+    a: "Bulk pricing starts at 500 labels. Choose your label, select “Bulk 500+” and enter your quantity to see the price. You can order up to 100,000 labels online.",
+    href: "#packs",
+    link: "See bulk prices",
+  },
+  {
+    q: "Do I need a quote before ordering?",
+    a: "You can order directly online for standard quantities and materials. Contact us for a quote if you need more than 100,000 labels, specialist materials, multiple design versions or scheduled deliveries.",
+    ...QUOTE,
+  },
+  {
+    q: "How is the price calculated?",
+    a: "Your price depends on the label size, material, finish, format and quantity. The price updates as you choose your options, and larger quantities reduce the cost per label. There are no setup or plate fees.",
+  },
+  {
+    q: "Should I choose roll labels or sheet labels?",
+    a: "Roll labels suit larger packing runs and can be used with compatible dispensers or applicators. Sheet labels are convenient for storage and applying by hand. If you use a machine, share its roll specifications before ordering.",
+    ...ROLLS,
+  },
+  {
+    q: "Which material is right for my products?",
+    a: "Choose BOPP for products exposed to moisture or splashes, paper for dry packaging, kraft for a natural brown look, or metallic silver and gold for a reflective finish. Tell us about your packaging and how it will be used if you need help choosing.",
+    ...MATERIAL,
+  },
+  {
+    q: "Can I include different designs in one bulk order?",
+    a: "If you need several designs, flavours or product versions, send us the artwork and quantity required for each. We’ll confirm the pricing and how to place your order.",
+    ...QUOTE,
+  },
+  {
+    q: "Can you help if my artwork isn’t ready?",
+    a: "Yes. Choose “Design it for me” and share your logo, wording, and ideas. You can also place your order and send your artwork later. Production begins once your proof is approved and payment is received.",
+    ...DESIGN,
+  },
+  {
+    q: "Will I see a proof before printing?",
+    a: "Yes. We check your artwork and send a free digital proof within 12–24 hours. Review the wording, dimensions, layout, and cut line, then request any changes before approving it. Nothing prints without your approval.",
+    ...HOW,
+  },
+  {
+    q: "Can my business pay by invoice?",
+    a: "Business orders of $500 or more can select “Pay by invoice” at checkout. Add your billing details and a PO number if needed. We email an invoice due within 14 days, and printing begins after payment and proof approval.",
+    href: "#invoice",
+    link: "Pay by invoice",
+  },
+  {
+    q: "How long does a bulk order take?",
+    a: "Orders typically ship within 2–4 business days of proof approval and payment. Delivery time is additional and depends on your location. For larger or custom orders, we’ll confirm the production schedule with your quote.",
+    ...HOW,
+  },
+];
+
+export const HOW_FAQ: FaqItem[] = [
+  {
+    q: "How do I choose the right size?",
+    a: "Measure the area where your label or sticker will go, then enter the width and height in inches. For circles, enter the diameter. A paper cutout can help you check the fit before ordering. Labels are available from 0.75 to 12 inches, and stickers from 1 to 24 inches.",
+    ...SIZE,
+  },
+  {
+    q: "Should I choose roll labels or sheet labels?",
+    a: "Roll labels suit larger packing runs and compatible dispensers or applicators. Sheets are convenient for storage and applying labels by hand. If you use a labelling machine, share its roll requirements before ordering.",
+    ...ROLLS,
+  },
+  {
+    q: "Which material should I choose?",
+    a: "Start with where and how you’ll use it. BOPP labels suit packaging exposed to moisture, while paper and kraft suit dry applications. For stickers, choose vinyl for everyday use or explore clear, holographic, glitter and metallic options for a different look. Ask us if you need help deciding.",
+    ...MATERIAL,
+  },
+  {
+    q: "Can you help me create a design?",
+    a: "Yes. Choose “Design it for me” and share your logo, wording and ideas. We’ll prepare a design for you to review before printing.",
+    ...DESIGN,
+  },
+  {
+    q: "Which artwork files can I upload?",
+    a: "We accept PDF, AI, EPS, SVG, PNG, JPG, TIF and PSD files. Send the original design file or the highest-quality version you have. Our team checks it and lets you know if anything needs attention.",
+  },
+  {
+    q: "Can I order before my artwork is ready?",
+    a: "Yes. Place your order and send your artwork afterward. We’ll prepare your proof once we have your file or design instructions. Printing begins after proof approval and payment.",
+  },
+  {
+    q: "How is my price calculated?",
+    a: "Your price depends on the product, size, material, finish and quantity, plus roll or sheet format where applicable. It updates as you choose your options, so you can check the cost before paying.",
+    ...PRICES,
+  },
+  {
+    q: "What happens when I receive my proof?",
+    a: "Check the wording, dimensions, layout and cut line carefully. Request changes or approve it when everything looks right. Your digital proof is free, and nothing prints without your approval. Printed colours and special finishes can look different from a screen preview.",
+  },
+  {
+    q: "Can I order labels in bulk?",
+    a: "Yes. Bulk label pricing starts at 500, with quantities up to 100,000 available online. For larger quantities, specialist materials or multiple design versions, contact us for a custom quote.",
+    ...BULK,
+  },
+  {
+    q: "When will my order ship?",
+    a: "Orders typically ship within 2–4 business days after proof approval and payment. Shipping transit time is additional and depends on your location. If you have a deadline, contact us before ordering to check what’s possible.",
+    ...SHIPPING,
+  },
+];
+
+const ASK_US = (
+  <>
+    Still stuck? <Link href="/contact">Ask us</Link> and a person answers.
+  </>
+);
+
+export function Faq({ title = "Questions, answered.", items, lede = ASK_US }: { title?: string; items: FaqItem[]; lede?: ReactNode }) {
+  const data = faqData(items);
   return (
     <section className="faq" id="faq" aria-labelledby="faq-title">
       <div className="fq-head">
         <h2 id="faq-title" className="display sec-title" data-reveal>
           {title}
         </h2>
-        <p className="fq-lede">
-          Still stuck? <Link href="/contact">Ask us</Link> and a person answers.
-        </p>
+        <p className="fq-lede">{lede}</p>
       </div>
-      <FaqBoard items={FAQ} />
+      <FaqBoard items={items} />
       {data && <JsonLd data={data} />}
     </section>
   );

@@ -3,9 +3,11 @@ import { INVOICE_MIN } from "@/lib/facts";
 import { BULK_FROM, FINISH_IDS, FORMAT_IDS, MATERIAL_IDS, SHAPE_IDS, sizeText, type FinishId, type FormatId, type MaterialId, type ShapeId } from "@/lib/options";
 import { priceIn } from "@/lib/pricing";
 import { checkLine, lineSummary, productBySlug, unitPriceUsd } from "@/lib/products";
+import { INVOICE_ON, PAY_ONLINE } from "@/lib/site";
 import { env, ready } from "@/server/env";
+import { retrying } from "@/server/db";
 import { createSubmission, setSession } from "@/server/inbox";
-import { notifyShop, safely } from "@/server/mail";
+import { notifyShop } from "@/server/mail";
 import { clientIp, ipHash, rateLimit, reply, sameOrigin, siteOrigin } from "@/server/security";
 import { createCheckout } from "@/server/stripe";
 import { checkFile, cleanName, currencySchema, fieldErrors, person } from "@/server/validate";
@@ -13,11 +15,16 @@ import { checkFile, cleanName, currencySchema, fieldErrors, person } from "@/ser
 /*
  * POST /api/checkout: the cart, as one order (multipart: the customer, the lines as JSON, and
  * each line's artwork as file_<line id>). Every line is checked against the product list and
- * priced here; the browser's prices are never used. Two ways to pay:
+ * priced here; the browser's prices are never used. Three ways it goes:
  *   card     one Stripe Checkout with a line per item (Stripe takes the address and phone)
- *   invoice  business orders over INVOICE_MIN: the order is saved as "Invoice requested" with the
+ *   whatsapp chosen in the cart, or every order while online payment is off (PAY_ONLINE in
+ *            lib/site.ts): saved as "Confirm on WhatsApp", nothing charged; the customer sends it
+ *            on WhatsApp and the shop confirms it and how to pay
+ *   invoice  (INVOICE_ON) business orders over INVOICE_MIN: saved as "Invoice requested" with the
  *            business's billing address and PO number; the shop checks the artwork and sends a
  *            Stripe invoice from the admin.
+ * Orders that aren't paid here answer `emailed`: whether the shop was emailed (if not, the browser
+ * emails it).
  */
 
 const STRIPE_MAX = 99_999_999;
@@ -43,7 +50,7 @@ const customerSchema = z.object({
     .transform((v) => v || undefined)
     .refine((v) => !v || /^\d{4}-\d{2}-\d{2}$/.test(v), "Pick a date."),
   currency: currencySchema,
-  pay: z.enum(["card", "invoice"]).catch("card"),
+  pay: z.enum(["card", "invoice", "whatsapp"]).catch("card"),
 });
 
 const billingSchema = z.object({
@@ -95,8 +102,9 @@ export async function POST(req: Request) {
   if (!customer.success) return reply({ error: "invalid", fields: fieldErrors(customer.error) }, 422);
   const c = customer.data;
   const cur = c.currency;
-  const invoice = c.pay === "invoice";
-  if (!invoice && !ready.stripe()) return reply({ error: "offline" }, 503);
+  const invoice = INVOICE_ON && c.pay === "invoice";
+  const mode = invoice ? "invoice" : PAY_ONLINE && c.pay === "card" ? "card" : "whatsapp";
+  if (mode === "card" && !ready.stripe()) return reply({ error: "offline" }, 503);
   const billing = invoice ? billingSchema.safeParse(fields) : null;
   if (billing && !billing.success) return reply({ error: "invalid", fields: fieldErrors(billing.error) }, 422);
 
@@ -125,7 +133,7 @@ export async function POST(req: Request) {
     let fileName: string | undefined;
     const f = form.get(`file_${l.id}`);
     if (artwork === "upload" && f instanceof File && f.size > 0) {
-      const problem = checkFile(f, maxBytes);
+      const problem = await checkFile(f, maxBytes);
       if (problem) return reply({ error: "invalid", fields: { form: `${p.name}: ${problem}` } }, 422);
       bytes += f.size;
       if (bytes > maxBytes) return reply(tooBig, 413);
@@ -157,14 +165,14 @@ export async function POST(req: Request) {
     return reply({ error: "invalid", fields: { form: `Pay by invoice is for orders of $${INVOICE_MIN} or more. Pay by card instead.` } }, 422);
 
   const ip = ipHash(clientIp(req.headers));
-  const limits = await Promise.all([rateLimit(`checkout:${ip}`, 10, 600), rateLimit("checkout:all", 150, 600)]);
+  const limits = await retrying(() => Promise.all([rateLimit(`checkout:${ip}`, 10, 600), rateLimit("checkout:all", 150, 600)]));
   if (limits.includes(false)) return reply({ error: "busy" }, 429);
 
   const b = billing?.success ? billing.data : undefined;
   const summary = lines.length === 1 ? lines[0].summary : `${lines.length} items: ${lines.map((l) => l.product).join(", ")}`;
-  const s = await createSubmission({
+  const order: Parameters<typeof createSubmission>[0] = {
     kind: "order",
-    status: invoice ? "invoice_requested" : undefined,
+    status: mode === "invoice" ? "invoice_requested" : mode === "whatsapp" ? "whatsapp" : undefined,
     name: c.name,
     email: c.email,
     phone: c.phone,
@@ -179,21 +187,30 @@ export async function POST(req: Request) {
       needed_by: c.needed,
       design_for_them: lines.some((l) => l.design_for_them) ? "yes" : undefined,
       bulk: lines.some((l) => l.bulk) ? "yes" : undefined,
-      payment: invoice ? "invoice" : "card",
+      payment: mode,
       billing: b,
       source: "shop",
     },
-  });
+  };
+  const s = await retrying(() => createSubmission(order));
 
-  if (invoice) {
-    await safely(() =>
-      notifyShop(s, {
-        adminUrl: env.siteUrl ? `${env.siteUrl}/admin/${s.ref}` : undefined,
-        headline: "Invoice requested",
-        attachments: files,
-      }),
-    );
-    return reply({ ok: true, ref: s.ref, url: `/order/requested?ref=${encodeURIComponent(s.ref)}` });
+  if (mode !== "card") {
+    const emailed = ready.mail()
+      ? await notifyShop(s, {
+          adminUrl: `${env.siteUrl || siteOrigin(req)}/admin/${s.ref}`,
+          headline: invoice ? "Invoice requested" : "New order: confirm on WhatsApp",
+          attachments: files,
+        }).then(
+          () => true,
+          (err) => {
+            console.error("[mail]", err instanceof Error ? err.message : err);
+            return false;
+          },
+        )
+      : false;
+    // with online payment on, an invoice request has its own page; otherwise the cart shows what's next
+    const url = invoice && PAY_ONLINE ? `/order/requested?ref=${encodeURIComponent(s.ref)}` : undefined;
+    return reply({ ok: true, ref: s.ref, url, emailed });
   }
 
   try {
@@ -204,7 +221,7 @@ export async function POST(req: Request) {
       {},
       { path: "/cart", hash: "" },
     );
-    await setSession(s.id, session.id);
+    await retrying(() => setSession(s.id, session.id));
     return reply({ ok: true, ref: s.ref, url: session.url });
   } catch (err) {
     console.error("[checkout]", err instanceof Error ? err.message : err);

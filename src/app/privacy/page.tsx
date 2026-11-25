@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { PolicyPage, type PolicySection } from "@/components/policy/PolicyPage";
 import { pageMeta } from "@/lib/meta";
-import { BRAND, contactOr } from "@/lib/site";
+import { BRAND, PAY_ONLINE, contactOr } from "@/lib/site";
 
 export const metadata: Metadata = pageMeta({
   title: `Privacy policy · ${BRAND}`,
@@ -24,13 +24,18 @@ const SECTIONS: PolicySection[] = [
     title: "What we collect",
     blocks: [
       [
-        "**When you order:** your name, email, phone number and shipping address. Stripe collects these on its checkout page and passes them to us.",
+        PAY_ONLINE
+          ? "**When you order:** your name, email, phone number and shipping address. Stripe collects these on its checkout page and passes them to us."
+          : "**When you order:** your name, email and phone number at checkout, and your shipping address when we confirm your order.",
+        "**On WhatsApp:** if you message us there, the chat and your WhatsApp number.",
         "**Your order:** the products, sizes and finishes you chose, your artwork files and any notes.",
         "**When you write to us:** what you send through the contact and business forms.",
         "**If you sign up for our emails:** your email address, the words you agreed to, and when.",
         "**To keep the site safe:** a scrambled (hashed) form of your IP address, used to stop spam and abuse. We never store the address itself.",
       ],
-      "**Payments:** cards, Apple Pay, Google Pay and Link are handled by Stripe on its own secure page. We never see or store your full card number.",
+      PAY_ONLINE
+        ? "**Payments:** cards, Apple Pay, Google Pay and Link are handled by Stripe on its own secure page. We never see or store your full card number."
+        : "**Payments:** nothing is charged on this site while our online payment is being set up. We never ask for your full card number in a chat or by email.",
     ],
   },
   {
@@ -63,6 +68,7 @@ const SECTIONS: PolicySection[] = [
       "We don't sell or rent your information. We share it only with the companies that help us run the shop, and only what each one needs:",
       [
         "**Stripe:** payments and fraud checks.",
+        "**WhatsApp (Meta):** carries the chats you start with us.",
         "**Vercel:** hosts this website.",
         "**Neon:** our order database.",
         "**[[EMAIL PROVIDER]]:** sends our emails.",
@@ -93,7 +99,9 @@ const SECTIONS: PolicySection[] = [
         "**Your cart:** saved in your own browser, so it survives a reload. It stays on your device until you check out.",
         "**Our team's sign-in:** a cookie for the back office only.",
       ],
-      "We don't use advertising or tracking cookies. Stripe's checkout page sets its own cookies to process payments safely; see [Stripe's privacy policy](https://stripe.com/privacy).",
+      PAY_ONLINE
+        ? "We don't use advertising or tracking cookies. Stripe's checkout page sets its own cookies to process payments safely; see [Stripe's privacy policy](https://stripe.com/privacy)."
+        : "We don't use advertising or tracking cookies.",
     ],
   },
   {
@@ -109,7 +117,7 @@ const SECTIONS: PolicySection[] = [
     blocks: [
       [
         "Encrypted connections (HTTPS) on every page.",
-        "Payments on Stripe's own secure page.",
+        ...(PAY_ONLINE ? ["Payments on Stripe's own secure page."] : []),
         "A password-protected back office that only our team can open; artwork files can only be downloaded there.",
       ],
       "If a breach of our safeguards creates a real risk of significant harm to you, we tell you and the Office of the Privacy Commissioner of Canada, as the law requires.",

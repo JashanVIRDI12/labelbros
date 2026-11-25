@@ -1,0 +1,227 @@
+[
+  {
+    "width": 1440,
+    "overflow": false,
+    "logo": [
+      {
+        "src": "/brand/label-bros-logo.svg",
+        "loaded": true,
+        "box": {
+          "x": 41.21660232543945,
+          "y": 36.58525466918945,
+          "width": 103.94178771972656,
+          "height": 66.82949829101562,
+          "top": 36.58525466918945,
+          "right": 145.15839004516602,
+          "bottom": 103.41475296020508,
+          "left": 41.21660232543945
+        }
+      },
+      {
+        "src": "/brand/label-bros-logo.svg",
+        "loaded": true,
+        "box": {
+          "x": 40.428245544433594,
+          "y": 11379.5478515625,
+          "width": 145.51852416992188,
+          "height": 93.560546875,
+          "top": 11379.5478515625,
+          "right": 185.94676971435547,
+          "bottom": 11473.1083984375,
+          "left": 40.428245544433594
+        }
+      }
+    ]
+  },
+  {
+    "width": 390,
+    "overflow": false,
+    "logo": [
+      {
+        "src": "/brand/label-bros-logo.svg",
+        "loaded": true,
+        "box": {
+          "x": 14.226192474365234,
+          "y": 35.92673110961914,
+          "width": 93.547607421875,
+          "height": 60.146541595458984,
+          "top": 35.92673110961914,
+          "right": 107.77379989624023,
+          "bottom": 96.07327270507812,
+          "left": 14.226192474365234
+        }
+      },
+      {
+        "src": "/brand/label-bros-logo.svg",
+        "loaded": true,
+        "box": {
+          "x": 13.240744590759277,
+          "y": 13826.1416015625,
+          "width": 145.51852416992188,
+          "height": 93.560546875,
+          "top": 13826.1416015625,
+          "right": 158.75926876068115,
+          "bottom": 13919.7021484375,
+          "left": 13.240744590759277
+        }
+      }
+    ]
+  },
+  {
+    "width": 768,
+    "overflow": false,
+    "logo": [
+      {
+        "src": "/brand/label-bros-logo.svg",
+        "loaded": true,
+        "box": {
+          "x": 21.060352325439453,
+          "y": 36.58525466918945,
+          "width": 103.94178771972656,
+          "height": 66.82949829101562,
+          "top": 36.58525466918945,
+          "right": 125.00214004516602,
+          "bottom": 103.41475296020508,
+          "left": 21.060352325439453
+        }
+      },
+      {
+        "src": "/brand/label-bros-logo.svg",
+        "loaded": true,
+        "box": {
+          "x": 20.271995544433594,
+          "y": 13670.5009765625,
+          "width": 145.51852416992188,
+          "height": 93.560546875,
+          "top": 13670.5009765625,
+          "right": 165.79051971435547,
+          "bottom": 13764.0615234375,
+          "left": 20.271995544433594
+        }
+      }
+    ]
+  },
+  {
+    "width": 375,
+    "overflow": false,
+    "logo": [
+      {
+        "src": "/brand/label-bros-logo.svg",
+        "loaded": true,
+        "box": {
+          "x": 14.226192474365234,
+          "y": 35.92673110961914,
+          "width": 93.547607421875,
+          "height": 60.146541595458984,
+          "top": 35.92673110961914,
+          "right": 107.77379989624023,
+          "bottom": 96.07327270507812,
+          "left": 14.226192474365234
+        }
+      },
+      {
+        "src": "/brand/label-bros-logo.svg",
+        "loaded": true,
+        "box": {
+          "x": 13.240744590759277,
+          "y": 13748.0478515625,
+          "width": 145.51852416992188,
+          "height": 93.560546875,
+          "top": 13748.0478515625,
+          "right": 158.75926876068115,
+          "bottom": 13841.6083984375,
+          "left": 13.240744590759277
+        }
+      }
+    ]
+  },
+  {
+    "download": "label-bros-logo.png",
+    "status": 200,
+    "type": "image/png"
+  },
+  {
+    "download": "label-bros-logo-white.png",
+    "status": 200,
+    "type": "image/png"
+  },
+  {
+    "download": "label-bros-logo.pdf",
+    "status": 200,
+    "type": "application/pdf"
+  },
+  {
+    "download": "label-bros-logo-white.pdf",
+    "status": 200,
+    "type": "application/pdf"
+  },
+  {
+    "download": "label-bros-wordmark.png",
+    "status": 200,
+    "type": "image/png"
+  },
+  {
+    "download": "label-bros-wordmark.pdf",
+    "status": 200,
+    "type": "application/pdf"
+  },
+  {
+    "download": "label-bros-brand-kit.zip",
+    "status": 200,
+    "type": "application/zip"
+  },
+  {
+    "browserErrors": [],
+    "brandRequests": [
+      {
+        "path": "/brand/label-bros-logo.svg",
+        "status": 200
+      },
+      {
+        "path": "/brand/label-bros-holographic.svg",
+        "status": 200
+      },
+      {
+        "path": "/brand/label-bros-logo.svg",
+        "status": 304
+      },
+      {
+        "path": "/brand/label-bros-holographic.svg",
+        "status": 304
+      },
+      {
+        "path": "/brand/label-bros-logo.svg",
+        "status": 304
+      },
+      {
+        "path": "/brand/label-bros-holographic.svg",
+        "status": 304
+      },
+      {
+        "path": "/brand/label-bros-logo.svg",
+        "status": 304
+      },
+      {
+        "path": "/brand/label-bros-holographic.svg",
+        "status": 304
+      },
+      {
+        "path": "/brand/label-bros-logo.svg",
+        "status": 304
+      },
+      {
+        "path": "/brand/label-bros-holographic.svg",
+        "status": 304
+      },
+      {
+        "path": "/brand/label-bros-logo.svg",
+        "status": 304
+      },
+      {
+        "path": "/brand/label-bros-logo.svg",
+        "status": 304
+      }
+    ],
+    "homeLinkWorks": true
+  }
+]

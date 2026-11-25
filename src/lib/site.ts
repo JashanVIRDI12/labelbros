@@ -2,16 +2,20 @@
  * The site's public address, for structured data and canonical links. Set NEXT_PUBLIC_SITE_URL
  * when the domain is known; until then anything that needs an absolute URL is left out.
  */
-export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL ?? "").replace(/\/$/, "");
+export const SITE_URL = publicUrl(process.env.NEXT_PUBLIC_SITE_URL);
+
+/** The address as set, unless it is this computer's (a local test): that is never the public site. */
+export function publicUrl(value: string | undefined) {
+  const url = (value ?? "").trim().replace(/\/$/, "");
+  return /^https?:\/\/(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/i.test(url) ? "" : url;
+}
 export const BRAND = "Label Bros";
 
 /**
- * The address canonical links and share cards are built on: NEXT_PUBLIC_SITE_URL when set, else
- * the production address Vercel provides, else the live Vercel site.
+ * The address canonical links, the sitemap and share cards are built on: NEXT_PUBLIC_SITE_URL
+ * when set, else the shop's domain (labelbros.ca, 2026-11-25), whichever host serves the build.
  */
-export const BASE_URL =
-  SITE_URL ||
-  (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : "https://labelbros.vercel.app");
+export const BASE_URL = SITE_URL || "https://labelbros.ca";
 
 /*
  * How to reach Label Bros. While a value is empty the site shows a visible [[PLACEHOLDER]] in its
@@ -20,13 +24,14 @@ export const BASE_URL =
  */
 export const CONTACT = {
   legalName: "", // the registered business name, e.g. "Label Bros Printing Inc."
-  email: "", // e.g. the shop's public inbox
-  phone: "", // as it should be written, e.g. "604 555 0100"
-  address: "", // street, city, province and postal code
+  email: "info@deegeegraphics.com", // the shop's public inbox (the same as deegeegraphics.com's, 2026-11-25)
+  phone: "647 549 7017", // as it should be written
+  address: "12545 Coleraine Dr, Unit 9, Caledon, ON L7E 3B5", // street, city, province and postal code
   city: "Bolton", // where the stickers are printed (the "Printed in Canada" mark)
-  province: "", // whose laws the terms follow, e.g. "British Columbia"
-  hours: "", // e.g. "Monday to Friday, 9 am to 5 pm Pacific"
+  province: "Ontario", // whose laws the terms follow (where the shop is)
+  hours: "Monday to Saturday, 9 am to 5 pm Eastern",
   privacyOfficer: "", // the person who answers privacy questions (PIPEDA)
+  whatsapp: "+1 647 549 7017", // the WhatsApp number with its country code (the same as deegeegraphics.com's)
 };
 
 const PH: Record<keyof typeof CONTACT, string> = {
@@ -38,9 +43,38 @@ const PH: Record<keyof typeof CONTACT, string> = {
   province: "PROVINCE",
   hours: "BUSINESS HOURS",
   privacyOfficer: "PRIVACY OFFICER NAME",
+  whatsapp: "WHATSAPP NUMBER",
 };
 /** A contact detail, or its [[PLACEHOLDER]] while it is still empty (render it with <Ph>). */
 export const contactOr = (k: keyof typeof CONTACT) => CONTACT[k] || `[[${PH[k]}]]`;
+
+/** A WhatsApp chat with the shop, the first message already typed; null until the number is set. */
+export function whatsappLink(text = "Hi Label Bros, I'd like a quote for labels.") {
+  const digits = CONTACT.whatsapp.replace(/\D/g, "");
+  return digits ? `https://wa.me/${digits}?text=${encodeURIComponent(text)}` : null;
+}
+
+/*
+ * Online payment (Stripe Checkout) is on (2026-11-25, Stripe account verified): the cart offers
+ * "Pay now" (Stripe) and "Order on WhatsApp". "Pay now" needs STRIPE_SECRET_KEY on the server (a
+ * live key on the host), or it answers "offline". Set this to false to go back to WhatsApp-only
+ * ordering: checkout then saves the order without charging and hands it to WhatsApp.
+ */
+export const PAY_ONLINE: boolean = true;
+
+/*
+ * What the site says while PAY_ONLINE is false (2026-11-25: the gateway is being set up and goes
+ * live within a week, then the cart offers both "Pay now" and "Order on WhatsApp"). Used by the
+ * cart, the order screen, the top bar, the trust strip, the cart drawer and the terms.
+ */
+export const ORDERING = {
+  only: "For now, we take orders on WhatsApp only.",
+  soon: "Our payment gateway is being set up: within a week you can pay online here, or keep ordering on WhatsApp.",
+  bar: "Orders on WhatsApp for now · online payment within a week",
+};
+
+/* "Pay by invoice" at checkout (business orders over INVOICE_MIN) is off (2026-11-25). The back office keeps its invoices. */
+export const INVOICE_ON: boolean = false;
 
 /*
  * The sample kit is switched off for now (client, 2026-11-09): its section, buttons and links are

@@ -18,19 +18,19 @@ export function Hero() {
         <h1 id="hero-title" className="hero-title">
           <span className="title-line">
             <span data-keepout style={{ "--i": 0 } as CSSProperties}>
-              Make your
+              Print your brand.
             </span>
           </span>{" "}
           <span className="title-line">
             <span data-keepout style={{ "--i": 1 } as CSSProperties}>
-              brand stick.
+              Make it stick.
             </span>
           </span>
         </h1>
 
         <div className="mt-[clamp(18px,3.2svh,36px)] flex flex-col gap-5 lg:flex-row lg:flex-wrap lg:items-end lg:gap-x-[clamp(24px,3vw,56px)] xl:flex-nowrap">
           <p data-keepout="hard" className="max-w-[40ch] text-16 leading-[1.45] md:text-18 lg:flex-[1_1_34ch]">
-            Custom product labels and stickers in any shape and size, on rolls or sheets. Type your size, upload your design or let us design it, and approve a free proof before we print.
+            Print custom labels and stickers for bottles, boxes, bags, and more. Choose your size, shape, and format, then upload your artwork or let us design it for you. You’ll get a free proof to approve before we print.
           </p>
           <div data-keepout="hard" className="hero-fade flex flex-col gap-3 sm:flex-row" style={{ "--i": 1 } as CSSProperties}>
             <Link href="/labels" className="btn btn-primary">

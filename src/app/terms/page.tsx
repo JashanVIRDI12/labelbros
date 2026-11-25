@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { PolicyPage, type PolicySection } from "@/components/policy/PolicyPage";
 import { APPROVAL, CURRENCY, NO_REFUND, PROOF, RUSH, SHIPS_LONG } from "@/lib/facts";
 import { pageMeta } from "@/lib/meta";
-import { BRAND, contactOr } from "@/lib/site";
+import { BRAND, PAY_ONLINE, contactOr } from "@/lib/site";
 
 export const metadata: Metadata = pageMeta({
   title: `Terms of sale · ${BRAND}`,
@@ -24,8 +24,12 @@ const SECTIONS: PolicySection[] = [
     title: "Ordering",
     blocks: [
       [
-        "You order by checking out on this site. Payment is taken at checkout.",
-        "Your order is confirmed when Stripe confirms your payment and we email you.",
+        ...(PAY_ONLINE
+          ? ["You order by checking out on this site. Payment is taken at checkout.", "Your order is confirmed when Stripe confirms your payment and we email you."]
+          : [
+              "For now, we take orders on WhatsApp only: you place your order on this site and send it to us on WhatsApp. Nothing is charged at checkout while our online payment gateway is being set up.",
+              "Your order is confirmed when we confirm it with you on WhatsApp or by email, with the total and how to pay.",
+            ]),
         "We can refuse or cancel an order, with a full refund, if we can't print it: for example artwork you don't have the rights to, or content that is hateful or illegal.",
       ],
     ],
@@ -57,14 +61,22 @@ const SECTIONS: PolicySection[] = [
     id: "prices",
     title: "Prices and currency",
     blocks: [
-      `${CURRENCY}, in whole dollars. Tax (GST, HST or PST) and shipping are added at checkout.`,
-      "Prices can change, but the price you paid at checkout is the price of your order.",
+      PAY_ONLINE
+        ? `${CURRENCY}, in whole dollars. Tax (GST, HST or PST) and shipping are added at checkout.`
+        : `${CURRENCY}, in whole dollars. Tax (GST, HST or PST) and shipping are added when we confirm your order.`,
+      PAY_ONLINE
+        ? "Prices can change, but the price you paid at checkout is the price of your order."
+        : "Prices can change, but the price shown when you placed your order is the price of your order.",
     ],
   },
   {
     id: "payment",
     title: "Payment",
-    blocks: ["Payments are processed by Stripe: cards, Apple Pay, Google Pay and Link. We never see your full card number."],
+    blocks: [
+      PAY_ONLINE
+        ? "Payments are processed by Stripe: cards, Apple Pay, Google Pay and Link. We never see your full card number."
+        : "For now, we take orders on WhatsApp only, while our online payment gateway is being set up. We tell you how to pay when we confirm your order.",
+    ],
   },
   {
     id: "production",

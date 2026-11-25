@@ -22,6 +22,7 @@ export default function OrdersPage({ searchParams }: { searchParams: Search }) {
 }
 
 const COLUMN_NOTE: Record<string, string> = {
+  whatsapp: "Placed without payment: confirm it on WhatsApp, take payment, mark it paid",
   invoice_requested: "Business orders: check the artwork, send the invoice",
   paid: "Check the artwork, send a proof (and changes asked for)",
   proof_sent: "Waiting on the customer",

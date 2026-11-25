@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { ready } from "@/server/env";
+import { retrying } from "@/server/db";
 import { getByRef } from "@/server/inbox";
 import { clientIp, ipHash, rateLimit, reply, sameOrigin } from "@/server/security";
 import { TRACK_STEPS, type TrackResult } from "@/lib/track";
@@ -26,10 +27,10 @@ export async function POST(req: Request) {
   if (!parsed.success) return reply({ error: "invalid", fields: { form: "Check the order number (it starts with LB-) and the email you ordered with." } }, 422);
 
   const ip = ipHash(clientIp(req.headers));
-  const limits = await Promise.all([rateLimit(`track:${ip}`, 12, 600), rateLimit("track:all", 600, 600)]);
+  const limits = await retrying(() => Promise.all([rateLimit(`track:${ip}`, 12, 600), rateLimit("track:all", 600, 600)]));
   if (limits.includes(false)) return reply({ error: "busy" }, 429);
 
-  const s = await getByRef(parsed.data.ref);
+  const s = await retrying(() => getByRef(parsed.data.ref));
   const found = s && (s.kind === "order" || s.kind === "sample_kit") && s.email.toLowerCase() === parsed.data.email;
   if (!found) return reply({ error: "invalid", fields: { form: "We couldn't find an order with that number and email. Check both, or contact us." } }, 404);
 
@@ -39,11 +40,13 @@ export async function POST(req: Request) {
   const state =
     s.status === "cancelled" || s.status === "refunded"
       ? s.status
-      : s.status === "pending_payment" || s.status === "abandoned"
+      : s.status === "pending_payment" || s.status === "abandoned" || s.status === "payment_failed"
         ? "unpaid"
         : s.status === "invoice_requested" || s.status === "invoiced"
           ? "invoice"
-          : undefined;
+          : s.status === "whatsapp"
+            ? "confirm"
+            : undefined;
   const result: TrackResult = {
     ref: s.ref,
     summary: s.summary,

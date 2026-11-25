@@ -4,28 +4,28 @@ import { ProductThumb } from "@/components/store/ProductMedia";
 import { PROOF, SHIPPING } from "@/lib/facts";
 import { BULK_FROM } from "@/lib/options";
 import { DEALS, LABEL_PRODUCTS, SAMPLE_PACK, STICKER_PRODUCTS, type Product } from "@/lib/products";
+import { ORDERING, PAY_ONLINE } from "@/lib/site";
 import { Arrow } from "./Arrow";
 import { HeaderScroll } from "./HeaderScroll";
+import { Logo } from "./Logo";
 import { MegaMenu } from "./MegaMenu";
 import { MobileMenu } from "./MobileMenu";
+import { QuickContact } from "./QuickContact";
 
 /*
  * The shop's header: a line of promises, then the logo, Labels and Stickers (each a menu of
  * every product), Bulk & business, How it works, and on the right Track order, the cart and
  * "Shop labels". It sticks to the top, tucks away as you scroll down and returns as you scroll
- * up. Phones get the same menus in a full-screen panel.
+ * up. Phones get the same menus in a full-screen panel. It also brings the "Get a quote" and
+ * WhatsApp buttons that sit bottom right on every page (QuickContact).
  */
 
-/** The wordmark is itself a die-cut label: yellow face, white cut border. */
-export function Logo() {
-  return (
-    <span className="logo">
-      <span>Label</span> <span>Bros</span>
-    </span>
-  );
-}
-
-const PROMISES = [PROOF, `Bulk pricing from ${BULK_FROM.toLocaleString("en-CA")} labels`, SHIPPING, "Pay by card or business invoice"];
+const PROMISES = [
+  PROOF,
+  `Bulk pricing from ${BULK_FROM.toLocaleString("en-CA")} labels`,
+  SHIPPING,
+  PAY_ONLINE ? "Pay online or order on WhatsApp" : ORDERING.bar,
+];
 
 function MenuLink({ p }: { p: Product }) {
   return (
@@ -131,7 +131,7 @@ export function Header({ current }: { current?: string }) {
       <header className="hdr" data-header>
         <div className="hdr-in">
           <Link href="/" aria-label="Label Bros, home" className="logo-link">
-            <Logo />
+            <Logo decorative />
           </Link>
 
           <nav aria-label="Main" className="hdr-nav">
@@ -206,6 +206,7 @@ export function Header({ current }: { current?: string }) {
         </div>
       </header>
       <HeaderScroll />
+      <QuickContact />
     </>
   );
 }

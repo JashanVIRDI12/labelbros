@@ -2,8 +2,9 @@ import Link from "next/link";
 import { CURRENCY, SHIPPING } from "@/lib/facts";
 import { BULK_FROM } from "@/lib/options";
 import { DEALS, LABEL_PRODUCTS, SAMPLE_PACK, STICKER_PRODUCTS } from "@/lib/products";
-import { contactOr } from "@/lib/site";
+import { PAY_ONLINE, contactOr } from "@/lib/site";
 import { Arrow } from "./Arrow";
+import { Logo } from "./Logo";
 import { Motion } from "./Motion";
 import { Ph } from "./Ph";
 import { ShipTo } from "./ShipTo";
@@ -58,16 +59,19 @@ const COLUMNS = [
   },
 ];
 
-export function Footer() {
+/** The last ask on a page, in that page's words (the client's content document, 2026-11-23). */
+export type FooterCta = { title: string; text: string };
+
+export function Footer({ cta }: { cta?: FooterCta }) {
   return (
     <footer className="ftr" data-motion-root>
       <Motion name="footer" />
       <section className="ftr-cta" aria-labelledby="ftr-cta-title">
         <h2 id="ftr-cta-title" className="display ftr-cta-title">
-          Your labels, ready for the shelf.
+          {cta ? cta.title : "Your labels, ready for the shelf."}
         </h2>
         <p className="ftr-cta-lede">
-          Type your size, upload your artwork (or let us design it) and approve a free proof. Ordering {BULK_FROM.toLocaleString("en-CA")} or more? Bulk prices are built in.
+          {cta ? cta.text : `Type your size, upload your artwork (or let us design it) and approve a free proof. Ordering ${BULK_FROM.toLocaleString("en-CA")} or more? Bulk prices are built in.`}
         </p>
         <div className="ftr-cta-btns">
           <Link href="/labels" className="btn btn-primary">
@@ -82,6 +86,9 @@ export function Footer() {
 
       <div className="ftr-main">
         <div className="ftr-brand">
+          <Link href="/" aria-label="Label Bros, home" className="logo-link ftr-logo">
+            <Logo decorative />
+          </Link>
           <p className="ftr-made">
             <MapleLeaf className="ftr-leaf" />
             <span>
@@ -109,7 +116,7 @@ export function Footer() {
       </div>
 
       <div className="ftr-base">
-        <PayMarks className="ftr-pay" />
+        {PAY_ONLINE && <PayMarks className="ftr-pay" />}
         <ShipTo className="ftr-ship" />
         <p>
           © 2026 Label Bros · {CURRENCY}. {SHIPPING}.

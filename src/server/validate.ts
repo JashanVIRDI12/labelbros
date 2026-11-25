@@ -10,7 +10,7 @@ import { BUSINESS_KINDS, BUSINESS_OFTEN, BUSINESS_VOLUME, CONTACT_TOPICS } from 
  * (the cart is priced again in /api/checkout from lib/products.ts).
  */
 
-const text = (max: number) => z.string().trim().max(max);
+const text = (max: number) => z.string().trim().max(max, `Keep it under ${max.toLocaleString("en-CA")} characters.`);
 // one line only: no line breaks (they could forge email headers)
 const line = (max: number) => text(max).regex(/^[^\r\n]*$/, "One line only");
 
@@ -54,13 +54,45 @@ export const businessSchema = z.object({
 
 export const messageSchema = z.discriminatedUnion("kind", [contactSchema, businessSchema]);
 
-/** Artwork: the file types the site lists, up to the size limit. */
-const EXTENSIONS = ["pdf", "ai", "eps", "svg", "png", "jpg", "jpeg", "tif", "tiff", "psd", "zip"];
-export function checkFile(file: File, maxBytes: number): string | null {
+/*
+ * Artwork: the file types the site lists, up to the size limit, and the file must really be one:
+ * its first bytes are checked against its type, so a program renamed ".png" is turned away before
+ * it is stored or emailed to the shop.
+ */
+const ascii = (s: string) => [...s].map((c) => c.charCodeAt(0));
+const PDF = ascii("%PDF");
+const PS = ascii("%!PS");
+const SIGNATURES: Record<string, number[][]> = {
+  pdf: [PDF],
+  ai: [PDF, PS], // Illustrator saves PDF-compatible files; older ones are PostScript
+  eps: [PS, [0xc5, 0xd0, 0xd3, 0xc6]], // or the binary EPS header with a preview
+  png: [[0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]],
+  jpg: [[0xff, 0xd8, 0xff]],
+  jpeg: [[0xff, 0xd8, 0xff]],
+  tif: [ascii("II*\0"), ascii("MM\0*")],
+  tiff: [ascii("II*\0"), ascii("MM\0*")],
+  psd: [ascii("8BPS")],
+  zip: [ascii("PK\x03\x04"), ascii("PK\x05\x06")],
+};
+const EXTENSIONS = [...Object.keys(SIGNATURES), "svg"];
+
+/** Does the start of the file match what its type says it is? */
+export function looksLike(ext: string, head: Uint8Array) {
+  if (ext === "svg") {
+    // text: an <svg> element near the top (after any XML declaration, comments or doctype)
+    const text = new TextDecoder().decode(head).replace(/^\uFEFF/, "").toLowerCase();
+    return text.includes("<svg");
+  }
+  return (SIGNATURES[ext] ?? []).some((sig) => sig.every((b, i) => head[i] === b));
+}
+
+export async function checkFile(file: File, maxBytes: number): Promise<string | null> {
   const ext = file.name.split(".").pop()?.toLowerCase() ?? "";
   if (!EXTENSIONS.includes(ext)) return `We take ${FILES} files. Send other files as a link.`;
   if (file.size > maxBytes) return `That file is over ${Math.round(maxBytes / 1e6)} MB. Add it as a link instead.`;
   if (file.size === 0) return "That file is empty.";
+  const head = new Uint8Array(await file.slice(0, 1024).arrayBuffer());
+  if (!looksLike(ext, head)) return `That file isn't a real .${ext} file. Save or export it again, or send it as a link.`;
   return null;
 }
 

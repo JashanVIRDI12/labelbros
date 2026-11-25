@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { EMAIL } from "@/lib/forms";
+import { whatsappLink } from "@/lib/site";
 import { TRACK_STEPS, type TrackResult } from "@/lib/track";
 
 /*
@@ -15,6 +16,7 @@ export function TrackForm() {
   const [order, setOrder] = useState<TrackResult | null>(null);
   const refInput = useRef<HTMLInputElement>(null);
   const result = useRef<HTMLDivElement>(null);
+  const wa = whatsappLink("Hi Label Bros, where is my order? My order number is ");
 
   useEffect(() => {
     const ref = new URLSearchParams(window.location.search).get("ref");
@@ -49,11 +51,13 @@ export function TrackForm() {
       return;
     }
     setStatus("error");
+    // no answer from a tracking server at all (offline, or a host that serves only pages)
+    const noServer = body.error === "offline" || (!body.error && !body.fields);
     setMessage(
       body.error === "busy"
         ? "That's a lot of lookups. Wait a few minutes and try again."
-        : body.error === "offline"
-          ? "Tracking isn't open yet. Contact us and we'll tell you where your order is."
+        : noServer
+          ? "Online tracking isn't open yet. Message us on WhatsApp with your order number and we'll tell you where it is."
           : (body.fields?.form ?? "We couldn't find that order."),
     );
   }
@@ -82,7 +86,17 @@ export function TrackForm() {
           </p>
         )}
         <p className="track-help">
-          Your order number is in your confirmation email. Can&apos;t find it? <Link href="/contact">Contact us</Link>.
+          Your order number is in your confirmation email. Can&apos;t find it? <Link href="/contact">Contact us</Link>
+          {wa && (
+            <>
+              {" "}
+              or{" "}
+              <a href={wa} target="_blank" rel="noopener noreferrer">
+                message us on WhatsApp
+              </a>
+            </>
+          )}
+          .
         </p>
       </form>
 
@@ -92,6 +106,8 @@ export function TrackForm() {
           <p className="track-summary">{order.summary}</p>
           {order.state === "invoice" ? (
             <p className="track-state">We have your order and are checking your artwork. Your proof and invoice come by email; we print once the proof is approved and the invoice is paid.</p>
+          ) : order.state === "confirm" ? (
+            <p className="track-state">We have your order. We confirm it with you on WhatsApp, with the total and how to pay, then check your artwork and email your proof.</p>
           ) : order.state === "unpaid" ? (
             <p className="track-state">This order wasn&apos;t paid, so nothing is being made. Your cart is still here when you want it.</p>
           ) : order.state ? (

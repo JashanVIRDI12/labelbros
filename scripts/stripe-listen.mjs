@@ -1,5 +1,5 @@
 import { spawn } from "node:child_process";
-import { loadSettings, redactSecrets, saveSetting, WEBHOOK_EVENTS } from "./payment-env.mjs";
+import { loadSettings, redactSecrets, removeLocalSiteUrl, saveSetting, WEBHOOK_EVENTS } from "./payment-env.mjs";
 
 const settings = loadSettings();
 const key = (settings.STRIPE_SECRET_KEY ?? "").trim();
@@ -34,7 +34,9 @@ function output(chunk) {
     if (secret && !ready) {
       saveSetting("STRIPE_WEBHOOK_SECRET", secret);
       saveSetting("STRIPE_WEBHOOK_SECRET_SOURCE", "cli");
-      if (!settings.NEXT_PUBLIC_SITE_URL) saveSetting("NEXT_PUBLIC_SITE_URL", origin.origin);
+      // the local address is used for forwarding only, never saved as the site's address
+      // (a build made on this computer would otherwise link to localhost); older runs saved it
+      removeLocalSiteUrl();
       ready = true;
       clearTimeout(timer);
       console.log(`Stripe test webhooks are forwarding to ${target}`);

@@ -1,13 +1,13 @@
 import Link from "next/link";
 import "../order-process.css";
-import { Faq } from "@/components/home/Faq";
+import { Faq, HOW_FAQ } from "@/components/home/Faq";
+import { HOW_STEPS } from "@/components/home/Steps";
 import { StepStack } from "@/components/home/StepStack";
 import { Arrow } from "@/components/site/Arrow";
 import { Footer } from "@/components/site/Footer";
 import { Header } from "@/components/site/Header";
 import { Motion } from "@/components/site/Motion";
 import { CategoryHero } from "@/components/store/CategoryHero";
-import { CALL, PROOF, SHIPS } from "@/lib/facts";
 import { pageMeta } from "@/lib/meta";
 import { BRAND } from "@/lib/site";
 
@@ -18,10 +18,10 @@ export const metadata = pageMeta({
 });
 
 const CHECKS = [
-  { t: "It fits", b: "Your artwork matches the size and shape you ordered, with room for the cut." },
-  { t: "It’s sharp", b: "Photos and logos have enough detail to print crisp at your size." },
-  { t: "It reads", b: "Small print, ingredients and barcodes stay readable once printed." },
-  { t: "The cut is right", b: "The cut line sits where it should, with nothing important near the edge." },
+  { t: "Size and layout", b: "We check that your artwork matches the dimensions and shape you ordered, without stretching or cropping important details." },
+  { t: "Image quality", b: "We check whether photos, logos, and graphics have enough detail to print clearly at your chosen size." },
+  { t: "Text and barcodes", b: "We check text size and barcode placement for potential readability issues. You’ll need to confirm spelling, product information, and barcode accuracy." },
+  { t: "Cut lines and margins", b: "We check the cut line, background bleed, and spacing to keep important text and graphics safely inside the edges." },
 ];
 
 export default function HowPage() {
@@ -32,18 +32,18 @@ export default function HowPage() {
         <Motion name="reveal" />
         <CategoryHero
           trail={[{ name: "How it works", href: "/how-it-works" }]}
-          title="How ordering works."
-          lede="Pick a label and type your size, send your artwork or let us design it, approve a free proof, and we print and ship. You see the price before you pay."
-          facts={[PROOF, SHIPS, "Every file checked by hand"]}
+          title="How to order your labels & stickers."
+          lede="Choose your product, size, and quantity to see your price. Upload your artwork or let us help with the design, then approve your free proof. We’ll take care of printing and shipping."
+          facts={["Free proof within 12–24 hours", "Every file checked before printing", "Ships in 2–4 business days after approval and payment"]}
         />
-        <StepStack title="Your label starts here." more={false} />
+        <StepStack title="Here’s the process" more={false} steps={HOW_STEPS} />
 
         <section className="checks" aria-labelledby="checks-title">
           <div className="sec-head">
             <h2 id="checks-title" className="display sec-title" data-reveal>
-              What we check on every file.
+              What we check before printing.
             </h2>
-            <p className="sec-lede">A person looks at every file before it goes to print. {CALL}, and nothing prints until you approve the proof.</p>
+            <p className="sec-lede">Our team reviews every file for print quality and flags anything that needs attention. You’ll receive a digital proof to review, and we won’t print anything until you approve it.</p>
           </div>
           <ul className="checks-list">
             {CHECKS.map((c) => (
@@ -67,9 +67,14 @@ export default function HowPage() {
           </div>
         </section>
 
-        <Faq />
+        <Faq title="You got questions? We’ve got answers." items={HOW_FAQ} />
       </main>
-      <Footer />
+      <Footer
+        cta={{
+          title: "Ready to order your labels & stickers?",
+          text: "Choose your product and see your price online. Have your design ready, or need a hand? We’ll help you get it ready for print, with a free proof for your approval.",
+        }}
+      />
     </>
   );
 }

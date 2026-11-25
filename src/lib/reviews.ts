@@ -10,7 +10,8 @@
  */
 
 export type Review = {
-  name: string;
+  /** the customer's name; the sample reviews give only the kind of business */
+  name?: string;
   business?: string;
   rating: 1 | 2 | 3 | 4 | 5;
   /** when it was written, YYYY-MM-DD */
@@ -23,34 +24,32 @@ export const REVIEWS: Review[] = [];
 
 /**
  * Stand-ins so the section can be seen designed until real reviews arrive (client, 2026-11-12:
- * "add some for now, I will add real ones later"). They are written by us, not customers, so the
- * page marks each one "Sample review", and they never reach the star average or search engines.
+ * "add some for now, I will add real ones later"; reworded by the client 2026-11-23). They are not
+ * from real customers, so the page marks each one "Sample review", and they never reach the star
+ * average or search engines.
  * They disappear as soon as REVIEWS has anything in it.
  */
 export const SAMPLE_REVIEWS: Review[] = [
   {
-    name: "Maya R.",
     business: "Small-batch jam maker",
     rating: 5,
     date: "2026-11-01",
-    text: "The proof came back the next morning with a note that our strawberry sat too close to the edge. They fixed it before we asked. A thousand roll labels later, every jar looks right.",
+    text: "Our strawberry illustration sat too close to the cut line. The Labelbros team caught it on the proof and moved it in before printing. All 1,000 labels came back with the artwork exactly where we wanted it.",
     product: "Food labels",
   },
   {
-    name: "Daniel K.",
-    business: "Cold brew roaster",
+    business: "Cold brew producer",
     rating: 5,
     date: "2026-10-22",
-    text: "We moved to rolls for our filling line. The wind direction was confirmed on the proof, so they went straight onto the applicator with no rewinding.",
+    text: "We switched to roll labels for our cold brew bottling line. They confirmed which way the labels needed to unwind before printing, so we loaded the rolls straight onto the applicator and got back to bottling.",
     product: "Roll labels",
   },
   {
-    name: "Priya S.",
     business: "Candle studio",
     rating: 4,
     date: "2026-10-09",
-    text: "Started with 500 kraft labels to test, then reordered 2,000 a month later. Paying the bigger order by invoice made it easy to keep stock up.",
-    product: "Candle labels",
+    text: "We started with 500 kraft labels to see how they’d look on our candle jars. A month later, we ordered 2,000. The lower price per label made it easier to stock up, and we could pay the larger order by invoice.",
+    product: "Kraft candle labels",
   },
 ];
 

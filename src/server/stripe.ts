@@ -19,12 +19,18 @@ declare global {
 export function stripe() {
   if (!env.stripeSecretKey) throw new Error("STRIPE_SECRET_KEY is not set");
   globalThis.__lbStripe ??= new Stripe(env.stripeSecretKey, {
+    // Pinned, so an SDK update can't change the API under the code; the live webhook endpoint
+    // uses the same version, so event payloads match these types.
+    apiVersion: "2026-10-28.endive",
     appInfo: { name: "labelbros-site" },
     maxNetworkRetries: 2,
     timeout: 20_000,
   });
   return globalThis.__lbStripe;
 }
+
+/** An id from a field Stripe may send as an id or as the expanded object. */
+export const idOf = (v: string | { id: string } | null | undefined) => (typeof v === "string" ? v : (v?.id ?? null));
 
 type Country = Stripe.Checkout.SessionCreateParams.ShippingAddressCollection.AllowedCountry;
 
@@ -83,8 +89,10 @@ export async function createCheckout(
           tax_behavior: "exclusive" as const,
         },
       })),
-      customer_email: s.email,
+      customer_email: s.email || undefined,
       client_reference_id: s.ref,
+      // tags every session from this site, so its checkouts can be compared in the Dashboard
+      integration_identifier: "labelbros_cart_qvhtmkze",
       metadata: { ref: s.ref, kind: s.kind },
       payment_intent_data: {
         metadata: { ref: s.ref, kind: s.kind },
@@ -110,7 +118,7 @@ export async function createCheckout(
 
 /** What markPaid needs from a finished checkout. */
 export function paidDetails(session: Stripe.Checkout.Session) {
-  const pi = typeof session.payment_intent === "string" ? session.payment_intent : (session.payment_intent?.id ?? null);
+  const pi = idOf(session.payment_intent);
   const ship = session.collected_information?.shipping_details ?? null;
   return {
     paymentIntent: pi,
@@ -140,7 +148,8 @@ type Billing = { company?: string; line1?: string; line2?: string; city?: string
 export async function sendInvoice(
   s: Submission,
   items: Item[],
-  opts: { shippingCents: number; days: number; billing: Billing; note?: string },
+  /** `attempt`: the order's invoice claim, so a retried request can't make a second invoice */
+  opts: { shippingCents: number; days: number; billing: Billing; note?: string; attempt: string },
 ) {
   const st = stripe();
   const currency = s.currency === "usd" ? "usd" : "cad";
@@ -148,7 +157,7 @@ export async function sendInvoice(
   const address = b.line1
     ? { line1: b.line1, line2: b.line2 || undefined, city: b.city, state: b.state, postal_code: b.postal_code, country: b.country }
     : undefined;
-  const key = `${s.ref}-${Date.now()}`;
+  const key = `${s.ref}-${opts.attempt}`;
   const customer = await st.customers.create(
     {
       email: s.email,
@@ -178,25 +187,57 @@ export async function sendInvoice(
     },
     { idempotencyKey: `inv-${key}` },
   );
-  if (!invoice.id) throw new Error("Stripe returned no invoice id");
-  for (const [i, it] of items.entries())
-    await st.invoiceItems.create(
-      {
-        customer: customer.id,
-        invoice: invoice.id,
-        currency,
-        amount: it.cents * (it.quantity ?? 1),
-        description: `${it.name}: ${it.description}${(it.quantity ?? 1) > 1 ? ` (× ${it.quantity})` : ""}`.slice(0, 500),
-        tax_behavior: "exclusive",
-      },
-      { idempotencyKey: `ii-${key}-${i}` },
-    );
-  if (opts.shippingCents > 0)
-    await st.invoiceItems.create(
-      { customer: customer.id, invoice: invoice.id, currency, amount: opts.shippingCents, description: "Shipping", tax_behavior: "exclusive" },
-      { idempotencyKey: `ii-${key}-ship` },
-    );
-  const final = await st.invoices.finalizeInvoice(invoice.id, { auto_advance: false });
-  await st.invoices.sendInvoice(invoice.id);
-  return { id: invoice.id, url: final.hosted_invoice_url ?? null, number: final.number ?? null, cents: final.amount_due };
+  const invoiceId = invoice.id;
+  if (!invoiceId) throw new Error("Stripe returned no invoice id");
+  try {
+    for (const [i, it] of items.entries())
+      await st.invoiceItems.create(
+        {
+          customer: customer.id,
+          invoice: invoiceId,
+          currency,
+          amount: it.cents * (it.quantity ?? 1),
+          description: `${it.name}: ${it.description}${(it.quantity ?? 1) > 1 ? ` (× ${it.quantity})` : ""}`.slice(0, 500),
+          tax_behavior: "exclusive",
+        },
+        { idempotencyKey: `ii-${key}-${i}` },
+      );
+    if (opts.shippingCents > 0)
+      await st.invoiceItems.create(
+        { customer: customer.id, invoice: invoiceId, currency, amount: opts.shippingCents, description: "Shipping", tax_behavior: "exclusive" },
+        { idempotencyKey: `ii-${key}-ship` },
+      );
+    const final = await st.invoices.finalizeInvoice(invoiceId, { auto_advance: false }, { idempotencyKey: `fin-${key}` });
+    await st.invoices.sendInvoice(invoiceId, {}, { idempotencyKey: `send-${key}` });
+    return { id: invoiceId, url: final.hosted_invoice_url ?? null, number: final.number ?? null, cents: final.amount_due };
+  } catch (err) {
+    // leave nothing half made for the customer to find: a draft is deleted, a finalized one voided
+    await discardInvoice(invoiceId).catch((e) => console.error("[invoice] could not discard", invoiceId, e instanceof Error ? e.message : e));
+    throw err;
+  }
+}
+
+async function discardInvoice(id: string) {
+  const st = stripe();
+  const inv = await st.invoices.retrieve(id);
+  if (inv.status === "draft") await st.invoices.del(id);
+  else if (inv.status === "open") await st.invoices.voidInvoice(id);
+}
+
+/** The payment that paid an invoice (refunds and disputes arrive with only the payment). */
+export async function paymentOfInvoice(invoiceId: string) {
+  const list = await stripe().invoicePayments.list({ invoice: invoiceId, status: "paid", limit: 1 });
+  return idOf(list.data[0]?.payment.payment_intent);
+}
+
+/** The checkout session a payment was made in, if it was made in one. */
+export async function sessionOfPayment(paymentIntent: string) {
+  const list = await stripe().checkout.sessions.list({ payment_intent: paymentIntent, limit: 1 });
+  return list.data[0]?.id ?? null;
+}
+
+/** The invoice a payment paid, if it paid one. */
+export async function invoiceOfPayment(paymentIntent: string) {
+  const list = await stripe().invoicePayments.list({ payment: { type: "payment_intent", payment_intent: paymentIntent }, limit: 1 });
+  return idOf(list.data[0]?.invoice);
 }

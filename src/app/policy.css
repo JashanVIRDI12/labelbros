@@ -83,10 +83,13 @@
   background: var(--color-liner);
   color: var(--color-ink);
 }
-.pol-doc .crumbs ol {
+/* also inside a blue zone-field page, whose crumb colours (store.css) are for the blue */
+.pol-doc .crumbs ol,
+.zone-field .pol-doc .crumbs ol {
   color: var(--muted);
 }
-.pol-doc .crumbs [aria-current] {
+.pol-doc .crumbs [aria-current],
+.zone-field .pol-doc .crumbs [aria-current] {
   color: var(--color-ink);
 }
 .pol-meta {
@@ -270,39 +273,45 @@
   line-height: 1.5;
 }
 
-/* the team: photo frames waiting for real photos */
-.ab-team {
+/* the mission, set larger under the story */
+.pol-doc .ab-quote {
+  margin-top: 8px;
+  font-size: clamp(1.3rem, 1rem + 1vw, 1.75rem);
+  font-weight: 850;
+  font-stretch: 106%;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+}
+
+/* what we stand for: each value on its own ruled line */
+.ab-values {
   display: grid;
-  gap: 18px;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 300px));
 }
-.ab-person {
-  padding: 12px 12px 18px;
-  border-radius: 14px 14px 4px 14px;
-  background: var(--color-liner);
-  color: var(--color-ink);
-}
-.ab-photo {
+.ab-values div {
   display: grid;
-  place-items: center;
-  aspect-ratio: 4 / 5;
-  border: 2px dashed color-mix(in srgb, var(--color-ink) 30%, transparent);
-  border-radius: 10px 10px 3px 10px;
-  background: var(--color-backing);
-  padding: 12px;
-  text-align: center;
-  font-size: var(--text-14);
+  gap: 4px 28px;
+  padding: 18px 0;
+  border-top: 1.5px solid var(--rule);
 }
-.ab-person b {
-  display: block;
-  margin-top: 14px;
-  font-weight: 800;
+.ab-values div:last-child {
+  border-bottom: 1.5px solid var(--rule);
 }
-.ab-person span {
-  display: block;
-  margin-top: 2px;
-  font-size: var(--text-14);
-  color: #4a463d;
+@media (min-width: 640px) {
+  .ab-values div {
+    grid-template-columns: minmax(150px, 2fr) 5fr;
+    align-items: baseline;
+  }
+}
+.ab-values dt {
+  font-size: var(--text-20);
+  font-weight: 900;
+  font-stretch: 112%;
+  text-transform: uppercase;
+}
+.ab-values dd {
+  font-size: var(--text-18);
+  line-height: 1.5;
+  color: var(--color-liner-soft);
 }
 
 /* Printed in Canada: the leaf as a sticker, the address beside it */

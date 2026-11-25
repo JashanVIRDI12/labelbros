@@ -181,7 +181,7 @@ const labelBros: StickerDesign = {
   w: 300,
   h: 172,
   border: 12,
-  image: { src: "/stickers/label-bros.webp", w: 340, h: 187 },
+  image: { src: "/brand/label-bros-holographic.svg", w: 340, h: 189 },
   draw(ctx, f) {
     const { w, h } = this;
     // silver base: the shader turns light, unsaturated areas into rainbow foil

@@ -4,15 +4,16 @@ import Link from "next/link";
 import { useRef, useState, type FormEvent } from "react";
 import { Field, FormAlert, Honeypot, EMAIL, describedBy, type Status } from "@/components/forms/Field";
 import { Arrow } from "@/components/site/Arrow";
-import { send } from "@/lib/api";
-import { BUSINESS_KINDS, BUSINESS_OFTEN, BUSINESS_VOLUME } from "@/lib/forms";
+import { sendEnquiry } from "@/lib/enquiry";
+import { BUSINESS_KINDS, BUSINESS_OFTEN, BUSINESS_VOLUME, labelOf } from "@/lib/forms";
 
 /*
- * "Get a quote": for orders bigger than the shop takes (over 100,000), many versions, a custom
- * material or a delivery schedule. What a print job needs, as chips, then the contact details
- * and a message. Saved to the admin and emailed to the shop by /api/messages.
+ * "Get a quote": on the business page and in the quote drawer every page opens (site/QuickContact).
+ * What a print job needs, as chips, then the contact details and a message. Saved to the admin's
+ * Business leads and emailed to the shop (lib/enquiry.ts). `idPrefix` keeps the ids apart when
+ * both are on one page.
  */
-export function QuoteForm() {
+export function QuoteForm({ idPrefix = "qf" }: { idPrefix?: string }) {
   const [status, setStatus] = useState<Status>("idle");
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [labels, setLabels] = useState<string[]>([]);
@@ -22,6 +23,7 @@ export function QuoteForm() {
     if (!started.current) started.current = Date.now();
   };
   const toggle = (id: string) => setLabels((l) => (l.includes(id) ? l.filter((x) => x !== id) : [...l, id]));
+  const id = (name: string) => `${idPrefix}-${name}`;
 
   async function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -40,21 +42,39 @@ export function QuoteForm() {
       return;
     }
     setStatus("sending");
-    const res = await send("/api/messages", {
-      kind: "business",
+    const res = await sendEnquiry(
+      {
+        kind: "business",
+        name: v("name"),
+        email: v("email"),
+        phone: v("phone"),
+        company: v("company"),
+        labels,
+        volume: v("volume") || undefined,
+        often: v("often") || undefined,
+        needed: v("needed"),
+        message: v("message"),
+        website: v("website"),
+        // how long since they started on the form, by their own clock (bots are quicker)
+        elapsed: started.current ? Date.now() - started.current : 10_000,
+        page: window.location.pathname,
+      },
+      {
+      form: "Quote request",
       name: v("name"),
       email: v("email"),
       phone: v("phone"),
       company: v("company"),
-      labels,
-      volume: v("volume") || undefined,
-      often: v("often") || undefined,
-      needed: v("needed"),
       message: v("message"),
-      website: v("website"),
-      t: started.current,
-      page: window.location.pathname,
-    });
+      details: {
+        "What they are for": labels.map((l) => labelOf(BUSINESS_KINDS, l)).join(", "),
+        "How many, per order": labelOf(BUSINESS_VOLUME, v("volume")),
+        "How often": labelOf(BUSINESS_OFTEN, v("often")),
+        "Needed by": v("needed"),
+      },
+      trap: { website: v("website"), started: started.current },
+      },
+    );
     if (res.ok) {
       setSent(v("name").split(" ")[0]);
       setStatus("sent");
@@ -76,6 +96,7 @@ export function QuoteForm() {
       </div>
     );
 
+  const hint = "Sizes, materials, how many designs or versions, roll or sheets, anything special.";
   return (
     <form className="form-card quote-form" noValidate onSubmit={onSubmit} onFocus={start}>
       <fieldset className="quote-field">
@@ -92,8 +113,8 @@ export function QuoteForm() {
         </div>
       </fieldset>
       <div className="quote-two">
-        <Field id="qf-volume" label="How many, per order" optional>
-          <select id="qf-volume" name="volume" defaultValue="">
+        <Field id={id("volume")} label="How many, per order" optional>
+          <select id={id("volume")} name="volume" defaultValue="">
             <option value="">Not sure yet</option>
             {BUSINESS_VOLUME.map((k) => (
               <option key={k.id} value={k.id}>
@@ -102,8 +123,8 @@ export function QuoteForm() {
             ))}
           </select>
         </Field>
-        <Field id="qf-often" label="How often" optional>
-          <select id="qf-often" name="often" defaultValue="">
+        <Field id={id("often")} label="How often" optional>
+          <select id={id("often")} name="often" defaultValue="">
             <option value="">Not sure yet</option>
             {BUSINESS_OFTEN.map((k) => (
               <option key={k.id} value={k.id}>
@@ -114,35 +135,35 @@ export function QuoteForm() {
         </Field>
       </div>
       <div className="form-grid">
-        <Field id="qf-name" label="Your name" error={errors.name}>
-          <input id="qf-name" name="name" autoComplete="name" maxLength={120} aria-invalid={!!errors.name} aria-describedby={describedBy("qf-name", errors.name)} />
+        <Field id={id("name")} label="Your name" error={errors.name}>
+          <input id={id("name")} name="name" autoComplete="name" maxLength={120} aria-invalid={!!errors.name} aria-describedby={describedBy(id("name"), errors.name)} />
         </Field>
-        <Field id="qf-company" label="Business" error={errors.company}>
-          <input id="qf-company" name="company" autoComplete="organization" maxLength={160} aria-invalid={!!errors.company} aria-describedby={describedBy("qf-company", errors.company)} />
+        <Field id={id("company")} label="Business" error={errors.company}>
+          <input id={id("company")} name="company" autoComplete="organization" maxLength={160} aria-invalid={!!errors.company} aria-describedby={describedBy(id("company"), errors.company)} />
         </Field>
-        <Field id="qf-email" label="Email" error={errors.email}>
-          <input id="qf-email" name="email" type="email" autoComplete="email" inputMode="email" maxLength={200} aria-invalid={!!errors.email} aria-describedby={describedBy("qf-email", errors.email)} />
+        <Field id={id("email")} label="Email" error={errors.email}>
+          <input id={id("email")} name="email" type="email" autoComplete="email" inputMode="email" maxLength={200} aria-invalid={!!errors.email} aria-describedby={describedBy(id("email"), errors.email)} />
         </Field>
-        <Field id="qf-phone" label="Phone" optional>
-          <input id="qf-phone" name="phone" type="tel" autoComplete="tel" maxLength={40} />
+        <Field id={id("phone")} label="Phone or WhatsApp" optional>
+          <input id={id("phone")} name="phone" type="tel" autoComplete="tel" maxLength={40} />
         </Field>
-        <Field id="qf-needed" label="Need them by" optional error={errors.needed}>
-          <input id="qf-needed" name="needed" type="date" aria-invalid={!!errors.needed} />
+        <Field id={id("needed")} label="Need them by" optional>
+          <input id={id("needed")} name="needed" type="date" />
         </Field>
         <div className="form-wide">
-          <Field id="qf-message" label="About the labels" error={errors.message} hint="Sizes, materials, how many designs or versions, roll or sheets, anything special.">
+          <Field id={id("message")} label="About the labels" error={errors.message} hint={hint}>
             <textarea
-              id="qf-message"
+              id={id("message")}
               name="message"
               rows={5}
               maxLength={5000}
               aria-invalid={!!errors.message}
-              aria-describedby={describedBy("qf-message", errors.message, "Sizes, materials, how many designs or versions, roll or sheets, anything special.")}
+              aria-describedby={describedBy(id("message"), errors.message, hint)}
             />
           </Field>
         </div>
       </div>
-      <Honeypot />
+      <Honeypot id={id("website")} />
       <FormAlert status={status} />
       <div className="form-foot">
         <button type="submit" className="btn btn-primary" disabled={status === "sending"}>

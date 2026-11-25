@@ -8,11 +8,11 @@ import { redirect } from "next/navigation";
 import { checkPassword, endSession, requireAdmin, startSession } from "@/server/auth";
 import { INVOICE_DAYS } from "@/lib/facts";
 import { env, ready } from "@/server/env";
-import { addEvent, createProof, getByRef, setInvoice, setNotes, setStatus } from "@/server/inbox";
+import { addEvent, claimInvoice, createProof, getByRef, releaseInvoice, setInvoice, setNotes, setStatus } from "@/server/inbox";
 import { sendProofEmail } from "@/server/mail";
 import { clientIp, ipHash, rateLimit } from "@/server/security";
 import { sendInvoice } from "@/server/stripe";
-import { cleanName } from "@/server/validate";
+import { cleanName, looksLike } from "@/server/validate";
 
 /*
  * Everything the admin pages change. Each action checks the session again itself (an action
@@ -87,6 +87,9 @@ export async function sendProof(form: FormData) {
   const message = String(form.get("message") ?? "").trim().slice(0, 3000);
   const ext = file instanceof File ? (file.name.split(".").pop() ?? "").toLowerCase() : "";
   if (!(file instanceof File) || !file.size || !PROOF_TYPES[ext]) redirect(`/admin/${ref}?proof=type#proofs`);
+  // the file must really be what its name says (a proof opens in the customer's browser)
+  const head = new Uint8Array(await file.slice(0, 16).arrayBuffer());
+  if (!(ext === "webp" ? head[8] === 0x57 && head[9] === 0x45 && head[10] === 0x42 && head[11] === 0x50 : looksLike(ext, head))) redirect(`/admin/${ref}?proof=type#proofs`);
   if (file.size > env.maxUploadMb * 1_000_000) redirect(`/admin/${ref}?proof=big#proofs`);
 
   const token = randomBytes(24).toString("base64url");
@@ -116,18 +119,29 @@ export async function sendOrderInvoice(form: FormData) {
   const days = Math.min(90, Math.max(0, Math.round(Number(form.get("days") ?? INVOICE_DAYS)) || INVOICE_DAYS));
   const note = String(form.get("note") ?? "").trim().slice(0, 1500);
 
-  const s = await getByRef(ref);
-  if (!s || s.kind !== "order" || s.details.payment !== "invoice" || s.details.invoice || s.paid_at) redirect(`/admin/${ref}`);
+  // one invoice per order: the claim holds off a second click (or a second person) while this one sends
+  const claim = await claimInvoice(ref);
+  if (!claim) redirect(`/admin/${ref}#invoice`);
+  const s = claim.row;
   type Line = { product: string; summary: string; unit_cents: number; packs: number };
   const items = (Array.isArray(s.details.items) ? (s.details.items as Line[]) : []).map((l) => ({ name: l.product, description: l.summary, cents: l.unit_cents, quantity: l.packs }));
   const billing = (s.details.billing ?? {}) as Record<string, string | undefined>;
   let ok = false;
+  let inv: Awaited<ReturnType<typeof sendInvoice>> | null = null;
   try {
-    const inv = await sendInvoice(s, items, { shippingCents: shipping, days, billing, note: note || undefined });
-    await setInvoice(ref, inv, "admin");
-    ok = true;
+    inv = await sendInvoice(s, items, { shippingCents: shipping, days, billing, note: note || undefined, attempt: claim.token });
   } catch (err) {
-    console.error("[invoice]", err instanceof Error ? err.message : err);
+    console.error("[invoice]", ref, err instanceof Error ? err.message : err);
+    await releaseInvoice(ref, claim.token); // nothing was left in Stripe: free to try again
+  }
+  if (inv) {
+    try {
+      await setInvoice(ref, inv, "admin");
+      ok = true;
+    } catch (err) {
+      // the invoice is out; the claim stays so no second one is sent, and invoice.paid attaches it when paid
+      console.error("[invoice] sent but not saved", ref, inv.id, err instanceof Error ? err.message : err);
+    }
   }
   revalidatePath("/admin", "layout");
   redirect(`/admin/${ref}?invoice=${ok ? "sent" : "error"}#invoice`);

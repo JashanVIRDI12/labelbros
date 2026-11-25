@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Rich } from "@/components/policy/Rich";
 import { Ph } from "@/components/site/Ph";
 import { PageHero } from "@/components/site/PageHero";
 import { Arrow } from "@/components/site/Arrow";
@@ -9,7 +8,7 @@ import { Header } from "@/components/site/Header";
 import { MapleLeaf, TrustStrip } from "@/components/site/Trust";
 import { CALL, PROOF, REPRINT_WINDOW, SHIPPING, SHIPS } from "@/lib/facts";
 import { pageMeta } from "@/lib/meta";
-import { BRAND, contactOr } from "@/lib/site";
+import { BRAND, CONTACT, contactOr } from "@/lib/site";
 
 export const metadata: Metadata = pageMeta({
   title: `About us · ${BRAND}`,
@@ -28,7 +27,15 @@ const PROMISES = [
   { title: "Your art, or ours", body: "Send your artwork, or an idea and our designers draw it." },
 ];
 
-const TEAM = [0, 1, 2];
+// the studio's core values (as on deegeegraphics.com, the same team), said for labels
+const VALUES = [
+  { title: "Innovation", body: "We keep exploring new materials and finishes, so your product stands out on a crowded shelf." },
+  { title: "Passion", body: "We love a good label, and it shows in every roll and sheet we ship." },
+  { title: "Excellence", body: "We check every file by hand, down to the cut line, before it prints." },
+  { title: "Collaboration", body: "We work closely with you, proof by proof, until your label is right." },
+  { title: "Quality", body: "We never compromise on the print, the material or the cut." },
+  { title: "Growth", body: "We help brands grow, from a first run of 50 labels to repeat orders of 100,000." },
+];
 
 export default function AboutPage() {
   return (
@@ -38,7 +45,7 @@ export default function AboutPage() {
         <PageHero
           id="about-title"
           lines={["Labels for", "your business."]}
-          lede="Label Bros prints custom product labels, and stickers, for businesses and brands across Canada, from a first run of 50 to orders of 100,000, and ships them everywhere else too."
+          lede="Label Bros is a label print studio in Caledon, Ontario. We print custom product labels, and stickers, for businesses and brands across Canada, from a first run of 50 to orders of 100,000, and ship them everywhere else too."
           priceHref="/labels"
           facts={["Printed in Canada", "Free proof before print", "Reprint guarantee"]}
         />
@@ -46,17 +53,21 @@ export default function AboutPage() {
           <section className="ab-split" aria-labelledby="ab-story">
             <div>
               <h2 id="ab-story" className="ab-title">
-                Our story
+                Who we are
               </h2>
-              <p className="ab-sub">How Label Bros started, and why.</p>
+              <p className="ab-sub">A Caledon print team, built for businesses.</p>
             </div>
             <div className="pol-doc pol-sec">
               <p>
-                <Rich text="[[STORY: how Label Bros started, who started it and why, in two or three short paragraphs]]" />
+                We are a Caledon-based label and print team built for businesses that need their products to look sharp everywhere customers meet them: on the shelf, at the market and in the box.
               </p>
               <p>
-                <Rich text="[[WHAT MAKES US DIFFERENT: the press, the materials, the people]]" />
+                We print custom product labels for food, drinks, bottles, coffee, candles and cosmetics, on rolls or on sheets, and stickers in vinyl, clear, holographic, glitter, kraft, silver and gold. Design, proofing and printing all happen in-house, at our studio in {CONTACT.city}.
               </p>
+              <p>
+                Every file is checked by hand before it prints, and every order starts with a free proof. No artwork yet? Our designers draw it for you. Ordering in bulk? Your price per label drops as the run grows, all the way to 100,000.
+              </p>
+              <p className="ab-quote">We partner with brands to make labels that sell what&apos;s inside: clear, durable and right the first time.</p>
             </div>
           </section>
 
@@ -74,28 +85,21 @@ export default function AboutPage() {
             </ul>
           </section>
 
-          <section aria-labelledby="ab-team" className="grid gap-8">
+          <section className="ab-split" aria-labelledby="ab-values">
             <div>
-              <h2 id="ab-team" className="ab-title">
-                The bros
+              <h2 id="ab-values" className="ab-title">
+                What we stand for
               </h2>
-              <p className="ab-sub">The people who print, cut and pack your order.</p>
+              <p className="ab-sub">The values behind every label we print.</p>
             </div>
-            <ul className="ab-team">
-              {TEAM.map((i) => (
-                <li key={i} className="ab-person">
-                  <div className="ab-photo">
-                    <Ph text="[[TEAM PHOTO]]" />
-                  </div>
-                  <b>
-                    <Ph text="[[NAME]]" />
-                  </b>
-                  <span>
-                    <Ph text="[[ROLE]]" />
-                  </span>
-                </li>
+            <dl className="ab-values">
+              {VALUES.map((v) => (
+                <div key={v.title}>
+                  <dt>{v.title}</dt>
+                  <dd>{v.body}</dd>
+                </div>
               ))}
-            </ul>
+            </dl>
           </section>
 
           <section aria-labelledby="ab-made" className="ab-made">

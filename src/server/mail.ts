@@ -24,6 +24,10 @@ function transport() {
     // encrypted unless the relay is on this machine (cPanel's own mail server, say)
     requireTLS: env.smtpPort !== 465 && !["localhost", "127.0.0.1"].includes(env.smtpHost),
     auth: env.smtpUser ? { user: env.smtpUser, pass: env.smtpPass } : undefined,
+    // a mail server that hangs gives up in seconds (the defaults wait minutes)
+    connectionTimeout: 10_000,
+    greetingTimeout: 10_000,
+    socketTimeout: 30_000,
   });
   return globalThis.__lbMail;
 }

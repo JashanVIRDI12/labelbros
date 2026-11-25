@@ -4,7 +4,12 @@ import { mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from "node
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
-import { redactSecrets, saveSetting } from "../scripts/payment-env.mjs";
+import { redactSecrets, saveSetting, WEBHOOK_EVENTS } from "../scripts/payment-env.mjs";
+import { WEBHOOK_EVENTS as HANDLED } from "../src/server/stripe-events.ts";
+
+test("the listener and the setup check ask Stripe for exactly the events the webhook handles", () => {
+  assert.deepEqual([...WEBHOOK_EVENTS].sort(), [...HANDLED].sort());
+});
 
 test("saving the webhook secret preserves unrelated settings and protects the file", () => {
   const dir = mkdtempSync(join(tmpdir(), "labelbros-env-"));

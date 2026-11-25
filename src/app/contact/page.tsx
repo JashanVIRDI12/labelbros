@@ -6,7 +6,7 @@ import { PageHero } from "@/components/site/PageHero";
 import { Footer } from "@/components/site/Footer";
 import { Header } from "@/components/site/Header";
 import { pageMeta } from "@/lib/meta";
-import { CONTACT, SAMPLE_KIT_ON, contactOr } from "@/lib/site";
+import { CONTACT, PAY_ONLINE, SAMPLE_KIT_ON, contactOr } from "@/lib/site";
 
 export const metadata: Metadata = pageMeta({
   title: "Contact · Label Bros",
@@ -17,12 +17,12 @@ export const metadata: Metadata = pageMeta({
 
 // the quickest answers, before writing to us
 const SHORTCUTS = [
-  { href: "/shop", title: "Order online", body: "Upload your design, see your price and pay in one go." },
+  { href: "/shop", title: "Order online", body: PAY_ONLINE ? "Upload your design, see your price and pay in one go." : "Upload your design, see your price and confirm it on WhatsApp." },
   { href: "/how-it-works#faq", title: "Questions, answered", body: "Files, proofs, timing, shipping and reprints." },
   SAMPLE_KIT_ON
     ? { href: "/#samples", title: "Order a sample kit", body: "Feel the finishes before you choose." }
     : { href: "/reprints", title: "Something wrong?", body: "Our reprint guarantee, and how to ask." },
-  { href: "/services/custom-design", title: "Ask a designer", body: "No artwork yet? We draw it for you." },
+  { href: "/how-it-works", title: "Ask a designer", body: "No artwork yet? We draw it for you." },
 ];
 
 export default function ContactPage() {

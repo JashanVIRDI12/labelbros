@@ -552,7 +552,8 @@ export class MaterialSticker {
             m.iridescence = 0.9;
             m.iridescenceMap = mask;
             m.iridescenceIOR = 1.8;
-            m.iridescenceThicknessRange = [180, 860];
+            m.iridescenceThicknessMinimum = 180;
+            m.iridescenceThicknessMaximum = 860;
             m.iridescenceThicknessMap = this.holoThick;
           }
           configureSurface(m, k as "silver" | "gold" | "holo" | "glitter");

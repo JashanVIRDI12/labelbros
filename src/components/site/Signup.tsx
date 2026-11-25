@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useId, useRef, useState, type FormEvent } from "react";
 import { Ph } from "@/components/site/Ph";
 import { send } from "@/lib/api";
+import { sendMail } from "@/lib/emailjs";
 import { EMAIL } from "@/lib/forms";
 import { SIGNUP_CONSENT } from "@/lib/signup";
 import { BRAND, contactOr } from "@/lib/site";
@@ -11,7 +12,8 @@ import { BRAND, contactOr } from "@/lib/site";
 /*
  * The footer's email sign-up, CASL-style: an email field and an unticked box with exactly what
  * they're agreeing to, who is asking (name and mailing address) and that they can leave any time.
- * Nothing is sent until the box is ticked.
+ * Nothing is sent until the box is ticked. Kept on the server's list; where there is no server
+ * (the plain-files build for public_html) the sign-up, and what they agreed to, is emailed instead.
  */
 export function Signup() {
   const id = useId();
@@ -37,10 +39,22 @@ export function Signup() {
       consent: true,
       source: `footer ${window.location.pathname}`,
       website: String(data.get("website") ?? ""),
-      t: started.current,
+      // how long since they started on the form, by their own clock
+      elapsed: started.current ? Date.now() - started.current : 10_000,
     });
     if (res.ok) return setStatus("sent");
     if (res.fields) setErrors(res.fields);
+    if (!res.fields && res.reason !== "busy") {
+      const mail = await sendMail({
+        form: "Email sign-up",
+        name: email,
+        email,
+        message: `${email} said yes to emails from ${BRAND}.`,
+        details: { "They agreed to": SIGNUP_CONSENT, Page: window.location.pathname, When: new Date().toISOString() },
+        trap: { website: String(data.get("website") ?? ""), started: started.current },
+      });
+      return setStatus(mail.ok ? "sent" : mail.reason);
+    }
     setStatus(res.reason);
   }
 

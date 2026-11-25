@@ -4,13 +4,13 @@ import Link from "next/link";
 import { useRef, useState, type FormEvent } from "react";
 import { Arrow } from "@/components/site/Arrow";
 import { Field, FormAlert, Honeypot, EMAIL, describedBy, type Status } from "@/components/forms/Field";
-import { send } from "@/lib/api";
-import { CONTACT_TOPICS as TOPICS, type ContactTopic as Topic } from "@/lib/forms";
+import { sendEnquiry } from "@/lib/enquiry";
+import { CONTACT_TOPICS as TOPICS, labelOf, type ContactTopic as Topic } from "@/lib/forms";
 
 /*
  * The contact form, kept short: what it is about (a quote points to the quote page, the
- * quickest way), name, email, the message. Saved and emailed to the shop by /api/messages;
- * without the backend set up it says so.
+ * quickest way), name, email, the message. Saved to the admin and emailed to the shop
+ * (lib/enquiry.ts: the site's server, or EmailJS until the shop's mail server is set up).
  */
 
 export function ContactForm() {
@@ -40,17 +40,28 @@ export function ContactForm() {
       return;
     }
     setStatus("sending");
-    const res = await send("/api/messages", {
-      kind: "contact",
-      topic,
-      name: v("name"),
-      email: v("email"),
-      order: v("order"),
-      message: v("message"),
-      website: v("website"),
-      t: started.current,
-      page: window.location.pathname,
-    });
+    const res = await sendEnquiry(
+      {
+        kind: "contact",
+        topic,
+        name: v("name"),
+        email: v("email"),
+        order: v("order"),
+        message: v("message"),
+        website: v("website"),
+        // how long since they started on the form, by their own clock (bots are quicker)
+        elapsed: started.current ? Date.now() - started.current : 10_000,
+        page: window.location.pathname,
+      },
+      {
+        form: "Contact message",
+        name: v("name"),
+        email: v("email"),
+        message: v("message"),
+        details: { About: labelOf(TOPICS, topic), "Order number": v("order") },
+        trap: { website: v("website"), started: started.current },
+      },
+    );
     if (res.ok) {
       setSent({ name: v("name"), email: v("email") });
       setStatus("sent");
@@ -117,11 +128,11 @@ export function ContactForm() {
         )}
         <div className="form-wide">
           <Field id="cf-message" label="Your message" error={errors.message}>
-            <textarea id="cf-message" name="message" rows={5} required aria-invalid={!!errors.message} aria-describedby={describedBy("cf-message", errors.message)} />
+            <textarea id="cf-message" name="message" rows={5} maxLength={5000} required aria-invalid={!!errors.message} aria-describedby={describedBy("cf-message", errors.message)} />
           </Field>
         </div>
       </div>
-      <Honeypot />
+      <Honeypot id="cf-website" />
 
       <FormAlert status={status} />
 

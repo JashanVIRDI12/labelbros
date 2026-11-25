@@ -1,6 +1,7 @@
 import { z } from "zod";
+import { retrying } from "@/server/db";
 import { ready } from "@/server/env";
-import { clientIp, ipHash, rateLimit, reply, sameOrigin } from "@/server/security";
+import { clientIp, ipHash, looksLikeBot, rateLimit, reply, sameOrigin } from "@/server/security";
 import { subscribe } from "@/server/subscribers";
 
 /*
@@ -26,8 +27,7 @@ export async function POST(req: Request) {
     return reply({ error: "invalid" }, 400);
   }
   if (!raw || typeof raw !== "object") return reply({ error: "invalid" }, 400);
-  const started = Number(raw.t);
-  if (raw.website || (Number.isFinite(started) && Date.now() - started < 2000)) return reply({ ok: true, ref: null });
+  if (looksLikeBot(raw, 2000)) return reply({ ok: true, ref: null });
 
   const parsed = schema.safeParse(raw);
   if (!parsed.success) {
@@ -37,9 +37,9 @@ export async function POST(req: Request) {
   }
 
   const ip = ipHash(clientIp(req.headers));
-  const limits = await Promise.all([rateLimit(`subscribe:${ip}`, 5, 600), rateLimit("subscribe:all", 200, 600)]);
+  const limits = await retrying(() => Promise.all([rateLimit(`subscribe:${ip}`, 5, 600), rateLimit("subscribe:all", 200, 600)]));
   if (limits.includes(false)) return reply({ error: "busy" }, 429);
 
-  await subscribe(parsed.data.email, parsed.data.source ?? "", ip);
+  await retrying(() => subscribe(parsed.data.email, parsed.data.source ?? "", ip));
   return reply({ ok: true, ref: null });
 }

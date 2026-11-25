@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { PolicyPage, type PolicySection } from "@/components/policy/PolicyPage";
 import { NO_REFUND, PROOF, REPRINT_WINDOW } from "@/lib/facts";
 import { pageMeta } from "@/lib/meta";
-import { BRAND } from "@/lib/site";
+import { BRAND, PAY_ONLINE } from "@/lib/site";
 
 export const metadata: Metadata = pageMeta({
   title: `Reprints and refunds · ${BRAND}`,
@@ -63,7 +63,9 @@ const SECTIONS: PolicySection[] = [
       [
         "**Before you approve your proof:** cancel any time for a full refund. [[CONFIRM: design fee kept if we already designed it]]",
         `**Once production starts:** ${NO_REFUND.toLowerCase()}, because they're made for you alone. The guarantee above still covers our mistakes.`,
-        "Refunds go back to the card or wallet you paid with, through Stripe. They usually appear within 5–10 business days.",
+        PAY_ONLINE
+          ? "Refunds go back to the card or wallet you paid with, through Stripe. They usually appear within 5–10 business days."
+          : "Refunds go back the way you paid.",
       ],
     ],
   },

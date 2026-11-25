@@ -16,7 +16,25 @@ import { eachText, priceBreaks } from "@/lib/pricing";
 
 const BASE = { range: "labels", shape: "rectangle", w: 3, h: 2, material: "white-bopp" } as const;
 
-export function BulkBand({ title = "Bulk labels, straight from the shop.", headingLevel = 2 }: { title?: string; headingLevel?: 1 | 2 }) {
+const PERKS: [string, string][] = [
+  ["Buy direct.", "No quote to wait for: the price is on the page."],
+  ["Pay by card or invoice.", `Business orders over $${INVOICE_MIN} can pay by invoice.`],
+  ["Checked by hand.", "Every file is checked and proofed before it prints."],
+  ["Over 100,000?", "Custom materials or many versions? We quote it."],
+];
+
+export function BulkBand({
+  title = "Bulk labels, straight from the shop.",
+  lede = `Ordering ${BULK_FROM.toLocaleString("en-CA")}, 5,000 or 50,000? Every label in the shop has bulk prices built in: pick the quantity, pay, and we print. No setup fees, no plate charges.`,
+  perks = PERKS,
+  headingLevel = 2,
+}: {
+  title?: string;
+  lede?: string;
+  /** each point: its bold lead, then the rest */
+  perks?: [string, string][];
+  headingLevel?: 1 | 2;
+}) {
   const cur = useCurrency();
   const rows = priceBreaks(BASE, QTY_TIERS.bulk, cur);
   const top = rows[0]?.each ?? 1;
@@ -28,22 +46,13 @@ export function BulkBand({ title = "Bulk labels, straight from the shop.", headi
         <H id="bulk-title" className="display bulk-title" data-reveal>
           {title}
         </H>
-        <p className="bulk-lede">
-          Ordering {BULK_FROM.toLocaleString("en-CA")}, 5,000 or 50,000? Every label in the shop has bulk prices built in: pick the quantity, pay, and we print. No setup fees, no plate charges.
-        </p>
+        <p className="bulk-lede">{lede}</p>
         <ul className="bulk-perks">
-          <li>
-            <b>Buy direct.</b> No quote to wait for: the price is on the page.
-          </li>
-          <li>
-            <b>Pay by card or invoice.</b> Business orders over ${INVOICE_MIN} can pay by invoice.
-          </li>
-          <li>
-            <b>Checked by hand.</b> Every file is checked and proofed before it prints.
-          </li>
-          <li>
-            <b>Over 100,000?</b> Custom materials or many versions? We quote it.
-          </li>
+          {perks.map(([lead, rest]) => (
+            <li key={lead}>
+              <b>{lead}</b> {rest}
+            </li>
+          ))}
         </ul>
         <div className="bulk-btns">
           <Link href="/business" className="btn btn-primary">

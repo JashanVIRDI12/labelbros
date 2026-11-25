@@ -23,15 +23,33 @@ export function saveSetting(name, value, file = resolve(".env.local")) {
   chmodSync(file, 0o600);
 }
 
+/** Take out NEXT_PUBLIC_SITE_URL when it is this computer's address (left by older `stripe:listen` runs). */
+export function removeLocalSiteUrl(file = resolve(".env.local")) {
+  if (!existsSync(file)) return false;
+  const text = readFileSync(file, "utf8");
+  const pattern = /^\s*(?:export\s+)?NEXT_PUBLIC_SITE_URL\s*=\s*["'`]?https?:\/\/(?:localhost|127\.0\.0\.1|\[::1\])(?::\d+)?\/?["'`]?\s*$\n?/gm;
+  if (!pattern.test(text)) return false;
+  writeFileSync(file, text.replace(pattern, ""), { mode: 0o600 });
+  chmodSync(file, 0o600);
+  return true;
+}
+
 /** A CLI error may repeat the key supplied to it. */
 export function redactSecrets(text) {
   return String(text).replace(/\b(?:[spr]k_(?:test|live)_[A-Za-z0-9_]+|whsec_[A-Za-z0-9_]+)\b/g, "[redacted]");
 }
 
+/** The events the webhook handles: a copy of src/server/stripe-events.ts (a test keeps them the same). */
 export const WEBHOOK_EVENTS = [
   "checkout.session.completed",
   "checkout.session.async_payment_succeeded",
+  "checkout.session.async_payment_failed",
   "checkout.session.expired",
   "charge.refunded",
+  "charge.dispute.created",
+  "charge.dispute.closed",
   "invoice.paid",
+  "invoice.payment_failed",
+  "invoice.voided",
+  "invoice.marked_uncollectible",
 ];

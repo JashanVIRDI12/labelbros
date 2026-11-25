@@ -4,6 +4,7 @@ import "../../order-process.css";
 import { notFound } from "next/navigation";
 import { BulkSlider } from "@/components/fx/BulkSlider";
 import { LabelGallery } from "@/components/fx/LabelGallery";
+import { STICKER_STEPS, labelSteps } from "@/components/home/Steps";
 import { StepStack } from "@/components/home/StepStack";
 import { TapeMarquee } from "@/components/home/TapeMarquee";
 import { Arrow } from "@/components/site/Arrow";
@@ -47,11 +48,12 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
 
 // The whole page is prerendered for every product (no loading placeholder, so nothing shifts).
 export default async function ProductPage({ params }: { params: Params }) {
+  const p = productBySlug((await params).slug);
   return (
     <>
       <Header />
       <Product params={params} />
-      <Footer />
+      <Footer cta={p?.cta} />
     </>
   );
 }
@@ -64,7 +66,9 @@ async function Product({ params }: { params: Params }) {
   const lim = SIZE_LIMITS[p.range];
   const isDeal = p.kind === "deal";
   const finishes = [...new Set(materialsOf(p).flatMap((m) => MATERIALS[m].finishes))];
-  const specs: [string, string][] = isDeal
+  const specs: [string, string][] = p.specs
+    ? p.specs
+    : isDeal
     ? [
         ["Quantity", p.noArtwork ? "One pack" : `${p.defaults.qty} per pack`],
         ["Size", p.noArtwork ? "Assorted" : `${inch(p.defaults.w)} in`],
@@ -84,6 +88,8 @@ async function Product({ params }: { params: Params }) {
     ? []
     : [...materialsOf(p).map((m) => MATERIALS[m].label), ...finishes.map((f) => FINISHES[f].label), ...(p.range === "labels" ? formatsOf(p).map((f) => FORMATS[f].label) : []), "Any size"];
   const [lead, ...rest] = p.about;
+  // the ordering guide in the client's words: sticker pages (and the sample pack) have their own
+  const steps = p.range === "stickers" || p.noArtwork ? STICKER_STEPS : labelSteps(p.slug === "food-labels" ? "food label" : "label");
 
   return (
     <>
@@ -113,7 +119,7 @@ async function Product({ params }: { params: Params }) {
 
         <section id="product-details" className="pdp-story" aria-labelledby="about-title">
           <h2 id="about-title" className="display sec-title" data-reveal>
-            About {p.plural}.
+            {p.aboutTitle}
           </h2>
           <div className="pdp-story-grid">
             <div className="pdp-story-copy">
@@ -140,10 +146,10 @@ async function Product({ params }: { params: Params }) {
           </div>
         </section>
 
-        {p.range === "labels" && p.kind === "custom" && <BulkSlider slug={p.slug} title="Need thousands? Bulk prices are built in." headingId="pdp-bulk-title" />}
+        {p.range === "labels" && p.kind === "custom" && <BulkSlider slug={p.slug} title={p.bulk?.title} lede={p.bulk?.text} headingId="pdp-bulk-title" />}
         <StepStack
           title={p.noArtwork ? "Next, make it yours." : "How ordering works."}
-          range={p.range}
+          steps={steps}
           orderHref={p.noArtwork ? "/shop/custom-labels" : "#customize-order"}
           orderLabel={p.noArtwork ? "Start a custom order" : "Back to your order"}
         />
@@ -153,7 +159,7 @@ async function Product({ params }: { params: Params }) {
           <section className="lg-sec pdp-more" aria-labelledby="more-title">
             <div className="lg-head">
               <h2 id="more-title" className="display lg-title" data-reveal>
-                More {p.range}.
+                {p.moreTitle ?? `More ${p.range}.`}
               </h2>
               <div className="lg-head-side">
                 <p className="sec-lede">Drag the shelf, or pick one.</p>

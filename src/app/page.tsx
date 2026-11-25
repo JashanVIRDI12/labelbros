@@ -1,8 +1,9 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { BulkSlider } from "@/components/fx/BulkSlider";
 import { MaterialLab } from "@/components/fx/MaterialLab";
 import { Hero } from "@/components/hero/Hero";
-import { Faq } from "@/components/home/Faq";
+import { Faq, HOME_FAQ } from "@/components/home/Faq";
 import { FormatCards } from "@/components/home/FormatCards";
 import { ProcessSteps } from "@/components/home/ProcessSteps";
 import { StickerCards } from "@/components/home/StickerCards";
@@ -25,7 +26,7 @@ const ORGANIZATION = {
   "@type": "Organization",
   name: BRAND,
   url: BASE_URL,
-  logo: `${BASE_URL}/icon.svg`,
+  logo: `${BASE_URL}/brand/label-bros-logo.png`,
   description: "Custom product labels on rolls and sheets for food, drinks, candles and cosmetics, and custom stickers. Bulk pricing for business. Printed in Canada.",
   areaServed: ["CA", "US"],
   ...(CONTACT.email ? { email: CONTACT.email } : {}),
@@ -34,6 +35,9 @@ const ORGANIZATION = {
 
 const byProduct = LABEL_PRODUCTS.filter((p) => p.group === "product");
 const byFormat = LABEL_PRODUCTS.filter((p) => p.group === "format");
+
+// the home page is the canonical "/" (the layout sets none, so pages kept out of search don't point here)
+export const metadata: Metadata = { alternates: { canonical: "/" } };
 
 export default function Home() {
   return (
@@ -51,7 +55,7 @@ export default function Home() {
         <section className="shelf-sec" aria-labelledby="by-product-title">
           <div className="sec-head">
             <h2 id="by-product-title" className="display sec-title" data-reveal>
-              Labels for your product.
+              We’ve Got a Variety of Labels for Your Product!
             </h2>
             <Link href="/labels" className="text-link">
               All labels
@@ -76,9 +80,14 @@ export default function Home() {
 
         <TrustStrip className="trust-home" />
         <Reviews />
-        <Faq />
+        <Faq title="You have questions? We have the answers!" items={HOME_FAQ} />
       </main>
-      <Footer />
+      <Footer
+        cta={{
+          title: "Let’s put your brand on it",
+          text: "Choose your label size and upload your artwork, or let us design it for you. You’ll get a free proof to approve before we print. Bulk pricing applies to orders of 500 labels or more.",
+        }}
+      />
       <JsonLd data={ORGANIZATION} />
     </>
   );

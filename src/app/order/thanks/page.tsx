@@ -46,7 +46,9 @@ async function lookUp(ref: string | undefined, sessionId: string | undefined) {
   if (!/^LB-[A-Z0-9]{6}$/.test(ref) || !/^cs_[A-Za-z0-9_]{10,200}$/.test(sessionId)) return null;
   const row = await getByRef(ref);
   if (!row || row.stripe_session_id !== sessionId) return null;
-  if (row.status !== "pending_payment" && row.status !== "abandoned") return { row, paid: true };
+  if (row.paid_at) return { row, paid: true };
+  // a bank payment that failed after checkout: say so, never "Paid"
+  if (row.status === "payment_failed") return { row, paid: false, failed: true };
   try {
     const session = await stripe().checkout.sessions.retrieve(sessionId);
     const done = await completeCheckout(session);
@@ -77,6 +79,21 @@ async function Receipt({ searchParams }: { searchParams: Search }) {
   const { row, paid } = found;
   const first = row.name.split(" ")[0];
   const kit = row.kind === "sample_kit";
+
+  if ("failed" in found && found.failed)
+    return (
+      <>
+        <h1 className="sent-title">Your payment didn&apos;t go through.</h1>
+        <p className="sent-body">
+          Your bank turned down the payment for order {row.ref}, so nothing was charged and nothing will print. Your cart is
+          still here:{" "}
+          <Link href="/cart" className="underline underline-offset-2">
+            try again with another way to pay
+          </Link>
+          .
+        </p>
+      </>
+    );
 
   if (!paid)
     return (

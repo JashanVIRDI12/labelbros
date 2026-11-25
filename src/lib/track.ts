@@ -16,6 +16,6 @@ export type TrackResult = {
   /** index into TRACK_STEPS of the step reached; -1 when not paid yet */
   step: number;
   /** set when the order left the usual path */
-  state?: "cancelled" | "refunded" | "unpaid" | "invoice";
+  state?: "cancelled" | "refunded" | "unpaid" | "invoice" | "confirm";
   placed: string;
 };

@@ -32,6 +32,7 @@ import {
 } from "@/lib/options";
 import { eachText, nextBreak, priceBreaks, priceIn, quote } from "@/lib/pricing";
 import { MAX_PACKS, formatsOf, materialsOf, shapesOf, unitWord, type Product } from "@/lib/products";
+import { INVOICE_ON } from "@/lib/site";
 import { PdpStage, type StageApi, type StageView } from "./PdpStage";
 
 /*
@@ -802,7 +803,7 @@ export function Configurator({ p, head, media }: { p: Product; head: ReactNode; 
         <ul className="cfg-promises">
           <li>{p.noArtwork ? "Mailed to you" : `${PROOF}: nothing prints until you approve`}</li>
           {!p.noArtwork && <li>{SHIPS_LONG}</li>}
-          {total >= INVOICE_MIN && p.range === "labels" && <li>Business? Pay by invoice at checkout</li>}
+          {INVOICE_ON && total >= INVOICE_MIN && p.range === "labels" && <li>Business? Pay by invoice at checkout</li>}
         </ul>
       </div>
 

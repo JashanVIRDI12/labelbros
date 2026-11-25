@@ -4,10 +4,7 @@ import Link from "next/link";
 import { useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent } from "react";
 import { Arrow } from "@/components/site/Arrow";
 import { gsap } from "@/lib/gsap";
-import { CHANGES, FILES, PROOF, RUSH, SHIPPING } from "@/lib/facts";
-import { MATERIALS_FOR, SIZE_LIMITS, type Range } from "@/lib/options";
-import { CONTACT } from "@/lib/site";
-import { ICONS, STEPS } from "./Steps";
+import { ICONS, labelSteps, type Step } from "./Steps";
 
 /*
  * The ordering guide: one sample label through a print job, in four stages (tabs). While it is on
@@ -139,13 +136,14 @@ function PrintDesk({ uid }: { uid: string }) {
 export function StepStack({
   title = "From your idea to your shelf.",
   more = true,
-  range = "labels",
+  steps = labelSteps(),
   orderHref = "/shop/custom-labels",
   orderLabel = "Start your label",
 }: {
   title?: string;
   more?: boolean;
-  range?: Range;
+  /** the four stages' words: Choose, Artwork, Proof, Delivery (Steps.tsx) */
+  steps?: Step[];
   orderHref?: string;
   orderLabel?: string;
 }) {
@@ -249,21 +247,6 @@ export function StepStack({
       tl.kill();
     };
   }, [active]);
-  const limits = SIZE_LIMITS[range];
-  const facts = [
-    [
-      `Any size from ${limits.min} to ${limits.max} in`,
-      `${MATERIALS_FOR(range).length} ${range === "labels" ? "label" : "sticker"} materials`,
-      "Price shown as you type",
-    ],
-    [FILES, "Choose “Design it for me”", "Or send your file after ordering"],
-    [PROOF, CHANGES, "Nothing prints until you approve"],
-    [CONTACT.city ? `Printed in ${CONTACT.city}, Canada` : "Printed in Canada", SHIPPING, RUSH],
-  ];
-  const steps = STEPS.map((step, i) => ({
-    ...step,
-    title: i === 0 && range === "stickers" ? "Pick your sticker and size" : step.title,
-  }));
 
   const onKeys = (event: KeyboardEvent<HTMLDivElement>) => {
     let next: number;
@@ -334,7 +317,7 @@ export function StepStack({
                 </h3>
                 <p className="op-body">{step.body}</p>
                 <ul className="op-facts">
-                  {facts[i].map((fact) => (
+                  {(step.facts ?? []).map((fact) => (
                     <li key={fact}>{fact}</li>
                   ))}
                 </ul>
@@ -368,12 +351,12 @@ export function StepStack({
       </div>
       <noscript>
         <ol className="op-no-script">
-          {steps.slice(1).map((step, i) => (
+          {steps.slice(1).map((step) => (
             <li key={step.icon}>
               <h3>{step.title}</h3>
               <p>{step.body}</p>
               <ul>
-                {facts[i + 1].map((fact) => (
+                {(step.facts ?? []).map((fact) => (
                   <li key={fact}>{fact}</li>
                 ))}
               </ul>

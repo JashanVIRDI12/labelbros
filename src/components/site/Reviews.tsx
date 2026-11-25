@@ -5,7 +5,7 @@ import { REVIEWS, SAMPLE_REVIEWS, averageRating, type Review } from "@/lib/revie
 import { BASE_URL, BRAND } from "@/lib/site";
 
 /*
- * "Stuck on us": what customers say, each review a cream label slapped on the table at its own
+ * "The labels behind the brands": what customers say, each review a cream label slapped on the table at its own
  * angle. Fed by REVIEWS (lib/reviews.ts). Until it has real ones, the SAMPLE_REVIEWS stand in,
  * each marked "Sample review" on the page, with no average and no structured data; with real
  * reviews it adds the average and Review/AggregateRating data for search engines.
@@ -34,7 +34,7 @@ function Card({ r, i, sample = false }: { r: Review; i: number; sample?: boolean
         <p>“{r.text}”</p>
       </blockquote>
       <p className="rv-who">
-        <b>{r.name}</b>
+        {r.name && <b>{r.name}</b>}
         {r.business && <span>{r.business}</span>}
       </p>
       {r.product && <p className="rv-product">{r.product}</p>}
@@ -67,7 +67,7 @@ export function Reviews() {
     <section aria-labelledby="reviews-title" className="rv">
       <div className="rv-head">
         <h2 id="reviews-title" className="section-title">
-          Stuck on us.
+          The labels behind the brands
         </h2>
         {REVIEWS.length > 0 ? (
           <p className="rv-sum">
@@ -77,14 +77,14 @@ export function Reviews() {
             </span>
           </p>
         ) : (
-          <p className="rv-sum">What customers say about their proofs, their labels and their reorders.</p>
+          <p className="rv-sum">See how businesses use Labelbros for their first batch, their packing line, and their next big reorder.</p>
         )}
       </div>
       <ul className="rv-list">
         {REVIEWS.length > 0
           ? REVIEWS.slice(0, 6).map((r, i) => <Card key={`${r.name}-${r.date}`} r={r} i={i} />)
           : SAMPLE_REVIEWS.length > 0
-            ? SAMPLE_REVIEWS.map((r, i) => <Card key={`${r.name}-${r.date}`} r={r} i={i} sample />)
+            ? SAMPLE_REVIEWS.map((r, i) => <Card key={`${r.business}-${r.date}`} r={r} i={i} sample />)
             : [0, 1, 2].map((i) => <Placeholder key={i} i={i} />)}
       </ul>
       {REVIEWS.length > 0 && (
@@ -97,7 +97,7 @@ export function Reviews() {
             aggregateRating: { "@type": "AggregateRating", ratingValue: avg, reviewCount: REVIEWS.length, bestRating: 5, worstRating: 1 },
             review: REVIEWS.map((r) => ({
               "@type": "Review",
-              author: { "@type": "Person", name: r.name },
+              author: { "@type": "Person", name: r.name ?? r.business },
               datePublished: r.date,
               reviewBody: r.text,
               reviewRating: { "@type": "Rating", ratingValue: r.rating, bestRating: 5, worstRating: 1 },

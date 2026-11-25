@@ -43,5 +43,27 @@ export async function db() {
   return sql;
 }
 
+/*
+ * A connection the database or the network dropped (Neon closes them when it sleeps, a Wi-Fi blip
+ * resets one): the work is worth one more try on a fresh connection. A bad query is not retried.
+ */
+const TRANSIENT = new Set([
+  "CONNECTION_CLOSED", "CONNECTION_ENDED", "CONNECTION_DESTROYED", "CONNECT_TIMEOUT",
+  "ECONNRESET", "ECONNREFUSED", "EPIPE", "ETIMEDOUT", "ENOTFOUND", "EAI_AGAIN",
+  "57P01", "57P02", "57P03", "08000", "08001", "08003", "08006",
+]);
+export const isTransient = (err: unknown) => TRANSIENT.has(String((err as { code?: unknown } | null)?.code ?? ""));
+
+/** Database work that runs once more, after a moment, if its connection had dropped. */
+export async function retrying<T>(task: () => Promise<T>): Promise<T> {
+  try {
+    return await task();
+  } catch (err) {
+    if (!isTransient(err)) throw err;
+    await new Promise((r) => setTimeout(r, 300));
+    return task();
+  }
+}
+
 /** A JSON value as a parameter for a jsonb column. */
 export const json = (v: unknown) => JSON.stringify(v ?? null);

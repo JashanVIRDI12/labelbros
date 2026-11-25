@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none" role="img" aria-labelledby="title">
+  <title id="title">Label Bros</title>
+  <path d="M16 2h32a14 14 0 0 1 14 14v28L44 62H16A14 14 0 0 1 2 48V16A14 14 0 0 1 16 2Z" fill="#f5f1e8"/>
+  <path d="M17 6h30a11 11 0 0 1 11 11v27L44 58H17A11 11 0 0 1 6 47V17A11 11 0 0 1 17 6Z" fill="#ffd21f"/>
+  <path d="M18 16h11v23h19v9H18Z" fill="#0d0d0c"/>
+  <path d="M58 44 44 58V44Z" fill="#ebe6da"/>
+</svg>

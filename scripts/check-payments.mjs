@@ -17,8 +17,10 @@ report(mode !== "missing" && (!live || mode === "live"), "Stripe key", mode === 
 
 let origin;
 try { origin = new URL(value("NEXT_PUBLIC_SITE_URL")); } catch { /* reported below */ }
-const local = origin && ["localhost", "127.0.0.1", "[::1]"].includes(origin.hostname);
-report(Boolean(origin && (local || origin.protocol === "https:") && (!live || !local)), "Site URL", origin ? `${origin.origin}${live && local ? "; set your public HTTPS domain" : ""}` : "Add NEXT_PUBLIC_SITE_URL.");
+// no address, or this computer's: a local setup (the app ignores a localhost NEXT_PUBLIC_SITE_URL)
+const local = !origin || ["localhost", "127.0.0.1", "[::1]"].includes(origin.hostname);
+report(live ? Boolean(origin && !local && origin.protocol === "https:") : true, "Site URL",
+  origin && !local ? origin.origin : live ? "Set NEXT_PUBLIC_SITE_URL to the public https:// domain on the host." : "Not needed locally (links follow the address you open). Set the https:// domain on the host.");
 
 await Promise.all([
   (async () => {
@@ -42,7 +44,7 @@ await Promise.all([
         const endpoints = await st.webhookEndpoints.list({ limit: 100 });
         const expected = origin ? new URL("/api/stripe/webhook", origin).href : "";
         const found = endpoints.data.find((x) => x.url === expected && x.status === "enabled" && (x.enabled_events.includes("*") || WEBHOOK_EVENTS.every((t) => x.enabled_events.includes(t))));
-        report(Boolean(found && value("STRIPE_WEBHOOK_SECRET").startsWith("whsec_") && value("STRIPE_WEBHOOK_SECRET_SOURCE") !== "cli"), "Public webhook", found ? "Endpoint enabled with the required events; use its Dashboard signing secret." : "Register your public /api/stripe/webhook endpoint and its five events; add its signing secret.");
+        report(Boolean(found && value("STRIPE_WEBHOOK_SECRET").startsWith("whsec_") && value("STRIPE_WEBHOOK_SECRET_SOURCE") !== "cli"), "Public webhook", found ? "Endpoint enabled with the required events; use its Dashboard signing secret." : `Register your public /api/stripe/webhook endpoint with its ${WEBHOOK_EVENTS.length} events; add its signing secret.`);
       }
       for (const [name, currency] of [["STRIPE_SHIPPING_RATE_ID", "cad"], ["STRIPE_SHIPPING_RATE_ID_USD", "usd"]]) {
         if (!value(name)) { report(false, `${currency.toUpperCase()} shipping`, `Set ${name} after choosing your shipping charge.`); continue; }

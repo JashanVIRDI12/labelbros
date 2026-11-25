@@ -13,12 +13,8 @@ export default function CartPage() {
   return (
     <>
       <Header current="/cart" />
+      {/* the H1 is CartCheckout's: "Your cart.", or "Order placed." once it is */}
       <main id="main" className="store cartpage">
-        <h1 className="display cart-title">
-          <span className="title-line">
-            <span style={{ ["--i" as string]: 0 }}>Your cart.</span>
-          </span>
-        </h1>
         <CartCheckout />
       </main>
       <Footer />
