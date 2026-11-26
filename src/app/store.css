@@ -3096,6 +3096,23 @@ body:has(.proof-grid) .qc {
 .cart-paybtn {
   width: 100%;
 }
+/* when we get in touch, read before paying */
+.cart-next {
+  display: grid;
+  gap: 4px;
+  margin: 0 0 16px;
+  padding: 12px 14px;
+  border: 1.5px solid var(--rule-strong);
+  border-radius: var(--radius-md) var(--radius-md) 2px var(--radius-md);
+  font-size: var(--text-14);
+  line-height: 1.5;
+  color: var(--fg-soft);
+}
+.cart-next-title {
+  font-size: var(--text-15);
+  font-weight: 800;
+  color: var(--fg);
+}
 .cart-marks {
   margin-top: 14px;
 }

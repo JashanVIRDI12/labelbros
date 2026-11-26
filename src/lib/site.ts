@@ -91,3 +91,10 @@ export const INVOICE_ON: boolean = false;
  * hidden and its checkout is closed. Set this to true to bring it all back.
  */
 export const SAMPLE_KIT_ON = true;
+
+/*
+ * A hidden $1 product for testing a real card payment end to end (2026-11-26): /shop/test-payment.
+ * It ships nothing (no shipping charge; Stripe still adds HST), shows on no menu, shop page or
+ * sitemap, and is kept out of search. Set this to false once the payment test is done.
+ */
+export const TEST_PRODUCT_ON = true;

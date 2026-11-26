@@ -5,8 +5,9 @@ import { ClearCart } from "@/components/store/ClearCart";
 import { Arrow } from "@/components/site/Arrow";
 import { Footer } from "@/components/site/Footer";
 import { Header } from "@/components/site/Header";
-import { CALL, PROOF, SHIPS } from "@/lib/facts";
-import { BRAND } from "@/lib/site";
+import { Ph } from "@/components/site/Ph";
+import { CALL, PROOF, REPLY_HOURS, SHIPS } from "@/lib/facts";
+import { BRAND, contactOr } from "@/lib/site";
 import { completeCheckout } from "@/server/checkout";
 import { ready } from "@/server/env";
 import { getByRef } from "@/server/inbox";
@@ -121,6 +122,14 @@ async function Receipt({ searchParams }: { searchParams: Search }) {
           ? `${SHIPS}. We email you when it is on its way.`
           : `${row.details.design_for_them ? "We start on your design now. " : ""}${PROOF.replace("Free proof", "Your proof comes")}, by email${row.email ? ` to ${row.email}` : ""}, for you to approve. ${CALL}${row.phone ? ` (on ${row.phone})` : ""}. Nothing prints until you say yes.`}
       </p>
+      {!kit && (
+        <p className="sent-body">
+          {row.details.design_for_them
+            ? `You chose “Design it for me”, so our team contacts you within ${REPLY_HOURS} business hours`
+            : `Our team contacts you as soon as possible, and within ${REPLY_HOURS} business hours if we have any questions`}
+          , on business days during business hours: <Ph text={contactOr("hours")} />.
+        </p>
+      )}
       <div className="mt-6 flex flex-wrap items-center gap-x-7 gap-y-3">
         <Link href="/track" className="btn btn-primary">
           Track your order

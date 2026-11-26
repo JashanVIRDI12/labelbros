@@ -43,7 +43,7 @@ export const instant = false;
 export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
   const p = productBySlug((await params).slug);
   if (!p) return {};
-  return pageMeta({ title: `${p.seo.title} · ${BRAND}`, description: p.seo.description, path: `/shop/${p.slug}`, image: p.image.src });
+  return pageMeta({ title: `${p.seo.title} · ${BRAND}`, description: p.seo.description, path: `/shop/${p.slug}`, image: p.image.src, noindex: p.group === "test" });
 }
 
 // The whole page is prerendered for every product (no loading placeholder, so nothing shifts).

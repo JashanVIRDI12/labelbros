@@ -63,7 +63,10 @@ const GSM: Record<MaterialId, number> = {
 const IN2_PER_M2 = 1550;
 const PACKING_KG = 0.15;
 
-export type WeighLine = { w: number; h: number; qty: number; packs: number; material: MaterialId; deal?: boolean };
+export type WeighLine = { w: number; h: number; qty: number; packs: number; material: MaterialId; deal?: boolean; noShip?: boolean };
+
+/** Every line is something that isn't posted (the hidden test product): no shipping to charge. */
+const nothingToPost = (lines?: WeighLine[]) => !!lines?.length && lines.every((l) => l.noShip);
 
 /** The parcel's estimated weight in kg. */
 export function parcelKg(lines: WeighLine[]) {
@@ -92,6 +95,10 @@ export type ShipQuote = { zone: ZoneId; label: string; currency: "cad" | "usd"; 
  */
 export function quoteShipping(o: { currency: "cad" | "usd"; subtotal: number; lines: WeighLine[]; postal?: string; country?: string }): ShipQuote | null {
   const kg = parcelKg(o.lines);
+  if (nothingToPost(o.lines)) {
+    const zone = o.currency === "cad" ? ((o.postal ? zoneOfPostal(o.postal) : null) ?? "near") : o.country ? zoneOfCountry(o.country) : null;
+    return zone ? { zone, label: "No shipping (test order)", currency: o.currency, price: 0, kg, free: true } : null;
+  }
   if (o.currency === "cad") {
     if (o.subtotal >= FREE_SHIPPING) {
       const zone = o.postal ? zoneOfPostal(o.postal) : null;
@@ -128,4 +135,5 @@ export function shippingDiffers(shipTo: unknown, postal: string | null) {
 }
 
 /** Whether a Canadian order pays for shipping (and so needs the postal code before checkout). */
-export const shipsFree = (currency: "cad" | "usd", subtotal: number) => currency === "cad" && subtotal >= FREE_SHIPPING;
+export const shipsFree = (currency: "cad" | "usd", subtotal: number, lines?: WeighLine[]) =>
+  (currency === "cad" && subtotal >= FREE_SHIPPING) || nothingToPost(lines);

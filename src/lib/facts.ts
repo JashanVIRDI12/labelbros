@@ -17,6 +17,12 @@ export const CHECK = "We check every file by hand before it prints";
 export const CALL = "We call you if your design needs changes";
 /** Confirmed by the client 2026-11-12: proofs are revised until the customer is happy. */
 export const CHANGES = "Changes until you're happy";
+/**
+ * After an order (client, 2026-11-26): the team gets in touch as soon as it can in business hours
+ * (CONTACT.hours in site.ts), and within this many business hours when there's a question or the
+ * customer chose "Design it for me".
+ */
+export const REPLY_HOURS = 12;
 export const SHIPS = "Ships in 2–4 business days";
 export const SHIPS_LONG = "Printed and shipped 2–4 business days after you approve your proof";
 export const RUSH = "Next-day production available";

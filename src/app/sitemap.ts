@@ -11,7 +11,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     page("/business", 0.9),
     page("/stickers", 0.7),
     page("/shop", 0.7),
-    ...PRODUCTS.map((p) => page(`/shop/${p.slug}`, p.range === "labels" ? 0.8 : 0.6)),
+    ...PRODUCTS.filter((p) => p.group !== "test").map((p) => page(`/shop/${p.slug}`, p.range === "labels" ? 0.8 : 0.6)),
     page("/how-it-works", 0.6),
     page("/contact", 0.5),
     page("/about", 0.4),

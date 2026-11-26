@@ -13,13 +13,13 @@ import { isStripeUrl, send } from "@/lib/api";
 import { clearCart, getFile, useCart } from "@/lib/cart";
 import { useCurrency } from "@/lib/currency";
 import { sendMail } from "@/lib/emailjs";
-import { CALL, CHECK, INVOICE_DAYS, INVOICE_MIN, PROOF, SHIPS_LONG, money } from "@/lib/facts";
+import { CALL, CHECK, INVOICE_DAYS, INVOICE_MIN, PROOF, REPLY_HOURS, SHIPS_LONG, money } from "@/lib/facts";
 import { EMAIL } from "@/lib/forms";
 import { USD_COUNTRIES } from "@/lib/countries";
 import { forgetPlaced, orderChat, orderMessage, rememberPlaced, usePlaced, type Placed } from "@/lib/order-message";
 import { productBySlug } from "@/lib/products";
 import { cleanPostal, quoteShipping, shipsFree } from "@/lib/shipping";
-import { CHAT_ORDERS, INVOICE_ON, ORDERING, PAY_ONLINE } from "@/lib/site";
+import { CHAT_ORDERS, INVOICE_ON, ORDERING, PAY_ONLINE, contactOr } from "@/lib/site";
 import { useUrlFlag } from "@/lib/use-url-flag";
 import { CartLines, FreeShip, linePrice, usable } from "./CartDrawer";
 
@@ -66,8 +66,11 @@ export function CartCheckout() {
   const [postal, setPostal] = useState("");
   const [country, setCountry] = useState("US");
   const card = !invoice && !chat;
-  const needsPostal = card && cur === "cad" && !shipsFree(cur, subtotal);
-  const weigh = lines.map((l) => ({ w: l.w, h: l.h, qty: l.qty, packs: l.packs, material: l.material, deal: productBySlug(l.slug)?.kind === "deal" }));
+  const weigh = lines.map((l) => {
+    const p = productBySlug(l.slug);
+    return { w: l.w, h: l.h, qty: l.qty, packs: l.packs, material: l.material, deal: p?.kind === "deal", noShip: p?.group === "test" };
+  });
+  const needsPostal = card && cur === "cad" && !shipsFree(cur, subtotal, weigh);
   const quote = card ? quoteShipping({ currency: cur, subtotal, lines: weigh, postal: cleanPostal(postal) ?? undefined, country }) : null;
   const shipCost = quote?.price ?? 0;
 
@@ -192,7 +195,7 @@ export function CartCheckout() {
   const busy = status === "paying" || status === "sending";
   const shipping = invoice
     ? "Added to your invoice"
-    : shipsFree(cur, subtotal)
+    : shipsFree(cur, subtotal, weigh)
       ? "Free"
       : chat
         ? "Confirmed on WhatsApp"
@@ -365,6 +368,8 @@ export function CartCheckout() {
               </div>
             </dl>
 
+            <AfterOrder when={invoice ? "After you send your request" : chat ? "After you place your order" : "After you pay"} design={lines.some((l) => l.artwork === "design")} />
+
             {errors.form && <FormAlert>{errors.form}</FormAlert>}
             <FormAlert status={status} />
 
@@ -407,6 +412,21 @@ function countryOptions() {
   const all = USD_COUNTRIES.map((id) => ({ id, name: names?.of(id) ?? id }));
   countryList = [all.find((c) => c.id === "US")!, ...all.filter((c) => c.id !== "US").sort((a, b) => a.name.localeCompare(b.name, "en"))];
   return countryList;
+}
+
+/** When we get in touch once the order is in (client, 2026-11-26), read before paying. */
+function AfterOrder({ when, design }: { when: string; design: boolean }) {
+  return (
+    <div className="cart-next">
+      <p className="cart-next-title">{when}</p>
+      <p>
+        Our team contacts you as soon as possible, on business days during business hours: <Ph text={contactOr("hours")} />.
+      </p>
+      <p>
+        {design ? "You chose “Design it for me”, so we contact you" : "If we have any questions about your order or artwork, we contact you"} within {REPLY_HOURS} business hours.
+      </p>
+    </div>
+  );
 }
 
 function CartTitle({ text }: { text: string }) {

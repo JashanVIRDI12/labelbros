@@ -27,7 +27,7 @@ import {
   type ShapeId,
 } from "./options";
 import { priceUsd } from "./pricing";
-import { SAMPLE_KIT_ON } from "./site";
+import { SAMPLE_KIT_ON, TEST_PRODUCT_ON } from "./site";
 
 export type ProductImage = {
   /** The product photograph, cropped to 4:5. */
@@ -59,7 +59,7 @@ export type Product = {
   range: Range;
   kind: "custom" | "deal";
   /** where it sits in the menus */
-  group: "product" | "format" | "stickers" | "deals" | "samples";
+  group: "product" | "format" | "stickers" | "deals" | "samples" | "test";
   /** one line for cards */
   tagline: string;
   /** the heading over `about` on the product page */
@@ -658,9 +658,33 @@ const ALL: Product[] = [
     noArtwork: true,
     seo: { title: "Label and sticker sample pack", description: "Printed samples of our label materials and sticker finishes, mailed to you." },
   },
+
+  // ---------- payment test (TEST_PRODUCT_ON in site.ts): hidden, $1, nothing shipped ----------
+  {
+    slug: "test-payment",
+    name: "Test payment",
+    plural: "test payments",
+    range: "labels",
+    kind: "deal",
+    group: "test",
+    tagline: "A $1 order for testing the checkout. Nothing is printed or shipped.",
+    aboutTitle: "Test payment.",
+    about: ["A $1 order for testing the checkout and the emails that follow it. Nothing is printed or shipped. Refund it from the Stripe Dashboard afterwards."],
+    cta: { title: "Test payment.", text: "A $1 order for testing the checkout. Nothing is printed or shipped." },
+    uses: ["Checkout test"],
+    image: { src: "/products/realistic/sample-pack.webp", w: 1024, h: 1280, alt: "Sample pack of label materials", thumb: "/products/realistic/sample-pack-thumb.webp", label: { src: "/products/labels/sticker.webp", w: 716, h: 720 } },
+    tone: "yellow",
+    defaults: label({ shape: "rectangle", w: 1, h: 1, qty: 1 }),
+    presets: [],
+    materials: ["white-bopp"],
+    // charged as $1 in CAD and USD (prices round to whole dollars)
+    priceUsd: 0.75,
+    noArtwork: true,
+    seo: { title: "Test payment", description: "A $1 order for testing the checkout." },
+  },
 ];
 
-export const PRODUCTS: Product[] = ALL.filter((p) => SAMPLE_KIT_ON || p.group !== "samples");
+export const PRODUCTS: Product[] = ALL.filter((p) => (SAMPLE_KIT_ON || p.group !== "samples") && (TEST_PRODUCT_ON || p.group !== "test"));
 export const LABEL_PRODUCTS = PRODUCTS.filter((p) => p.range === "labels" && p.kind === "custom");
 export const STICKER_PRODUCTS = PRODUCTS.filter((p) => p.range === "stickers" && p.kind === "custom");
 export const DEALS = PRODUCTS.filter((p) => p.group === "deals");

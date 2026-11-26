@@ -127,6 +127,24 @@ function offset(mask: Uint8Array, w: number, h: number, radius: number) {
   return Uint8Array.from(d, (v) => v <= radius ? 1 : 0);
 }
 
+/**
+ * Pixels that touch only at a corner give that corner two ways out, and the contour (one exit per
+ * corner) would lose one: the outline stopped early and closed with a straight line across the
+ * design. Join every such pair first.
+ */
+function closePinches(mask: Uint8Array, w: number, h: number) {
+  for (let pass = 0, changed = true; changed && pass < 6; pass++) {
+    changed = false;
+    for (let y = 0; y < h - 1; y++) for (let x = 0; x < w - 1; x++) {
+      const p = y * w + x;
+      const a = mask[p], b = mask[p + 1], c = mask[p + w], d = mask[p + w + 1];
+      if (a && d && !b && !c) { mask[p + 1] = 1; mask[p + w] = 1; changed = true; }
+      else if (b && c && !a && !d) { mask[p] = 1; mask[p + w + 1] = 1; changed = true; }
+    }
+  }
+  return mask;
+}
+
 /** Follow exposed pixel edges. The largest loop is the exterior; enclosed holes stay on film. */
 function contour(mask: Uint8Array, w: number, h: number): Point[] {
   const edges = new Map<number, number>();
@@ -190,7 +208,7 @@ export function traceArtwork(pixels: Pixels): { cutline: Cutline | null; alpha: 
   const mask = new Uint8Array(W * H);
   for (let y = 0; y < ch; y++) for (let x = 0; x < cw; x++) mask[(y + pad) * W + x + pad] = alpha[(y + top) * w + x + left];
   joinIslands(mask, W, H);
-  const points = contour(offset(mask, W, H, border), W, H);
+  const points = contour(closePinches(offset(mask, W, H, border), W, H), W, H);
   if (!points.length) return { cutline: null, alpha };
   const half = Math.floor(points.length / 2);
   const simple = [...simplify(points.slice(0, half + 1)).slice(0, -1), ...simplify([...points.slice(half), points[0]]).slice(0, -1)];

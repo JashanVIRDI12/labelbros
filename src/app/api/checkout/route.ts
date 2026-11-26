@@ -165,7 +165,7 @@ export async function POST(req: Request) {
       bulk: p.kind === "custom" && choice.qty >= BULK_FROM ? "yes" : undefined,
       notes: l.notes || undefined,
     });
-    weigh.push({ w: choice.w, h: choice.h, qty: choice.qty, packs: choice.packs, material: choice.material, deal: p.kind === "deal" });
+    weigh.push({ w: choice.w, h: choice.h, qty: choice.qty, packs: choice.packs, material: choice.material, deal: p.kind === "deal", noShip: p.group === "test" });
   }
   const total = lines.reduce((n, l) => n + l.cents, 0);
   if (total < 50 || total > STRIPE_MAX) return reply({ error: "invalid", fields: { form: "This order is too large to pay online. Contact us and we invoice you." } }, 422);
