@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { BASE_URL, GTM_ID } from "./src/lib/site";
 
 // Sent with every page: no framing by other sites, no type sniffing, HTTPS only, and the
 // browser features the site never uses switched off.
@@ -17,14 +18,25 @@ const SECURITY_HEADERS = [
  * is a redirect to its own page, so it needs nothing here. Inline scripts and styles stay allowed
  * (Next.js writes its page data inline; a nonce would make every page dynamic). Production only:
  * the dev server's live reload needs eval.
+ * With Google Tag Manager on (GTM_ID in lib/site.ts), Google's own list for GTM, its preview
+ * mode and Google Analytics 4 is added; a tag for another service (ads, pixels) needs its own.
  */
+const GOOGLE = GTM_ID
+  ? {
+      script: " https://*.googletagmanager.com https://tagmanager.google.com",
+      style: " https://*.googletagmanager.com https://tagmanager.google.com https://fonts.googleapis.com",
+      img: " https://*.googletagmanager.com https://*.google-analytics.com https://ssl.gstatic.com https://www.gstatic.com",
+      font: " https://fonts.gstatic.com",
+      connect: " https://*.googletagmanager.com https://*.google-analytics.com https://*.analytics.google.com",
+    }
+  : { script: "", style: "", img: "", font: "", connect: "" };
 const CSP = [
   "default-src 'self'",
-  "script-src 'self' 'unsafe-inline'",
-  "style-src 'self' 'unsafe-inline'",
-  "img-src 'self' data: blob:",
-  "font-src 'self' data:",
-  "connect-src 'self' https://api.emailjs.com",
+  `script-src 'self' 'unsafe-inline'${GOOGLE.script}`,
+  `style-src 'self' 'unsafe-inline'${GOOGLE.style}`,
+  `img-src 'self' data: blob:${GOOGLE.img}`,
+  `font-src 'self' data:${GOOGLE.font}`,
+  `connect-src 'self' https://api.emailjs.com${GOOGLE.connect}`,
   "media-src 'self' blob:",
   "worker-src 'self' blob:",
   "frame-src 'none'",
@@ -88,7 +100,14 @@ const nextConfig: NextConfig = {
       ["/shop/200-4in-custom-stickers", "/stickers"],
       ["/shop/50-2-5in-holographic-stickers", "/shop/holographic-stickers"],
     ];
+    // one address for the whole site (SEO plan, 2026-12-03): www.labelbros.ca answers with a 301 to
+    // the same page on labelbros.ca, query included. HTTP to HTTPS is Vercel's own (a 308).
+    const { host, origin } = new URL(BASE_URL);
+    const www = host.startsWith("www.")
+      ? []
+      : [{ source: "/:path*", has: [{ type: "host" as const, value: `www.${host}` }], destination: `${origin}/:path*`, statusCode: 301 as const }];
     return [
+      ...www,
       ...moved.map(([source, destination]) => ({ source, destination, permanent: true })),
       { source: "/refunds", destination: "/reprints", permanent: true },
       { source: "/returns", destination: "/reprints", permanent: true },

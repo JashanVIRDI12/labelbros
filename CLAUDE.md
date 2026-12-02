@@ -12,6 +12,7 @@ Where things live:
 - Stickers are sold by material (vinyl, clear, holographic, glitter, kraft, silver & gold) and by use (sticker sheets, thank-you, event & promo; 2026-11-27); shape is a choice inside each. The sample pack is switched off (`SAMPLE_KIT_ON = false`, 2026-11-27).
 - Ordering guide: `home/StepStack.tsx` now renders an interactive print desk on product pages and How it works, with four keyboard-accessible stages, SVG artwork and CSS motion. Route styles are in `app/order-process.css`; design references and checks are in `reference/ORDER-PROCESS-DESIGN.md`. The homepage uses its own step track, `home/ProcessSteps.tsx` (2026-11-12).
 - Back office `/admin`: orders board (invoice requests, check artwork, proof sent, approved, printing, shipped), proof upload with a private customer link, Stripe invoices, notes, history. Server code in `src/server/`; database tables in `src/server/schema.ts`.
+- SEO (phase 1 of the client's SEO plan, 2026-12-03; details in `reference/BACKEND.md` §6): Search Console tag in `app/page.tsx`, www → labelbros.ca 301 in `next.config.ts`, `/sitemap.xml` with `lastmod` (each product's `updated` in `products.ts`, other pages' dates in `app/sitemap.ts`: **when a page changes in substance, update its date**). Google Tag Manager (`site/TagManager.tsx`) and GA4 inside it turn on with `NEXT_PUBLIC_GTM_ID` (`GTM_ID` in `lib/site.ts`), which also opens the CSP and switches the privacy page's cookie wording.
 
 Don't add sections the client hasn't asked for.
 

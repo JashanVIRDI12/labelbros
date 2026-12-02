@@ -18,6 +18,16 @@ export const BRAND = "Label Bros";
 export const BASE_URL = SITE_URL || "https://labelbros.ca";
 
 /*
+ * Google Tag Manager (SEO plan, phase 1, 2026-12-03): set NEXT_PUBLIC_GTM_ID (GTM-XXXXXXX) on the
+ * host and redeploy. Public pages then load the container, Google Analytics 4 is set up inside it,
+ * and the privacy page names Google Analytics and its cookies. Empty: no Google scripts, and the
+ * privacy page says there are no tracking cookies.
+ */
+const gtm = (process.env.NEXT_PUBLIC_GTM_ID ?? "").trim().toUpperCase();
+export const GTM_ID = /^GTM-[A-Z0-9]{4,12}$/.test(gtm) ? gtm : "";
+export const ANALYTICS_ON = GTM_ID !== "";
+
+/*
  * How to reach Label Bros. While a value is empty the site shows a visible [[PLACEHOLDER]] in its
  * place (client, 2026-11-09: the contact page, policies and trust strip name them); fill them in
  * here and every page follows.

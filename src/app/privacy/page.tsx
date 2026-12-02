@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { PolicyPage, type PolicySection } from "@/components/policy/PolicyPage";
 import { pageMeta } from "@/lib/meta";
-import { BRAND, PAY_ONLINE, contactOr } from "@/lib/site";
+import { ANALYTICS_ON, BRAND, PAY_ONLINE, contactOr } from "@/lib/site";
 
 export const metadata: Metadata = pageMeta({
   title: `Privacy policy · ${BRAND}`,
@@ -9,6 +9,9 @@ export const metadata: Metadata = pageMeta({
     "What Label Bros collects when you order or write to us, why, who helps us handle it, how long we keep it, and how to see, fix or delete it. Written for Canadian privacy law (PIPEDA).",
   path: "/privacy",
 });
+
+// with Google Analytics on (GTM_ID in lib/site.ts) the policy names it and its cookie
+const NO_ADS = ANALYTICS_ON ? "We don't use advertising cookies." : "We don't use advertising or tracking cookies.";
 
 const SECTIONS: PolicySection[] = [
   {
@@ -32,6 +35,9 @@ const SECTIONS: PolicySection[] = [
         "**When you write to us:** what you send through the contact and business forms.",
         "**If you sign up for our emails:** your email address, the words you agreed to, and when.",
         "**To keep the site safe:** a scrambled (hashed) form of your IP address, used to stop spam and abuse. We never store the address itself.",
+        ...(ANALYTICS_ON
+          ? ["**How you use the site:** the pages you visit, your device and browser, and roughly where you are (the city), counted by Google Analytics. We don't send it your name, email or order."]
+          : []),
       ],
       PAY_ONLINE
         ? "**Payments:** cards, Apple Pay, Google Pay and Link are handled by Stripe on its own secure page. We never see or store your full card number."
@@ -48,6 +54,7 @@ const SECTIONS: PolicySection[] = [
         "To answer your messages.",
         "To keep the records that tax law requires.",
         "To keep the site secure and stop fraud.",
+        ...(ANALYTICS_ON ? ["To see which pages help you and fix the ones that don't."] : []),
         "To send you news and offers, only if you said yes.",
       ],
       "We only use your information for the reason you gave it to us, or one you'd reasonably expect.",
@@ -70,6 +77,7 @@ const SECTIONS: PolicySection[] = [
         "**Stripe:** payments and fraud checks.",
         "**WhatsApp (Meta):** carries the chats you start with us.",
         "**Vercel:** hosts this website.",
+        ...(ANALYTICS_ON ? ["**Google (Analytics and Tag Manager):** counts visits to the site."] : []),
         "**Neon:** our order database.",
         "**[[EMAIL PROVIDER]]:** sends our emails.",
         "**[[CANADA CARRIERS]], UPS and FedEx:** deliver your order.",
@@ -98,10 +106,13 @@ const SECTIONS: PolicySection[] = [
         "**lb_cur:** remembers whether you see prices in Canadian or US dollars, for a year.",
         "**Your cart:** saved in your own browser, so it survives a reload. It stays on your device until you check out.",
         "**Our team's sign-in:** a cookie for the back office only.",
+        ...(ANALYTICS_ON
+          ? ["**Google Analytics (_ga):** tells one visit from the next, for up to two years. Block it in your browser's settings or with [Google's opt-out add-on](https://tools.google.com/dlpage/gaoptout)."]
+          : []),
       ],
       PAY_ONLINE
-        ? "We don't use advertising or tracking cookies. Stripe's checkout page sets its own cookies to process payments safely; see [Stripe's privacy policy](https://stripe.com/privacy)."
-        : "We don't use advertising or tracking cookies.",
+        ? `${NO_ADS} Stripe's checkout page sets its own cookies to process payments safely; see [Stripe's privacy policy](https://stripe.com/privacy).`
+        : NO_ADS,
     ],
   },
   {
@@ -144,7 +155,7 @@ export default function PrivacyPage() {
       name="Privacy"
       lines={["Your info,", "kept tight."]}
       lede="What we collect when you order or write to us, why, who helps us handle it, and how to see, fix or delete it. In plain English."
-      facts={["Canadian privacy law (PIPEDA)", "We never see your card number", "No ad or tracking cookies"]}
+      facts={["Canadian privacy law (PIPEDA)", "We never see your card number", ANALYTICS_ON ? "No advertising cookies" : "No ad or tracking cookies"]}
       sections={SECTIONS}
     />
   );

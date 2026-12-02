@@ -53,6 +53,8 @@ export type Choice = {
 
 export type Product = {
   slug: string;
+  /** the day its page last changed in substance (copy, choices, prices, photo), YYYY-MM-DD: the sitemap's lastmod */
+  updated: string;
   name: string;
   /** the name in a sentence: "food labels" */
   plural: string;
@@ -129,6 +131,7 @@ const ALL: Product[] = [
   // ---------- labels, by product ----------
   {
     slug: "custom-labels",
+    updated: "2026-11-25",
     name: "Custom labels",
     plural: "custom labels",
     range: "labels",
@@ -155,6 +158,7 @@ const ALL: Product[] = [
   },
   {
     slug: "roll-labels",
+    updated: "2026-11-25",
     name: "Roll labels",
     plural: "roll labels",
     range: "labels",
@@ -181,6 +185,7 @@ const ALL: Product[] = [
   },
   {
     slug: "food-labels",
+    updated: "2026-11-25",
     name: "Food labels",
     plural: "food labels",
     range: "labels",
@@ -212,6 +217,7 @@ const ALL: Product[] = [
   },
   {
     slug: "beverage-labels",
+    updated: "2026-11-25",
     name: "Beverage labels",
     plural: "beverage labels",
     range: "labels",
@@ -243,6 +249,7 @@ const ALL: Product[] = [
   },
   {
     slug: "bottle-labels",
+    updated: "2026-11-25",
     name: "Bottle labels",
     plural: "bottle labels",
     range: "labels",
@@ -274,6 +281,7 @@ const ALL: Product[] = [
   },
   {
     slug: "coffee-labels",
+    updated: "2026-11-25",
     name: "Coffee & tea labels",
     plural: "coffee and tea labels",
     range: "labels",
@@ -304,6 +312,7 @@ const ALL: Product[] = [
   },
   {
     slug: "candle-labels",
+    updated: "2026-11-25",
     name: "Candle labels",
     plural: "candle labels",
     range: "labels",
@@ -334,6 +343,7 @@ const ALL: Product[] = [
   },
   {
     slug: "cosmetic-labels",
+    updated: "2026-11-25",
     name: "Cosmetic labels",
     plural: "cosmetic labels",
     range: "labels",
@@ -364,6 +374,7 @@ const ALL: Product[] = [
   },
   {
     slug: "wine-beer-labels",
+    updated: "2026-12-02",
     name: "Wine & beer labels",
     plural: "wine and beer labels",
     range: "labels",
@@ -394,6 +405,7 @@ const ALL: Product[] = [
   },
   {
     slug: "supplement-labels",
+    updated: "2026-12-02",
     name: "Supplement labels",
     plural: "supplement labels",
     range: "labels",
@@ -424,6 +436,7 @@ const ALL: Product[] = [
   },
   {
     slug: "bakery-labels",
+    updated: "2026-12-02",
     name: "Bakery & sweets labels",
     plural: "bakery labels",
     range: "labels",
@@ -454,6 +467,7 @@ const ALL: Product[] = [
   },
   {
     slug: "logo-labels",
+    updated: "2026-12-02",
     name: "Logo & thank-you labels",
     plural: "logo labels",
     range: "labels",
@@ -484,6 +498,7 @@ const ALL: Product[] = [
   },
   {
     slug: "circle-labels",
+    updated: "2026-11-25",
     name: "Circle labels & seals",
     plural: "circle labels",
     range: "labels",
@@ -514,6 +529,7 @@ const ALL: Product[] = [
   },
   {
     slug: "sheet-labels",
+    updated: "2026-11-25",
     name: "Sheet labels",
     plural: "sheet labels",
     range: "labels",
@@ -541,6 +557,7 @@ const ALL: Product[] = [
   // ---------- stickers, by material (as Kraftix sorts them; client, 2026-11-12) ----------
   {
     slug: "vinyl-stickers",
+    updated: "2026-11-25",
     name: "Vinyl stickers",
     plural: "vinyl stickers",
     range: "stickers",
@@ -576,6 +593,7 @@ const ALL: Product[] = [
   },
   {
     slug: "clear-stickers",
+    updated: "2026-11-25",
     name: "Clear stickers",
     plural: "clear stickers",
     range: "stickers",
@@ -602,6 +620,7 @@ const ALL: Product[] = [
   },
   {
     slug: "holographic-stickers",
+    updated: "2026-11-25",
     name: "Holographic stickers",
     plural: "holographic stickers",
     range: "stickers",
@@ -628,6 +647,7 @@ const ALL: Product[] = [
   },
   {
     slug: "glitter-stickers",
+    updated: "2026-11-25",
     name: "Glitter stickers",
     plural: "glitter stickers",
     range: "stickers",
@@ -654,6 +674,7 @@ const ALL: Product[] = [
   },
   {
     slug: "kraft-stickers",
+    updated: "2026-11-25",
     name: "Kraft paper stickers",
     plural: "kraft paper stickers",
     range: "stickers",
@@ -680,6 +701,7 @@ const ALL: Product[] = [
   },
   {
     slug: "metallic-stickers",
+    updated: "2026-11-25",
     name: "Silver & gold stickers",
     plural: "metallic stickers",
     range: "stickers",
@@ -709,6 +731,7 @@ const ALL: Product[] = [
   // ---------- stickers, by use (2026-11-27) ----------
   {
     slug: "sticker-sheets",
+    updated: "2026-12-02",
     name: "Sticker sheets",
     plural: "stickers on sheets",
     range: "stickers",
@@ -739,6 +762,7 @@ const ALL: Product[] = [
   },
   {
     slug: "thank-you-stickers",
+    updated: "2026-12-02",
     name: "Thank-you stickers",
     plural: "thank-you stickers",
     range: "stickers",
@@ -769,6 +793,7 @@ const ALL: Product[] = [
   },
   {
     slug: "event-stickers",
+    updated: "2026-12-02",
     name: "Event & promo stickers",
     plural: "promo stickers",
     range: "stickers",
@@ -795,6 +820,7 @@ const ALL: Product[] = [
   // ---------- sticker deals (Sticker Bros' published deals, 2026-11-09; to be checked weekly) ----------
   {
     slug: "50-3in-custom-stickers",
+    updated: "2026-11-25",
     name: "50 custom stickers, 3 in",
     plural: "custom stickers",
     range: "stickers",
@@ -819,6 +845,7 @@ const ALL: Product[] = [
   },
   {
     slug: "250-3in-vinyl-stickers",
+    updated: "2026-11-25",
     name: "250 vinyl stickers, 3 in",
     plural: "vinyl stickers",
     range: "stickers",
@@ -845,6 +872,7 @@ const ALL: Product[] = [
   // ---------- samples ----------
   {
     slug: "sample-pack",
+    updated: "2026-11-25",
     name: "Sample pack",
     plural: "sample packs",
     range: "labels",
@@ -871,6 +899,7 @@ const ALL: Product[] = [
   // ---------- payment test (TEST_PRODUCT_ON in site.ts): hidden, $1, nothing shipped ----------
   {
     slug: "test-payment",
+    updated: "2026-11-26",
     name: "Test payment",
     plural: "test payments",
     range: "labels",

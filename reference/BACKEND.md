@@ -155,6 +155,13 @@ On any computer with the project: `pnpm admin:password`. It asks for a password 
 - `BEHIND_CLOUDFLARE=true` only if a cPanel site sits behind Cloudflare: rate limits then use Cloudflare's visitor address. Leave it unset otherwise (on Vercel it is not needed).
 - `DATABASE_LIMIT_MB`: the database plan's storage (default 512, Neon's free plan). Artwork and proofs are kept in the database; the admin's Setup box warns when it is 80% full: then upgrade the plan and raise this number.
 
+### 6. Search and analytics (SEO plan, phase 1, 2026-12-03)
+
+- **Search Console:** the verification tag (`google-site-verification`) is in the home page's `<head>` (`src/app/page.tsx`). Don't change its content.
+- **One address:** `www.labelbros.ca` answers with a 301 to the same page on `labelbros.ca` (`next.config.ts`, built from `BASE_URL`); Vercel sends HTTP to HTTPS with a 308. `http://www.` takes those two steps, as on every Vercel site. Canonical links, the sitemap and structured data all use `https://labelbros.ca`.
+- **Sitemap** (`/sitemap.xml`, `src/app/sitemap.ts`): every public page with its `lastmod`. Products come from the catalogue, dated by their `updated` field; the other pages are dated in `sitemap.ts`. When a page changes in substance, set its date to the day the change goes live. Pages kept out of search (cart, orders, proofs, unsubscribe, admin) are never listed, and `robots.txt` blocks `/admin`, `/api/`, `/order/`, `/cart` and `/proof/` (private order and proof links).
+- **Google Tag Manager and GA4:** set `NEXT_PUBLIC_GTM_ID=GTM-XXXXXXX` on Vercel (Production) and redeploy. Public pages then load the container once interactive, the Content-Security-Policy allows Google's GTM, preview-mode and GA4 addresses, and the privacy page names Google Analytics and its `_ga` cookie. Set up GA4 inside GTM (a Google tag with the `G-…` measurement ID, firing on all pages); GA4's enhanced measurement counts the in-page navigation. The container never loads on `/admin`, `/proof`, `/order` or `/unsubscribe` (their addresses carry order numbers and tokens). A tag for another service (ads, pixels) needs its addresses added to the CSP in `next.config.ts`. The site sends `Cross-Origin-Opener-Policy: same-origin`, so if Tag Assistant's preview can't connect to the site, use the Tag Assistant Companion browser extension.
+
 ## Deploying
 
 **Vercel.** Import the repo, add the environment variables, deploy. Nothing else.

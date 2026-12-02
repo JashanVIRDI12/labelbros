@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Anton, Archivo, Fraunces, Yellowtail } from "next/font/google";
 import { SmoothScroll } from "@/components/fx/SmoothScroll";
+import { TagManager } from "@/components/site/TagManager";
 import { BASE_URL, BRAND } from "@/lib/site";
 import "./globals.css";
 
@@ -47,6 +48,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         </a>
         {children}
         <SmoothScroll />
+        <TagManager />
       </body>
     </html>
   );
