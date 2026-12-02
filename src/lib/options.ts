@@ -133,7 +133,7 @@ export const MATERIALS_FOR = (r: Range) => MATERIAL_IDS.filter((m) => MATERIALS[
 export type FormatId = "roll" | "sheet" | "cut";
 export const FORMATS: Record<FormatId, { label: string; note: string }> = {
   roll: { label: "On a roll", note: "Quick to apply by hand or with a label applicator. We confirm the core size and wind direction with your proof." },
-  sheet: { label: "On sheets", note: "Several labels to a sheet: easy to store and peel by hand." },
+  sheet: { label: "On sheets", note: "Several to a sheet: easy to store, hand out and peel by hand." },
   cut: { label: "Cut one by one", note: "Each sticker on its own backing." },
 };
 export const FORMAT_IDS = Object.keys(FORMATS) as FormatId[];

@@ -315,6 +315,9 @@
   font-weight: 750;
   color: var(--fg-soft);
 }
+.mm-list + .mm-title {
+  margin-top: 20px;
+}
 .mm-list {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));

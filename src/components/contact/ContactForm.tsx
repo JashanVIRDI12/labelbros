@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRef, useState, type FormEvent } from "react";
 import { Arrow } from "@/components/site/Arrow";
 import { Field, FormAlert, Honeypot, EMAIL, describedBy, type Status } from "@/components/forms/Field";
+import { TRAP_FIELD } from "@/lib/api";
 import { sendEnquiry } from "@/lib/enquiry";
 import { CONTACT_TOPICS as TOPICS, labelOf, type ContactTopic as Topic } from "@/lib/forms";
 
@@ -48,7 +49,7 @@ export function ContactForm() {
         email: v("email"),
         order: v("order"),
         message: v("message"),
-        website: v("website"),
+        website: v(TRAP_FIELD),
         // how long since they started on the form, by their own clock (bots are quicker)
         elapsed: started.current ? Date.now() - started.current : 10_000,
         page: window.location.pathname,
@@ -59,7 +60,7 @@ export function ContactForm() {
         email: v("email"),
         message: v("message"),
         details: { About: labelOf(TOPICS, topic), "Order number": v("order") },
-        trap: { website: v("website"), started: started.current },
+        trap: { website: v(TRAP_FIELD), started: started.current },
       },
     );
     if (res.ok) {
@@ -132,7 +133,7 @@ export function ContactForm() {
           </Field>
         </div>
       </div>
-      <Honeypot id="cf-website" />
+      <Honeypot id="cf-trap" />
 
       <FormAlert status={status} />
 

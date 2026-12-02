@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { TRAP_FIELD } from "@/lib/api";
 import { INVOICE_MIN } from "@/lib/facts";
 import { BULK_FROM, FINISH_IDS, FORMAT_IDS, MATERIAL_IDS, SHAPE_IDS, sizeText, type FinishId, type FormatId, type MaterialId, type ShapeId } from "@/lib/options";
 import { priceIn } from "@/lib/pricing";
@@ -100,7 +101,10 @@ export async function POST(req: Request) {
   } catch {
     return reply({ error: "invalid" }, 400);
   }
-  if (form.get("website")) return reply({ ok: true, ref: null });
+  if (form.get(TRAP_FIELD)) {
+    console.warn("[checkout] spam-trap field filled in: dropped");
+    return reply({ ok: true, ref: null });
+  }
 
   const fields = Object.fromEntries([...form.entries()].filter(([, v]) => typeof v === "string"));
   const customer = customerSchema.safeParse(fields);

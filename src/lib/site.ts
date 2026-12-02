@@ -90,7 +90,7 @@ export const INVOICE_ON: boolean = false;
  * The sample kit is switched off for now (client, 2026-11-09): its section, buttons and links are
  * hidden and its checkout is closed. Set this to true to bring it all back.
  */
-export const SAMPLE_KIT_ON = true;
+export const SAMPLE_KIT_ON = false;
 
 /*
  * A hidden $1 product for testing a real card payment end to end (2026-11-26): /shop/test-payment.

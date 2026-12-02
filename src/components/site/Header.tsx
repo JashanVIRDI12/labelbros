@@ -3,7 +3,7 @@ import { CartDrawer } from "@/components/store/CartDrawer";
 import { ProductThumb } from "@/components/store/ProductMedia";
 import { PROOF, SHIPPING } from "@/lib/facts";
 import { BULK_FROM } from "@/lib/options";
-import { DEALS, LABEL_PRODUCTS, SAMPLE_PACK, STICKER_PRODUCTS, type Product } from "@/lib/products";
+import { DEALS, LABEL_PRODUCTS, SAMPLE_PACK, STICKER_MATERIALS, STICKER_PRODUCTS, STICKER_USES, type Product } from "@/lib/products";
 import { CHAT_ORDERS, ORDERING, PAY_ONLINE } from "@/lib/site";
 import { Arrow } from "./Arrow";
 import { HeaderScroll } from "./HeaderScroll";
@@ -85,12 +85,18 @@ function StickersPanel() {
       <div>
         <p className="mm-title">Stickers by material</p>
         <ul className="mm-list">
-          {STICKER_PRODUCTS.map((p) => (
+          {STICKER_MATERIALS.map((p) => (
             <MenuLink key={p.slug} p={p} />
           ))}
         </ul>
       </div>
       <div>
+        <p className="mm-title">Stickers by use</p>
+        <ul className="mm-list">
+          {STICKER_USES.map((p) => (
+            <MenuLink key={p.slug} p={p} />
+          ))}
+        </ul>
         <p className="mm-title">Sticker deals</p>
         <ul className="mm-list">
           {DEALS.map((p) => (

@@ -17,7 +17,7 @@ import { Reviews } from "@/components/site/Reviews";
 import { TrustStrip } from "@/components/site/Trust";
 import { ProductCard } from "@/components/store/ProductCard";
 import { QuickPrice } from "@/components/store/QuickPrice";
-import { LABEL_PRODUCTS, STICKER_PRODUCTS } from "@/lib/products";
+import { LABEL_PRODUCTS, STICKER_MATERIALS } from "@/lib/products";
 import { BASE_URL, BRAND, CONTACT } from "@/lib/site";
 
 // who we are, for search engines (only details the client has filled in)
@@ -33,7 +33,8 @@ const ORGANIZATION = {
   ...(CONTACT.phone ? { telephone: CONTACT.phone } : {}),
 };
 
-const byProduct = LABEL_PRODUCTS.filter((p) => p.group === "product");
+// nine cards fill three rows of three; "All labels" has the rest
+const byProduct = LABEL_PRODUCTS.filter((p) => p.group === "product").slice(0, 9);
 const byFormat = LABEL_PRODUCTS.filter((p) => p.group === "format");
 
 // the home page is the canonical "/" (the layout sets none, so pages kept out of search don't point here)
@@ -79,7 +80,7 @@ export default function Home() {
         <MaterialLab />
         <BulkSlider />
         <ProcessSteps />
-        <StickerCards products={STICKER_PRODUCTS} />
+        <StickerCards products={STICKER_MATERIALS} />
 
         <TrustStrip className="trust-home" />
         <Reviews />

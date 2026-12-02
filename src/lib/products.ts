@@ -59,7 +59,8 @@ export type Product = {
   range: Range;
   kind: "custom" | "deal";
   /** where it sits in the menus */
-  group: "product" | "format" | "stickers" | "deals" | "samples" | "test";
+  /** stickers: "stickers" are sorted by material, "uses" by what they're for */
+  group: "product" | "format" | "stickers" | "uses" | "deals" | "samples" | "test";
   /** one line for cards */
   tagline: string;
   /** the heading over `about` on the product page */
@@ -84,6 +85,8 @@ export type Product = {
   presets: [number, number][];
   shapes?: ShapeId[];
   materials?: MaterialId[];
+  /** how it comes, when not the range's usual (sticker sheets) */
+  formats?: FormatId[];
   badge?: string;
   /** deals: the pack's price and the regular price it replaces, in USD */
   priceUsd?: number;
@@ -360,6 +363,126 @@ const ALL: Product[] = [
     },
   },
   {
+    slug: "wine-beer-labels",
+    name: "Wine & beer labels",
+    plural: "wine and beer labels",
+    range: "labels",
+    kind: "custom",
+    group: "product",
+    tagline: "For wine, beer, cider and spirits.",
+    aboutTitle: "Wine and beer labels worth raising a glass to",
+    about: [
+      "Dress your wine, craft beer, cider, and spirits in labels that look as good as what’s inside. Choose waterproof BOPP for bottles that go from the fridge to the ice bucket, or white paper for a classic cellar look.",
+      "For a premium finish, choose metallic silver or gold. Enter your label size, upload your artwork or let us design it, and approve your free proof before we print.",
+    ],
+    bulk: { title: "Bottling day? Stock up for less.", text: "Bulk pricing starts at 500 labels, so every case costs less to label. Your price updates as you order, with no setup fees or plate charges." },
+    cta: { title: "Make every bottle look the part.", text: "Choose your size and material, then upload your artwork or let us design it. You’ll approve a free proof before we print." },
+    uses: ["Wine and cider", "Craft beer", "Spirits", "Mead and kombucha", "Gift bottles"],
+    image: { src: "/products/realistic/wine-beer-labels.webp", w: 1024, h: 1280, alt: "Wine bottle with a gold-lettered Your Brand label on cream paper beside a beer bottle with a navy label", thumb: "/products/realistic/wine-beer-labels-thumb.webp", label: { src: "/products/labels/wine.webp", w: 595, h: 720 } },
+    tone: "ink",
+    defaults: label({ shape: "die-cut", w: 3.5, h: 4, finish: "matte" }),
+    presets: [
+      [3, 3],
+      [3.5, 4],
+      [4, 5],
+      [5, 6],
+    ],
+    seo: {
+      title: "Custom wine and beer labels",
+      description: "Custom wine and beer labels on waterproof BOPP, paper or metallic silver and gold. Any size, free proof, bulk pricing from 500.",
+    },
+  },
+  {
+    slug: "supplement-labels",
+    name: "Supplement labels",
+    plural: "supplement labels",
+    range: "labels",
+    kind: "custom",
+    group: "product",
+    tagline: "For vitamin bottles, tubs and pouches.",
+    aboutTitle: "Supplement labels that look as good as your formula",
+    about: [
+      "Label vitamin bottles, protein tubs, capsule jars, and powder pouches with a clean, professional finish. Waterproof white BOPP wipes clean of oils and powders, and a wraparound label gives you room for directions, ingredients, and your NPN.",
+      "Send us your artwork or ask us to design it. We’ll check your file and small text, then send a free proof for you to approve before we print.",
+    ],
+    bulk: { title: "Bigger batches. Lower cost per label.", text: "Bulk pricing starts at 500 labels, with your price shown as you order. There are no setup fees or plate charges, so every new batch is simple to reorder." },
+    cta: { title: "Ready for your next production run.", text: "Choose your size and material, upload your artwork or let us design it, and approve your free proof before we print. Bulk pricing starts at 500 labels." },
+    uses: ["Vitamins and capsules", "Protein and powders", "Gummies", "Herbal remedies", "Pet supplements"],
+    image: { src: "/products/realistic/supplement-labels.webp", w: 1024, h: 1280, alt: "Two white supplement bottles with green wraparound Your Brand labels", thumb: "/products/realistic/supplement-labels-thumb.webp", label: { src: "/products/labels/supplement.webp", w: 720, h: 412 } },
+    tone: "sky",
+    defaults: label({ shape: "die-cut", w: 5, h: 2.5 }),
+    presets: [
+      [4, 2],
+      [5, 2.5],
+      [6, 3],
+      [7, 3],
+    ],
+    seo: {
+      title: "Custom supplement labels",
+      description: "Custom supplement and vitamin labels on waterproof BOPP, as wraparound or front labels, in any size. Free proof, bulk pricing from 500.",
+    },
+  },
+  {
+    slug: "bakery-labels",
+    name: "Bakery & sweets labels",
+    plural: "bakery labels",
+    range: "labels",
+    kind: "custom",
+    group: "product",
+    tagline: "For cake boxes, cookie bags and sweets.",
+    aboutTitle: "Labels for everything fresh from your oven",
+    about: [
+      "Seal cake boxes, cookie bags, macaron boxes, and chocolate bars with labels that match your brand. Kraft paper gives a warm, homemade look, while white BOPP stays bright and wipes clean.",
+      "Leave room in your design for flavours, ingredients, or a best-before date you can write by hand on uncoated paper. Upload your artwork or let us design it, and approve your free proof before we print.",
+    ],
+    bulk: { title: "Busy season? Bake in the savings.", text: "Bulk pricing starts at 500 labels, so you’re ready for holidays and markets for less per label. Your price updates as you order, with no setup fees or plate charges." },
+    cta: { title: "Put your name on every treat.", text: "Choose your shape and size for boxes, bags, and jars. Upload your artwork or let us design it, then approve your free proof before we print." },
+    uses: ["Cake and pastry boxes", "Cookie bags", "Chocolate and candy", "Macarons", "Market stalls"],
+    image: { src: "/products/realistic/bakery-labels.webp", w: 1024, h: 1280, alt: "Bakery box and cookie bag sealed with round 2.5 inch kraft Your Brand labels", thumb: "/products/realistic/bakery-labels-thumb.webp", label: { src: "/products/labels/bakery.webp", w: 720, h: 718 } },
+    tone: "cream",
+    defaults: label({ shape: "circle", w: 2.5, h: 2.5, material: "kraft", finish: "uncoated" }),
+    presets: [
+      [2, 2],
+      [2.5, 2.5],
+      [3, 3],
+      [3, 2],
+    ],
+    seo: {
+      title: "Custom bakery and sweets labels",
+      description: "Custom bakery labels for cake boxes, cookie bags and sweets. Kraft, paper or waterproof BOPP, any shape and size. Free proof, bulk pricing from 500.",
+    },
+  },
+  {
+    slug: "logo-labels",
+    name: "Logo & thank-you labels",
+    plural: "logo labels",
+    range: "labels",
+    kind: "custom",
+    group: "product",
+    tagline: "Seal boxes, bags and tissue with your logo.",
+    aboutTitle: "Your logo on every box you send",
+    about: [
+      "Seal mailer boxes, tissue paper, shopping bags, and gift wrap with a label that says it’s from you. Add a thank-you, your website, or your social handle, and turn every delivery into a small moment for your customer.",
+      "Rolls make it quick to label at the packing table, and metallic gold or silver makes an unboxing feel special. Upload your logo or let us design it, and approve your free proof before we print.",
+    ],
+    bulk: { title: "Ship more. Pay less per label.", text: "Bulk pricing starts at 500 labels, enough to seal months of orders. Your price updates as you order, with no setup fees or plate charges." },
+    cta: { title: "Make every unboxing yours.", text: "Pick a size for your boxes and bags, choose your material, and upload your logo or let us design it. You’ll approve a free proof before we print." },
+    uses: ["Mailer boxes", "Tissue paper", "Shopping bags", "Gift wrap", "Thank-you notes"],
+    image: { src: "/products/realistic/logo-labels.webp", w: 1024, h: 1280, alt: "Black mailer box sealed with a round black and gold Your Brand thank-you label beside a roll of matching labels", thumb: "/products/realistic/logo-labels-thumb.webp", label: { src: "/products/labels/seal.webp", w: 720, h: 716 } },
+    tone: "yellow",
+    defaults: label({ shape: "circle", w: 2, h: 2 }),
+    presets: [
+      [1.5, 1.5],
+      [2, 2],
+      [2.5, 2.5],
+      [3, 3],
+    ],
+    seo: {
+      title: "Custom logo and thank-you labels",
+      description: "Custom logo labels and thank-you seals for boxes, bags and tissue paper, on rolls or sheets, in white, clear, kraft or metallic. Free proof, bulk pricing from 500.",
+    },
+  },
+  {
     slug: "circle-labels",
     name: "Circle labels & seals",
     plural: "circle labels",
@@ -583,6 +706,92 @@ const ALL: Product[] = [
     },
   },
 
+  // ---------- stickers, by use (2026-11-27) ----------
+  {
+    slug: "sticker-sheets",
+    name: "Sticker sheets",
+    plural: "stickers on sheets",
+    range: "stickers",
+    kind: "custom",
+    group: "uses",
+    tagline: "Several stickers to a sheet, ready to hand out.",
+    aboutTitle: "Sticker sheets. A whole set in one hand.",
+    about: [
+      "Put a set of your stickers on one sheet, ready to slip into orders, sell as merch, or hand out at the counter. Each sticker is cut around its design and peels straight off the sheet.",
+      "Choose the size of each sticker and how many you need, and we lay them out on sheets for you. Mixing several designs? Upload them together or tell us in your note. You’ll approve a free proof before we print.",
+    ],
+    cta: { title: "One sheet. A whole set of stickers.", text: "Choose your sticker size and quantity, upload your designs or let us create them, and approve your free proof. We lay them out on sheets, ready to hand out." },
+    uses: ["Merch and gift sets", "Order inserts", "Planners and journals", "Kids and classrooms"],
+    image: { src: "/products/realistic/sticker-sheets.webp", w: 1024, h: 1280, alt: "Sheet of kiss-cut Your Brand vinyl stickers with one sticker peeling off", thumb: "/products/realistic/sticker-sheets-thumb.webp", label: { src: "/products/labels/sticker.webp", w: 716, h: 720 } },
+    tone: "blue",
+    defaults: sticker({ shape: "die-cut", w: 2, h: 2, format: "sheet" }),
+    presets: [
+      [1.5, 1.5],
+      [2, 2],
+      [3, 3],
+      [4, 4],
+    ],
+    formats: ["sheet"],
+    seo: {
+      title: "Custom sticker sheets",
+      description: "Custom kiss-cut sticker sheets: several die-cut stickers to a sheet, in vinyl, clear, holographic and more. Any size, free proof before we print.",
+    },
+  },
+  {
+    slug: "thank-you-stickers",
+    name: "Thank-you stickers",
+    plural: "thank-you stickers",
+    range: "stickers",
+    kind: "custom",
+    group: "uses",
+    tagline: "Small round stickers that say thanks.",
+    aboutTitle: "Say thank you with every order",
+    about: [
+      "Close the tissue paper, seal the mailer, or tuck one in with the receipt. A thank-you sticker with your name on it turns a parcel into something your customer remembers.",
+      "Choose a classic circle or have it cut around your design, then pick vinyl, kraft, or metallic silver or gold for a little extra shine. You’ll approve a free proof before we print.",
+    ],
+    cta: { title: "Thank them with your name on it.", text: "Pick a size for your packaging, choose your material and finish, and upload your design or let us create it. Approve your free proof and we’ll get printing." },
+    uses: ["Mailers and boxes", "Tissue paper", "Shopping bags", "Order inserts"],
+    image: { src: "/products/realistic/thank-you-stickers.webp", w: 1024, h: 1280, alt: "Tissue-wrapped parcel sealed with a coral Your Brand thank-you sticker beside a stack of matching stickers", thumb: "/products/realistic/thank-you-stickers-thumb.webp", label: { src: "/products/labels/thank-you.webp", w: 720, h: 716 } },
+    tone: "sand",
+    defaults: sticker({ shape: "circle", w: 2, h: 2, finish: "matte" }),
+    presets: [
+      [1.5, 1.5],
+      [2, 2],
+      [2.5, 2.5],
+      [3, 3],
+    ],
+    shapes: ["circle", "square", "die-cut"],
+    seo: {
+      title: "Custom thank-you stickers",
+      description: "Custom thank-you stickers for packaging, in vinyl, kraft or metallic silver and gold. Any size, free proof before we print.",
+    },
+  },
+  {
+    slug: "event-stickers",
+    name: "Event & promo stickers",
+    plural: "promo stickers",
+    range: "stickers",
+    kind: "custom",
+    group: "uses",
+    tagline: "Giveaways for markets, shows and launches.",
+    aboutTitle: "Stickers people actually take home",
+    about: [
+      "Fill the bowl at your market stall, hand them out at trade shows, or drop a few in every swag bag. A good sticker ends up on a laptop or water bottle and keeps your name in sight long after the event.",
+      "Order a big batch for less per sticker and choose a material that stands out: vinyl, holographic, glitter, or clear. Upload your design or let us create it, and approve your free proof before we print.",
+    ],
+    cta: { title: "Your next event starts with a sticker.", text: "Choose your size, material, and quantity, then upload your design or let us create it. Approve your free proof and we’ll get printing." },
+    uses: ["Markets and pop-ups", "Trade shows", "Swag bags", "Launches and festivals"],
+    image: { src: "/products/realistic/event-stickers.webp", w: 1024, h: 1280, alt: "Glass bowl full of die-cut Your Brand vinyl giveaway stickers", thumb: "/products/realistic/event-stickers-thumb.webp", label: { src: "/products/labels/sticker.webp", w: 716, h: 720 } },
+    tone: "sky",
+    defaults: sticker({ shape: "die-cut", w: 3, h: 3, qty: 250 }),
+    presets: STICKER_PRESETS,
+    seo: {
+      title: "Custom event and promo stickers",
+      description: "Custom event and promotional stickers for markets, trade shows and giveaways. Vinyl, holographic, glitter or clear, any size. Bulk prices, free proof.",
+    },
+  },
+
   // ---------- sticker deals (Sticker Bros' published deals, 2026-11-09; to be checked weekly) ----------
   {
     slug: "50-3in-custom-stickers",
@@ -687,6 +896,9 @@ const ALL: Product[] = [
 export const PRODUCTS: Product[] = ALL.filter((p) => (SAMPLE_KIT_ON || p.group !== "samples") && (TEST_PRODUCT_ON || p.group !== "test"));
 export const LABEL_PRODUCTS = PRODUCTS.filter((p) => p.range === "labels" && p.kind === "custom");
 export const STICKER_PRODUCTS = PRODUCTS.filter((p) => p.range === "stickers" && p.kind === "custom");
+/** Stickers by material (vinyl, clear, holographic…) and by what they're for (sheets, thank-you…). */
+export const STICKER_MATERIALS = STICKER_PRODUCTS.filter((p) => p.group === "stickers");
+export const STICKER_USES = STICKER_PRODUCTS.filter((p) => p.group === "uses");
 export const DEALS = PRODUCTS.filter((p) => p.group === "deals");
 export const SAMPLE_PACK = PRODUCTS.find((p) => p.group === "samples");
 
@@ -695,7 +907,7 @@ export const productBySlug = (slug: string) => PRODUCTS.find((p) => p.slug === s
 /** The shapes, materials and formats a product can be made in. */
 export const shapesOf = (p: Product) => (p.kind === "deal" ? [p.defaults.shape] : (p.shapes ?? SHAPES_FOR[p.range]));
 export const materialsOf = (p: Product) => p.materials ?? (p.kind === "deal" ? [p.defaults.material] : MATERIALS_FOR(p.range));
-export const formatsOf = (p: Product) => (p.kind === "deal" ? [p.defaults.format] : FORMATS_FOR[p.range]);
+export const formatsOf = (p: Product) => (p.kind === "deal" ? [p.defaults.format] : (p.formats ?? FORMATS_FOR[p.range]));
 
 /** The most packs of a deal in one order line. */
 export const MAX_PACKS = 20;
@@ -746,7 +958,7 @@ export function lineSummary(p: Product, c: LineChoice) {
     `${sizeText(c.shape, c.w, c.h)} ${SHAPES[c.shape].label.toLowerCase()}`,
     materialText(c.material, c.finish),
   ];
-  if (p.range === "labels") parts.push(c.format === "roll" ? "on a roll" : "on sheets");
+  if (p.range === "labels" || c.format === "sheet") parts.push(c.format === "roll" ? "on a roll" : "on sheets");
   const base = parts.join(" · ");
   return c.packs > 1 ? `${base} (${c.packs} packs)` : base;
 }

@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { TRAP_FIELD } from "@/lib/api";
 import { CONTACT } from "@/lib/site";
 
 export { EMAIL } from "@/lib/forms";
@@ -46,12 +47,15 @@ export function Field({
 export const describedBy = (id: string, error?: string, hint?: string) =>
   error ? `${id}-error` : hint ? `${id}-hint` : undefined;
 
-/** A field every bot fills in and no person sees: if it has a value, the message is dropped. */
-export function Honeypot({ id = "qf-website" }: { id?: string }) {
+/**
+ * A field every bot fills in and no person sees: if it has a value, the message is dropped. Its
+ * name and label must stay unknown to browser AutoFill (see TRAP_FIELD).
+ */
+export function Honeypot({ id = "qf-trap" }: { id?: string }) {
   return (
     <div className="field-trap" aria-hidden="true">
-      <label htmlFor={id}>Website</label>
-      <input id={id} name="website" type="text" tabIndex={-1} autoComplete="off" />
+      <label htmlFor={id}>Leave this empty</label>
+      <input id={id} name={TRAP_FIELD} type="text" tabIndex={-1} autoComplete="off" />
     </div>
   );
 }

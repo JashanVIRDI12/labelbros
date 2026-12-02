@@ -33,6 +33,15 @@ export async function send(path: string, body: FormData | Record<string, unknown
   return { ok: false, reason: "error", fields: data.fields };
 }
 
+/*
+ * The name of the hidden spam-trap field on every form (bots fill it, people never see it). It
+ * was "website" until 2026-11-26, but Safari's AutoFill fills a field by that name from the
+ * visitor's contact card, ignoring autocomplete="off", so real orders were dropped as spam. Keep
+ * this name, and its label, free of anything AutoFill recognises (name, email, phone, address,
+ * company, website, url...). The JSON the forms send still calls it `website`.
+ */
+export const TRAP_FIELD = "lb_trap_zq";
+
 /** Only send a Stripe Checkout URL the browser to Stripe (never anywhere else). */
 export const isStripeUrl = (url: string) => {
   try {

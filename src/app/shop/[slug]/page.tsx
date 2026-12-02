@@ -79,7 +79,7 @@ async function Product({ params }: { params: Params }) {
         ["Sizes", `Any width and height from ${inch(lim.min)} to ${inch(lim.max)} in`],
         ["Materials", materialsOf(p).map((m) => MATERIALS[m].label).join(", ")],
         ["Finishes", finishes.map((f) => FINISHES[f].label).join(", ")],
-        ...(p.range === "labels" ? ([["Comes", formatsOf(p).map((f) => FORMATS[f].label).join(" or ")]] as [string, string][]) : []),
+        ...(p.range === "labels" || p.formats ? ([["Comes", formatsOf(p).map((f) => FORMATS[f].label).join(" or ")]] as [string, string][]) : []),
         ["Artwork", "Your file, our design, or send it after ordering"],
         ["Proof", "Free, checked by hand before every print"],
       ];

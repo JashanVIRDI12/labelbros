@@ -9,7 +9,7 @@ import { Ph } from "@/components/site/Ph";
 import { WhatsAppIcon } from "@/components/site/QuickContact";
 import { ShipTo } from "@/components/site/ShipTo";
 import { PayMarks } from "@/components/site/Trust";
-import { isStripeUrl, send } from "@/lib/api";
+import { TRAP_FIELD, isStripeUrl, send } from "@/lib/api";
 import { clearCart, getFile, useCart } from "@/lib/cart";
 import { useCurrency } from "@/lib/currency";
 import { sendMail } from "@/lib/emailjs";
@@ -142,7 +142,7 @@ export function CartCheckout() {
         company: who.company,
         message: text,
         details: { Order: ref ?? "Not saved on the site: artwork files were not sent", Payment: invoice ? "By invoice" : "To confirm on WhatsApp", "Billing address": billing || undefined, "PO number": who.po },
-        trap: { website: v("website"), started: 0 },
+        trap: { website: v(TRAP_FIELD), started: 0 },
       });
       received ||= mail.ok;
     }

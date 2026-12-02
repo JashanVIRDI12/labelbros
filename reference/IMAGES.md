@@ -1,5 +1,20 @@
 # Generated product images
 
+## 2026-11-27 additions: seven products and their label artwork (Higgsfield)
+
+Generated with Higgsfield's GPT Image 2.6 (quality high). Every label reads `YOUR BRAND`.
+
+- **Product photos** (2k, 4:5, exported to 1024 × 1280 WebP q82 plus a 256 × 256 centre-square
+  thumbnail): `wine-beer-labels`, `supplement-labels`, `bakery-labels`, `logo-labels`,
+  `sticker-sheets`, `thank-you-stickers`, `event-stickers` in `public/products/realistic/`.
+  Shared prompt: a real studio photograph (medium-format camera, 100mm, f/11, not a render),
+  seamless matte paper in the card's tone (ink #18181B, sky #DFE5FF, cream #EFE8D9, yellow
+  #FFD21F, blue #1E3FD8, sand #E8DCC2), soft key light from the upper left, subject inside the
+  central 64% of the height and 76% of the width, only the exact words given.
+- **Flat label artwork** (transparent PNG, flattened onto its own paper colour, cut to shape,
+  720 px max WebP) in `public/products/labels/`: `wine`, `supplement`, `bakery`, `seal`,
+  `thank-you`. The 3D label preview prints these as the sample design.
+
 ## Current storefront photos: size-matched set
 
 The storefront now uses 19 new realistic product photographs and 19 matching thumbnails in

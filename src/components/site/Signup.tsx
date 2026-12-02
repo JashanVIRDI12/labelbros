@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useId, useRef, useState, type FormEvent } from "react";
 import { Ph } from "@/components/site/Ph";
-import { send } from "@/lib/api";
+import { TRAP_FIELD, send } from "@/lib/api";
 import { sendMail } from "@/lib/emailjs";
 import { EMAIL } from "@/lib/forms";
 import { SIGNUP_CONSENT } from "@/lib/signup";
@@ -38,7 +38,7 @@ export function Signup() {
       email,
       consent: true,
       source: `footer ${window.location.pathname}`,
-      website: String(data.get("website") ?? ""),
+      website: String(data.get(TRAP_FIELD) ?? ""),
       // how long since they started on the form, by their own clock
       elapsed: started.current ? Date.now() - started.current : 10_000,
     });
@@ -51,7 +51,7 @@ export function Signup() {
         email,
         message: `${email} said yes to emails from ${BRAND}.`,
         details: { "They agreed to": SIGNUP_CONSENT, Page: window.location.pathname, When: new Date().toISOString() },
-        trap: { website: String(data.get("website") ?? ""), started: started.current },
+        trap: { website: String(data.get(TRAP_FIELD) ?? ""), started: started.current },
       });
       return setStatus(mail.ok ? "sent" : mail.reason);
     }
@@ -130,8 +130,8 @@ export function Signup() {
         </p>
       )}
       <div className="field-trap" aria-hidden="true">
-        <label htmlFor={`${id}-website`}>Website</label>
-        <input id={`${id}-website`} name="website" type="text" tabIndex={-1} autoComplete="off" />
+        <label htmlFor={`${id}-trap`}>Leave this empty</label>
+        <input id={`${id}-trap`} name={TRAP_FIELD} type="text" tabIndex={-1} autoComplete="off" />
       </div>
     </form>
   );

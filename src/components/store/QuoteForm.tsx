@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRef, useState, type FormEvent } from "react";
 import { Field, FormAlert, Honeypot, EMAIL, describedBy, type Status } from "@/components/forms/Field";
+import { TRAP_FIELD } from "@/lib/api";
 import { Arrow } from "@/components/site/Arrow";
 import { sendEnquiry } from "@/lib/enquiry";
 import { BUSINESS_KINDS, BUSINESS_OFTEN, BUSINESS_VOLUME, labelOf } from "@/lib/forms";
@@ -54,7 +55,7 @@ export function QuoteForm({ idPrefix = "qf" }: { idPrefix?: string }) {
         often: v("often") || undefined,
         needed: v("needed"),
         message: v("message"),
-        website: v("website"),
+        website: v(TRAP_FIELD),
         // how long since they started on the form, by their own clock (bots are quicker)
         elapsed: started.current ? Date.now() - started.current : 10_000,
         page: window.location.pathname,
@@ -72,7 +73,7 @@ export function QuoteForm({ idPrefix = "qf" }: { idPrefix?: string }) {
         "How often": labelOf(BUSINESS_OFTEN, v("often")),
         "Needed by": v("needed"),
       },
-      trap: { website: v("website"), started: started.current },
+      trap: { website: v(TRAP_FIELD), started: started.current },
       },
     );
     if (res.ok) {
@@ -163,7 +164,7 @@ export function QuoteForm({ idPrefix = "qf" }: { idPrefix?: string }) {
           </Field>
         </div>
       </div>
-      <Honeypot id={id("website")} />
+      <Honeypot id={id("trap")} />
       <FormAlert status={status} />
       <div className="form-foot">
         <button type="submit" className="btn btn-primary" disabled={status === "sending"}>

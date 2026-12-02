@@ -172,11 +172,17 @@ export const STICKERS_FAQ: FaqItem[] = [
     a: "Your order is printed and shipped within 2 to 4 business days after proof approval. Delivery time depends on your location and shipping service. If you’re working towards an event or launch date, ask about next-day production.",
     ...HOW,
   },
-  {
-    q: "Can I see the materials before ordering custom stickers?",
-    a: "Yes. Our sample pack includes 15 printed examples of label materials and sticker finishes. Compare their appearance and feel in person to help choose for your project.",
-    ...(SAMPLE_PACK ? { href: `/shop/${SAMPLE_PACK.slug}`, link: "Sample pack" } : {}),
-  },
+  // only while the sample pack is on sale (SAMPLE_KIT_ON in lib/site.ts)
+  ...(SAMPLE_PACK
+    ? [
+        {
+          q: "Can I see the materials before ordering custom stickers?",
+          a: "Yes. Our sample pack includes 15 printed examples of label materials and sticker finishes. Compare their appearance and feel in person to help choose for your project.",
+          href: `/shop/${SAMPLE_PACK.slug}`,
+          link: "Sample pack",
+        },
+      ]
+    : []),
 ];
 
 export const BUSINESS_FAQ: FaqItem[] = [
