@@ -37,7 +37,10 @@ const byProduct = LABEL_PRODUCTS.filter((p) => p.group === "product");
 const byFormat = LABEL_PRODUCTS.filter((p) => p.group === "format");
 
 // the home page is the canonical "/" (the layout sets none, so pages kept out of search don't point here)
-export const metadata: Metadata = { alternates: { canonical: "/" } };
+export const metadata: Metadata = {
+  alternates: { canonical: "/" },
+  verification: { google: "ddCdJKbnJlrUMT53CsF7w6FS560kbRNjUfB7tENLmnE" },
+};
 
 export default function Home() {
   return (
