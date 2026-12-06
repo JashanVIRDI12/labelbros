@@ -17,6 +17,12 @@ export const BRAND = "Label Bros";
  */
 export const BASE_URL = SITE_URL || "https://labelbros.ca";
 
+/**
+ * Christmas dress (client, 2026-12-04, "for now"): holiday stickers on the homepage's sticker table
+ * (hero/engine/christmas.ts) and a Santa hat on the logo (site/Logo.tsx). Turn off in January.
+ */
+export const CHRISTMAS = true;
+
 /*
  * Google Tag Manager (SEO plan, phase 1, 2026-12-03): set NEXT_PUBLIC_GTM_ID (GTM-XXXXXXX) on the
  * host and redeploy. Public pages then load the container, Google Analytics 4 is set up inside it,

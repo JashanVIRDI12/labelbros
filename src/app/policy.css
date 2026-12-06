@@ -491,6 +491,32 @@
   color: var(--color-liner);
   font-size: var(--text-20);
 }
+/* the rating under a product's title (only with real reviews) */
+.rv-rating {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+  font-size: var(--text-14);
+  color: var(--fg-soft);
+  text-decoration: underline;
+  text-decoration-color: transparent;
+  text-underline-offset: 3px;
+}
+.rv-rating:hover {
+  text-decoration-color: currentColor;
+}
+.rv-rating b {
+  color: var(--fg);
+}
+.rv-rating .rv-stars svg {
+  fill: none;
+  stroke: var(--fg);
+}
+.rv-rating .rv-stars svg[data-on] {
+  fill: var(--color-signal);
+  stroke: var(--fg);
+}
 .rv-sum .rv-stars svg {
   fill: none;
   stroke: var(--color-liner);
@@ -778,5 +804,19 @@ p.rv-text {
   color: var(--color-liner-soft);
 }
 .track-step[data-state="next"] b {
+  color: var(--color-liner-soft);
+}
+/* "Order again": the order's lines back in the cart */
+.track-again {
+  display: grid;
+  gap: 10px;
+  justify-items: start;
+  margin-top: 8px;
+  padding-top: 20px;
+  border-top: 2px solid rgb(201 209 255 / 0.3);
+}
+.track-again p {
+  max-width: 46ch;
+  font-size: var(--text-14);
   color: var(--color-liner-soft);
 }

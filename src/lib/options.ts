@@ -162,7 +162,8 @@ export const MAX_QTY = 100_000;
 export const minQty = (r: Range, m: MaterialId) => (m === "holographic" || m === "glitter" ? MIN_QTY_FOIL : MIN_QTY[r]);
 
 /** How the customer's artwork arrives: their file, ours to design, or sent after ordering. */
-export type ArtworkId = "upload" | "design" | "later" | "none";
+/** their file, ours to design, sent after ordering, the file from a past order ("Order again"), or none needed */
+export type ArtworkId = "upload" | "design" | "later" | "reuse" | "none";
 
 const r2 = (n: number) => Math.round(n * 100) / 100;
 /** "3", "2.5", "4.25": inches without trailing zeros. */

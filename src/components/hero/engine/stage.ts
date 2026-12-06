@@ -15,10 +15,14 @@ import {
   type Texture,
 } from "three";
 import { gsap } from "@/lib/gsap";
-import { DESIGNS, renderSticker, yieldToMain, type RenderedSticker, type StickerDesign } from "./art";
+import { DESIGNS as ART, renderSticker, yieldToMain, type RenderedSticker, type StickerDesign } from "./art";
 import { warmFonts } from "./fonts";
 import { pickLayout, type Layout, type Placement } from "./layout";
+import { TABLE_DESIGNS } from "./christmas";
 import { shadowFragment, shadowVertex, stickerFragment, stickerVertex } from "./shaders";
+
+/** the drawn artwork, with the Christmas stickers in December */
+const DESIGNS = TABLE_DESIGNS(ART);
 
 const FOV = 18;
 const LIFT = 130; // px a held sticker rises toward the camera

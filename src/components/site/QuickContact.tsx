@@ -10,6 +10,8 @@ import { Ph } from "./Ph";
  * On every page (rendered by the Header), bottom right: "Get a quote", which slides in the quote
  * form from the right like the cart, and under it "Chat on WhatsApp". The WhatsApp number is
  * CONTACT.whatsapp in lib/site.ts; until it is set the button shows a [[PLACEHOLDER]].
+ * They step aside (slide off to the right) while anything marked data-qc-avoid, such as the product
+ * page's order sheet, passes under them, so they never cover a choice; the sheet has its own help link.
  */
 
 export function WhatsAppIcon() {
@@ -29,7 +31,27 @@ export function QuickContact() {
   // the form mounts on the first open and stays, so closing the drawer by mistake keeps what was typed
   const [used, setUsed] = useState(false);
   const panel = useRef<HTMLDivElement>(null);
+  const [away, setAway] = useState(false);
   const wa = whatsappLink();
+
+  // away while a data-qc-avoid element crosses the bottom quarter of the screen, where the buttons sit
+  useEffect(() => {
+    const targets = document.querySelectorAll("[data-qc-avoid]");
+    if (!targets.length) return;
+    const under = new Set<Element>();
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) {
+          if (e.isIntersecting) under.add(e.target);
+          else under.delete(e.target);
+        }
+        setAway(under.size > 0);
+      },
+      { rootMargin: "-75% 0px 0px 0px" },
+    );
+    targets.forEach((t) => io.observe(t));
+    return () => io.disconnect();
+  }, []);
 
   useEffect(() => {
     if (!open) return;
@@ -56,7 +78,7 @@ export function QuickContact() {
 
   return (
     <>
-      <div className="qc" role="region" aria-label="Get a quote or chat">
+      <div className="qc" role="region" aria-label="Get a quote or chat" data-away={away || undefined}>
         <button type="button" className="btn btn-primary btn-sm qc-btn" onClick={show} aria-haspopup="dialog" aria-expanded={open}>
           Get a quote
           <Arrow />

@@ -27,14 +27,14 @@ type Props = {
 const nice = (n: number) => (n <= 4 ? 4 : n <= 6 ? 6 : n <= 8 ? 8 : n <= 12 ? 12 : n <= 16 ? 16 : 24);
 
 /** A rounded rectangle with corner radii rx × ry (an ellipse when they are half the sides). */
-function roundRect(x: number, y: number, w: number, h: number, rx: number, ry: number) {
+export function roundRect(x: number, y: number, w: number, h: number, rx: number, ry: number) {
   rx = Math.min(rx, w / 2);
   ry = Math.min(ry, h / 2);
   return `M${x + rx},${y}H${x + w - rx}A${rx},${ry} 0 0 1 ${x + w},${y + ry}V${y + h - ry}A${rx},${ry} 0 0 1 ${x + w - rx},${y + h}H${x + rx}A${rx},${ry} 0 0 1 ${x},${y + h - ry}V${y + ry}A${rx},${ry} 0 0 1 ${x + rx},${y}Z`;
 }
 
 /** The corner radii each shape has, in inches. */
-const radii = (shape: ShapeId, w: number, h: number) => {
+export const radii = (shape: ShapeId, w: number, h: number) => {
   switch (shape) {
     case "circle":
     case "oval":

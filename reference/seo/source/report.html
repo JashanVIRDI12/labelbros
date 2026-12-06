@@ -1,0 +1,948 @@
+<!doctype html>
+<html lang="en-CA">
+<head>
+<meta charset="utf-8">
+<title>Label Bros: SEO report for Canada and the United States</title>
+<style>
+  @font-face { font-family: Archivo; font-weight: 100 900; font-stretch: 62% 125%; src: url(archivo-latin.woff2) format("woff2"); }
+  @page { size: A4; margin: 16mm 15mm 18mm; }
+  :root { --blue: #1E3FD8; --cream: #F5F1E8; --yellow: #FFD21F; --ink: #14130f; --soft: #55524a; --rule: #d9d3c4; --paper: #faf8f2; --red: #b3261e; --amber: #8a5a00; }
+  * { box-sizing: border-box; }
+  html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body { margin: 0; font: 9.5pt/1.45 Archivo, "Helvetica Neue", Arial, sans-serif; color: var(--ink); }
+  h1, h2, h3, h4 { font-weight: 850; font-stretch: 112%; line-height: 1.1; margin: 0; }
+  h2 { font-size: 17pt; text-transform: uppercase; color: var(--blue); margin: 0 0 1.5mm; break-after: avoid; }
+  .lede { font-size: 10.5pt; color: var(--soft); margin: 0 0 5mm; max-width: 165mm; break-after: avoid; }
+  h3 { font-size: 11.5pt; margin: 6mm 0 2mm; break-after: avoid; }
+  h4 { font-size: 9.6pt; margin: 3mm 0 1.2mm; break-after: avoid; }
+  p { margin: 0 0 2.4mm; }
+  ul, ol { margin: 0 0 3mm; padding-left: 5mm; }
+  li { margin: 0 0 1.2mm; }
+  a { color: var(--blue); text-decoration: none; }
+  small, .soft { color: var(--soft); }
+  section { margin-bottom: 6mm; }
+  .page { break-before: page; }
+  .avoid { break-inside: avoid; }
+
+  /* cover */
+  .cover { height: 262mm; background: var(--blue); color: var(--cream); padding: 16mm 14mm 14mm; display: flex; flex-direction: column; }
+  .cover .kicker { display: inline-block; align-self: flex-start; background: var(--yellow); color: var(--ink); font-weight: 800; font-stretch: 112%; text-transform: uppercase; letter-spacing: 0.04em; font-size: 9pt; padding: 1.4mm 3mm; transform: rotate(-2deg); }
+  .cover h1 { font-size: 35pt; text-transform: uppercase; letter-spacing: -0.01em; line-height: 0.98; margin-top: 16mm; max-width: 165mm; }
+  .cover .sub { font-size: 13pt; line-height: 1.35; margin-top: 7mm; max-width: 150mm; }
+  .cover .markets { display: flex; gap: 4mm; margin-top: 12mm; }
+  .cover .markets span { border: 0.5mm solid var(--cream); padding: 2.5mm 4mm; font-weight: 800; font-stretch: 112%; text-transform: uppercase; font-size: 11pt; }
+  .cover dl { margin: auto 0 0; display: grid; grid-template-columns: 34mm 1fr; gap: 2mm 5mm; font-size: 8.8pt; border-top: 0.3mm solid rgba(245,241,232,0.5); padding-top: 5mm; }
+  .cover dt { font-weight: 800; text-transform: uppercase; font-stretch: 112%; font-size: 7.8pt; letter-spacing: 0.04em; padding-top: 0.4mm; }
+  .cover dd { margin: 0; }
+
+  /* contents */
+  .toc { list-style: none; padding: 0; margin: 0 0 6mm; columns: 2; column-gap: 10mm; }
+  .toc li { display: flex; gap: 3mm; padding: 1.8mm 0; border-bottom: 0.25mm solid var(--rule); break-inside: avoid; margin: 0; }
+  .toc b { color: var(--blue); min-width: 7mm; }
+  .legend-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 4mm; }
+
+  /* boxes, tiles */
+  .box { border: 0.3mm solid var(--rule); background: var(--paper); padding: 3.5mm 4mm; margin: 0 0 4mm; break-inside: avoid; }
+  .box h3, .box h4 { margin-top: 0; }
+  .box.blue { background: #eef1fd; border-color: #c6cff6; }
+  .box.yellow { background: #fff6cf; border-color: #f0d870; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 4mm; }
+  .grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 3.5mm; }
+  .tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 2.5mm; margin: 0 0 3mm; }
+  .tile { background: var(--cream); padding: 2.4mm 3mm 2.6mm; break-inside: avoid; }
+  .tile .n { font-size: 17pt; font-weight: 850; font-stretch: 112%; line-height: 1; color: var(--ink); }
+  .tile .n small { font-size: 9pt; color: var(--soft); font-weight: 700; }
+  .tile .l { font-size: 8pt; margin-top: 1.6mm; line-height: 1.3; }
+  .tile .s { font-size: 7.3pt; color: var(--soft); margin-top: 1mm; line-height: 1.3; }
+
+  /* scorecard */
+  .score { width: 100%; border-collapse: collapse; margin: 0 0 2mm; font-size: 8pt; line-height: 1.3; }
+  .score td { border-bottom: 0.25mm solid var(--rule); padding: 1.3mm 1.6mm; vertical-align: middle; }
+  .score td:last-child { width: 58%; }
+  .score td:first-child { font-weight: 800; width: 31mm; }
+  .meter { display: inline-flex; gap: 0.8mm; vertical-align: middle; }
+  .meter i { width: 4mm; height: 2.2mm; background: #e3ddcf; display: block; }
+  .meter i.on { background: var(--blue); }
+  .rate { font-weight: 800; white-space: nowrap; }
+  .rate.weak { color: var(--red); } .rate.work { color: var(--amber); } .rate.good, .rate.strong { color: var(--blue); } .rate.none { color: var(--soft); }
+
+  /* tables */
+  table { width: 100%; border-collapse: collapse; margin: 0 0 4mm; font-size: 8.1pt; line-height: 1.35; }
+  thead { display: table-header-group; }
+  tr { break-inside: avoid; }
+  th { text-align: left; font-weight: 750; background: var(--ink); color: var(--cream); padding: 1.6mm 1.8mm; vertical-align: bottom; }
+  td { border-bottom: 0.25mm solid var(--rule); padding: 1.6mm 1.8mm; vertical-align: top; }
+  tr.group td { background: #efeadd; font-weight: 750; border-bottom: 0; padding-top: 2mm; }
+  td.num, th.num { text-align: right; white-space: nowrap; }
+  .p-high, .p-med, .p-low, .p-info { font-weight: 750; white-space: nowrap; }
+  .p-high { color: var(--red); } .p-med { color: var(--amber); } .p-low { color: var(--soft); } .p-info { color: var(--blue); }
+  .y { font-weight: 750; } .n { color: var(--red); font-weight: 750; } .m { color: var(--amber); font-weight: 750; } .q { color: var(--soft); }
+  .kp { color: var(--soft); font-style: normal; font-size: 7.4pt; font-weight: 700; letter-spacing: 0.02em; }
+  .src-tag { display: inline-block; font-size: 6.8pt; font-weight: 750; color: var(--blue); border: 0.25mm solid #c6cff6; padding: 0 1mm; margin-left: 1mm; vertical-align: 0.3mm; }
+
+  /* findings */
+  .finding { border-left: 1.2mm solid var(--blue); padding: 0 0 0 4mm; margin: 0 0 5mm; }
+  .finding.high { border-color: var(--red); } .finding.med { border-color: #d89b00; } .finding.low { border-color: var(--rule); } .finding.info { border-color: var(--blue); }
+  .finding h3 { margin-top: 0; }
+  .kv { display: grid; grid-template-columns: 30mm 1fr; gap: 1mm 3mm; font-size: 8.7pt; break-inside: avoid; }
+  .kv b { color: var(--soft); font-weight: 700; }
+  code { font-family: inherit; background: #efeadd; padding: 0 1mm; }
+
+  /* charts: one series, direct labels, rounded data end */
+  .chart { margin: 1mm 0 5mm; break-inside: avoid; }
+  .chart .title { font-weight: 800; font-size: 9pt; margin-bottom: 0.6mm; }
+  .chart .note { font-size: 7.4pt; color: var(--soft); margin-bottom: 2.4mm; }
+  .chart .row { display: grid; grid-template-columns: 42mm 1fr; align-items: center; gap: 3mm; margin-bottom: 1.4mm; font-size: 8.2pt; }
+  .chart .row > span:first-child { text-align: right; }
+  .chart .track { position: relative; height: 3.6mm; border-left: 0.3mm solid #a7a091; display: flex; align-items: center; }
+  .chart .bar { height: 3.6mm; background: var(--blue); border-radius: 0 1.1mm 1.1mm 0; }
+  .chart .bar.none { background: none; }
+  .chart .val { margin-left: 1.8mm; font-weight: 750; font-size: 7.8pt; white-space: nowrap; }
+  .chart .val.q { font-weight: 600; color: var(--soft); }
+  .chart .axis { display: grid; grid-template-columns: 42mm 1fr; gap: 3mm; font-size: 6.8pt; color: var(--soft); }
+  .chart .axis div { display: flex; justify-content: space-between; border-top: 0.25mm solid #cfc8b8; padding-top: 0.6mm; }
+  .bar-inline { display: inline-block; height: 2.2mm; background: var(--blue); vertical-align: middle; border-radius: 0 0.8mm 0.8mm 0; }
+  .bar-inline.low { background: var(--red); }
+
+  /* plan */
+  .phase { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 3.5mm; margin-bottom: 5mm; }
+  .phase > div { background: var(--cream); padding: 3.5mm; break-inside: avoid; }
+  .phase h3 { margin-top: 0; text-transform: uppercase; font-size: 9pt; color: var(--blue); }
+  .phase .when { font-size: 7.6pt; color: var(--soft); font-weight: 700; margin-bottom: 2mm; }
+  .phase ul { margin: 0; padding-left: 4mm; font-size: 8.3pt; }
+
+  .src li { font-size: 7.6pt; margin-bottom: 0.6mm; word-break: break-all; }
+  .src li span { word-break: normal; color: var(--ink); }
+</style>
+</head>
+<body>
+
+<!-- ============================================================ COVER -->
+<div class="cover">
+  <span class="kicker">SEO report · December 2026</span>
+  <h1>Getting labelbros.ca found in Canada and the US</h1>
+  <p class="sub">Keyword research with search volumes, technical health, on-page and content audit, a competitor review including Sticker Bros, and a 90-day plan.</p>
+  <div class="markets"><span>Canada</span><span>United States</span></div>
+  <dl>
+    <dt>Prepared</dt><dd>4 December 2026, for Label Bros (Bolton, Ontario)</dd>
+    <dt>Site checked</dt><dd>labelbros.ca as it is live on 4 December 2026, before the changes waiting to deploy (Appendix A)</dd>
+    <dt>Data</dt><dd>A crawl of all 38 sitemap pages · Lighthouse 12 lab tests of three pages, mobile and desktop · Semrush's public domain overview pages (US database, October 2026) · US web search checks · competitors' own pages, 4 December 2026</dd>
+    <dt>Method</dt><dd>claude-seo (github.com/AgricIDaniel/claude-seo): keyword audit, question mining, competitor snapshot, gap matrix and on-page quality gates. No search volume in this report is estimated: each figure names its source, and the rest are marked to be filled from Google Keyword Planner.</dd>
+  </dl>
+</div>
+
+<!-- ============================================================ CONTENTS -->
+<section class="page">
+  <h2>Contents</h2>
+  <ol class="toc">
+    <li><b>1</b><span>Executive summary, scorecard and key figures</span></li>
+    <li><b>2</b><span>Two markets: Canada and the United States</span></li>
+    <li><b>3</b><span>Keyword research, search volumes and who ranks now</span></li>
+    <li><b>4</b><span>Questions buyers ask</span></li>
+    <li><b>5</b><span>Technical health and page speed</span></li>
+    <li><b>6</b><span>On-page: titles and descriptions for each market</span></li>
+    <li><b>7</b><span>Content: unique text, guides and reviews</span></li>
+    <li><b>8</b><span>Authority and links</span></li>
+    <li><b>9</b><span>Local search (Canada)</span></li>
+    <li><b>10</b><span>Competitors, including Sticker Bros</span></li>
+    <li><b>11</b><span>90-day action plan</span></li>
+    <li><b>12</b><span>Measuring it: KPIs and the monthly report</span></li>
+    <li><b>A</b><span>Changes ready to deploy</span></li>
+    <li><b>B</b><span>Method, limits and the report layout</span></li>
+    <li><b>C</b><span>Sources</span></li>
+  </ol>
+
+  <h3>How to read this report</h3>
+  <div class="legend-grid">
+    <div class="box">
+      <h4>Priority</h4>
+      <p style="margin:0"><span class="p-high">High</span> blocks growth or costs sales now. <span class="p-med">Medium</span> a clear gain, worth doing this quarter. <span class="p-low">Low</span> polish. <span class="p-info">Info</span> no action, but worth knowing. Nothing in this report is Critical: no page is blocked, broken or kept out of Google.</p>
+    </div>
+    <div class="box">
+      <h4>Search volume marks</h4>
+      <p style="margin:0">A number is average monthly Google searches, with its source tagged <span class="src-tag">Semrush US</span>. <span class="kp">KP</span> means fill it in from Google Keyword Planner (section 3.4 shows how, and the keyword file is ready). Volumes are always estimates; use them to rank keywords against each other, not as traffic forecasts.</p>
+    </div>
+  </div>
+  <div class="box yellow">
+    <h4>The short version</h4>
+    <p style="margin:0">The site is fast and technically clean, so the work ahead is about <b>words, trust and markets</b>, not code. Canada: say "Canada" where buyers look for it, give each product page its own copy, and set up a Google Business Profile. United States: the .ca domain and Canadian-dollar prices in the page code tell Google the site is for Canada. Decide early whether the US gets its own domain, because the switch costs least while the site is new. Everywhere: real reviews and Search Console data are the two things that would most change this report next quarter.</p>
+  </div>
+</section>
+
+<!-- ============================================================ 1 EXEC SUMMARY -->
+<section class="page">
+  <h2>1. Executive summary</h2>
+  <p class="lede">Where labelbros.ca stands on 4 December 2026, about nine days after it went live on its own domain.</p>
+
+  <div class="tiles">
+    <div class="tile"><div class="n">38<small> / 38</small></div><div class="l">Sitemap pages that load and can be indexed</div><div class="s">200, own canonical, no noindex</div></div>
+    <div class="tile"><div class="n">94–99</div><div class="l">Lighthouse performance, mobile</div><div class="s">3 pages; desktop 99–100</div></div>
+    <div class="tile"><div class="n">2.0–3.0<small> s</small></div><div class="l">Largest Contentful Paint, mobile lab test</div><div class="s">Target under 2.5 s; 2 of 3 pages over</div></div>
+    <div class="tile"><div class="n">100</div><div class="l">Lighthouse accessibility and best practices</div><div class="s">All three pages, both devices</div></div>
+    <div class="tile"><div class="n">0<small> / 38</small></div><div class="l">Page titles that name a country</div><div class="s">Canadian searches add "canada"</div></div>
+    <div class="tile"><div class="n">15<small> / 25</small></div><div class="l">Product pages with under 30% text of their own</div><div class="s">The rest shares the same steps and FAQ</div></div>
+    <div class="tile"><div class="n">0</div><div class="l">Real customer reviews on the site</div><div class="s">Sticker Bros shows 3,113</div></div>
+    <div class="tile"><div class="n">None</div><div class="l">Semrush search profile yet</div><div class="s">Semrush has no public page for labelbros.ca or stickerbros.com</div></div>
+  </div>
+
+  <h3 style="margin-top:1mm">Scorecard <span class="soft" style="font-size:7.6pt;font-weight:500;font-stretch:100%">our assessment against the evidence in each section, not a tool's score</span></h3>
+  <table class="score">
+    <tr><td>Technical health</td><td><span class="meter"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></span></td><td class="rate strong">Strong</td><td>All pages crawlable and indexable, clean canonicals and redirects, sitemap with dates, schema on 34 pages.</td></tr>
+    <tr><td>Page speed</td><td><span class="meter"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i></span></td><td class="rate good">Good</td><td>No layout shift, almost no blocking script. Mobile LCP is just over target on the homepage and food labels page.</td></tr>
+    <tr><td>On-page</td><td><span class="meter"><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i></span></td><td class="rate work">Needs work</td><td>Titles miss the market; 16 descriptions are cut off or too short. Headings and alt text are right.</td></tr>
+    <tr><td>Content depth</td><td><span class="meter"><i class="on"></i><i class="on"></i><i></i><i></i><i></i></span></td><td class="rate weak">Weak</td><td>Product pages repeat each other; no guides yet for the questions buyers search.</td></tr>
+    <tr><td>Authority and trust</td><td><span class="meter"><i class="on"></i><i></i><i></i><i></i><i></i></span></td><td class="rate weak">Weak</td><td>A new domain: no public Semrush page, sample reviews only, no Business Profile. Expected at this stage.</td></tr>
+    <tr><td>Canada targeting</td><td><span class="meter"><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i></span></td><td class="rate work">Needs work</td><td>The .ca domain, CAD prices and Ontario address point the right way. The titles and a local profile are missing.</td></tr>
+    <tr><td>US targeting</td><td><span class="meter"><i class="on"></i><i></i><i></i><i></i><i></i></span></td><td class="rate weak">Weak</td><td>.ca domain, CAD in the page code and schema, no free-shipping offer, US delivery times still a placeholder.</td></tr>
+    <tr><td>Measurement</td><td><span class="meter"><i></i><i></i><i></i><i></i><i></i></span></td><td class="rate none">Not set up</td><td>Search Console is verified but has little data yet; Analytics is built in but switched off.</td></tr>
+  </table>
+
+  <h3 style="margin-top:4mm">The six things to do first</h3>
+  <table>
+    <thead><tr><th style="width:4%"></th><th style="width:40%">Action</th><th>Why</th><th style="width:14%">Market</th><th style="width:10%">Effort</th></tr></thead>
+    <tbody>
+      <tr><td class="y">1</td><td>Deploy the fixes waiting in the code, then submit the sitemap in Search Console and turn on Analytics (GA4).</td><td>The schema price is corrected, and without data nothing here can be measured.</td><td>Both</td><td>Small</td></tr>
+      <tr><td class="y">2</td><td>Decide the US domain question (section 2).</td><td>A .ca ranks mainly in Canada. Moving is cheapest while the site is new.</td><td>US</td><td>Decision</td></tr>
+      <tr><td class="y">3</td><td>New titles and descriptions, written for each market (section 6).</td><td>Buyers pick the result that names their market and product.</td><td>Both</td><td>Small</td></tr>
+      <tr><td class="y">4</td><td>150–250 words of copy that belongs only to each product page, sticker pages first (7.1).</td><td>Only 17–36% of each product page is its own text.</td><td>Both</td><td>Medium</td></tr>
+      <tr><td class="y">5</td><td>Collect real reviews, and set up a Google Business Profile for the Caledon address.</td><td>Every competitor checked shows reviews; no Bolton or Caledon label printer shows up locally.</td><td>Both, local CA</td><td>Medium</td></tr>
+      <tr><td class="y">6</td><td>Google Merchant Center: product feeds priced in CAD for Canada and USD for the US.</td><td>Free product listings in both countries, without waiting for rankings.</td><td>Both</td><td>Medium</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- ============================================================ 2 MARKETS -->
+<section class="page">
+  <h2>2. Two markets: Canada and the United States</h2>
+  <p class="lede">The shop already sells to both: prices switch to US dollars for US visitors, and shipping to the US is priced by weight. What Google sees is a Canadian site.</p>
+
+  <h3>2.1 What each market sees</h3>
+  <table>
+    <thead><tr><th style="width:24%">Signal</th><th style="width:38%">Canada</th><th>United States</th></tr></thead>
+    <tbody>
+      <tr><td>Domain</td><td class="y">.ca: a strong signal that the site is for Canada</td><td class="n">The same signal works against it. A .ca can't be set to target another country.</td></tr>
+      <tr><td>Prices in the page code</td><td class="y">CAD</td><td class="n">Pages are built in CAD and switch to USD in the browser. The product schema states CAD only.</td></tr>
+      <tr><td>Shipping offer</td><td class="y">Free over $100</td><td class="m">From $18 USD by weight; no free threshold. Sticker Bros ships free in the US over $100.</td></tr>
+      <tr><td>Delivery times</td><td class="y">Stated</td><td class="n">The shipping page still shows the placeholder [[US AND WORLDWIDE DELIVERY TIMES]].</td></tr>
+      <tr><td>Duties</td><td class="q">Not applicable</td><td class="m">Explained honestly on the shipping page. On 29 August 2025 the US ended duty-free entry for low-value parcels, so duties, taxes or brokerage fees can apply to parcels of any value.</td></tr>
+      <tr><td>Address and local signals</td><td class="m">Caledon address exists, but not in the schema or a Business Profile</td><td class="q">None, and none needed</td></tr>
+      <tr><td>Competition</td><td>National brands with .ca stores, plus small Ontario printers</td><td>Print and sticker brands with Semrush authority 37–69</td></tr>
+    </tbody>
+  </table>
+
+  <div class="finding high">
+    <h3>2.2 <span class="p-high">High</span> A .ca domain will rank mainly in Canada</h3>
+    <p>Google treats country-code domains as a strong sign that a site is meant for that country, and there's no longer any Search Console setting to add another country. A .ca can still rank in the US for searches no US site answers well, but it starts behind, and the head terms are held by strong sticker brands (section 3.2). The site is new, so there's very little ranking history to lose. That makes now the cheapest time to decide.</p>
+    <table>
+      <thead><tr><th style="width:24%">Option</th><th>What it means</th><th style="width:22%">Cost</th><th style="width:22%">US ceiling</th></tr></thead>
+      <tbody>
+        <tr><td><b>A.</b> Stay on .ca only</td><td>Keep one site. Reach the US through Merchant Center free listings, Google Ads, and brand searches.</td><td>Lowest</td><td>Low for organic search; paid and Shopping still work.</td></tr>
+        <tr><td><b>B.</b> Add a US domain</td><td>A generic domain (for example a .com, if one is available) served by the same deploy: USD by default, US-worded titles, <code>hreflang</code> pairs (en-CA ↔ en-US, plus x-default) so Google shows each country its own version.</td><td>Medium: one codebase, two hosts, host-aware titles and currency</td><td>Full: competes on equal terms.</td></tr>
+        <tr><td><b>C.</b> Move everything to one generic domain</td><td>One domain with Canadian and US versions (/ca/ and /us/, or by default currency), 301s from labelbros.ca.</td><td>Medium, plus a migration</td><td>Full, but Canada loses the .ca signal.</td></tr>
+      </tbody>
+    </table>
+    <div class="kv">
+      <b>Recommendation</b><span><b>If US sales are a real goal for 2027, choose B.</b> It keeps the Canadian strength of .ca and gives the US a site Google treats as its own. If the US is a sideline, A is enough. Either way, do Merchant Center now (2.3).</span>
+      <b>Shows it failed</b><span>Under B: after 8 weeks, Search Console shows the US domain's pages as "Duplicate, Google chose different canonical". That means the hreflang pairs or canonicals are wrong.</span>
+      <b>Early sign</b><span>US impressions in Search Console's country filter, on the US domain.</span>
+    </div>
+  </div>
+
+  <div class="finding med">
+    <h3>2.3 <span class="p-med">Medium</span> Product prices for both countries</h3>
+    <p>The product schema tells Google one price, in Canadian dollars. US shoppers see USD only after the page loads. Google Merchant Center accepts a feed per country (CAD for Canada, USD for the United States) with each country's shipping cost. That gets products into free Shopping listings in both countries, whatever the domain decision. The prices come from the same formula the site uses (<code>src/lib/pricing.ts</code>), so a feed can be generated from it.</p>
+    <div class="kv">
+      <b>Also fix</b><span>Replace the US delivery-time placeholder on /shipping, and think about a US free-shipping threshold to match Sticker Bros' "over $100". That one is a business decision, not an SEO one.</span>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ 3 KEYWORDS -->
+<section style="margin-top:8mm">
+  <h2>3. Keyword research and search volumes</h2>
+  <p class="lede">Which searches to win, in which market, on which page, and how many people make each search.</p>
+
+  <div class="box blue">
+    <h3>3.1 Where the volumes come from</h3>
+    <ul style="margin:0">
+      <li><b>Sourced:</b> Semrush's public domain overview pages list each domain's top five keywords with US monthly volume (October 2026). We checked 32 print and sticker domains; 18 have a public page, and together they give the volumes for the main <b>sticker</b> searches below.</li>
+      <li><b>Not available for free:</b> no public page gave volumes for <b>label</b> searches, or any <b>Canadian</b> volume. Google Keyword Planner (free with a Google Ads account) gives both. So do paid tools: Semrush, Ahrefs, or the DataForSEO API.</li>
+      <li><b>Not done:</b> no volume in this report is estimated or invented. Where there's no source, the cell says <span class="kp">KP</span>. Section 3.4 shows how to fill those in about 20 minutes, from the file prepared for it.</li>
+    </ul>
+  </div>
+
+  <h3>3.2 US demand for stickers</h3>
+  <div class="chart">
+    <div class="title">Average monthly Google searches in the US</div>
+    <div class="note">Source: Semrush public domain overview pages, US database, October 2026.</div>
+    <div class="row"><span>stickers</span><div class="track"><div class="bar" style="width:84.4%"></div><span class="val">135,000</span></div></div>
+    <div class="row"><span>custom stickers</span><div class="track"><div class="bar" style="width:46.3%"></div><span class="val">74,000</span></div></div>
+    <div class="row"><span>sticker</span><div class="track"><div class="bar" style="width:30.9%"></div><span class="val">49,500</span></div></div>
+    <div class="row"><span>sticker printing</span><div class="track"><div class="bar" style="width:9.3%"></div><span class="val">14,800</span></div></div>
+    <div class="row"><span>stickers custom</span><div class="track"><div class="bar" style="width:6.2%"></div><span class="val">9,900</span></div></div>
+    <div class="row"><span>make stickers</span><div class="track"><div class="bar" style="width:5.1%"></div><span class="val">8,100</span></div></div>
+    <div class="row"><span>custom sticker</span><div class="track"><div class="bar" style="width:4.1%"></div><span class="val">6,600</span></div></div>
+    <div class="row"><span>clear stickers custom</span><div class="track"><div class="bar" style="width:1.2%"></div><span class="val">1,900</span></div></div>
+    <div class="row"><span>customizable stickers</span><div class="track"><div class="bar" style="width:1%"></div><span class="val">1,600</span></div></div>
+    <div class="axis"><span></span><div><span>0</span><span>40,000</span><span>80,000</span><span>120,000</span><span>160,000</span></div></div>
+  </div>
+  <table>
+    <thead><tr><th style="width:22%">Search (US)</th><th class="num">Volume</th><th class="num">Cost per click</th><th>Who ranks (Semrush position)</th><th style="width:20%">Label Bros page</th></tr></thead>
+    <tbody>
+      <tr><td>stickers</td><td class="num">135,000</td><td class="num">$4.18</td><td>thestickybrand #1, Sticker Mule #4, StickerApp #5</td><td class="q">Too broad to target</td></tr>
+      <tr><td>custom stickers</td><td class="num">74,000</td><td class="num">$3.22</td><td>StickerYou #1, Sticker Mule #2, thestickybrand #3, customstickers.com #5</td><td>/stickers</td></tr>
+      <tr><td>sticker printing</td><td class="num">14,800</td><td class="num">$4.27</td><td>StickerApp #1</td><td>/stickers</td></tr>
+      <tr><td>stickers custom</td><td class="num">9,900</td><td class="num">$3.17</td><td>customstickers.com #1</td><td>/stickers</td></tr>
+      <tr><td>custom sticker</td><td class="num">6,600</td><td class="num">$3.22</td><td>StickerYou #1</td><td>/stickers</td></tr>
+      <tr><td>clear stickers custom</td><td class="num">1,900</td><td class="num">$3.15</td><td>makestickers.com #1</td><td>/shop/clear-stickers</td></tr>
+      <tr><td>customizable stickers</td><td class="num">1,600</td><td class="num">$3.12</td><td>makestickers.com #1</td><td>/stickers</td></tr>
+    </tbody>
+  </table>
+  <p><b>Reading it:</b> sticker searches are big, and advertisers pay $3–4 a click for them, so they're worth money. The top places belong to sticker specialists with Semrush authority of 37–50. For a new site these head terms are a long-term goal. The quicker wins are the narrower material searches (clear, holographic, kraft, glitter), where one good page can compete, and labels, which those sticker brands mostly don't sell. Brand searches show how big the label market is: "avery labels" alone has 110,000 US searches a month (Semrush, October 2026).</p>
+</section>
+
+<section>
+  <h3>3.3 Keyword map: every target search, by market</h3>
+  <p><b>Difficulty</b> is estimated from who ranks today: national brands mean High, a mix of vendors and small sites means Medium. <b>Opportunity</b> weighs fit with what Label Bros sells against how beatable the results look.</p>
+  <table>
+    <thead><tr><th style="width:24%">Search</th><th>Intent</th><th>Difficulty</th><th>Opportunity</th><th class="num">US volume</th><th class="num">CA volume</th><th style="width:19%">Target page</th></tr></thead>
+    <tbody>
+      <tr class="group"><td colspan="7">Core: product labels (both markets; add "canada" for the Canadian version)</td></tr>
+      <tr><td>custom labels</td><td>Commercial</td><td>High</td><td>Medium</td><td class="num kp">KP</td><td class="num kp">KP</td><td>/labels</td></tr>
+      <tr><td>custom product labels</td><td>Commercial</td><td>High</td><td><b>High</b></td><td class="num kp">KP</td><td class="num kp">KP</td><td>/labels</td></tr>
+      <tr><td>custom roll labels</td><td>Transactional</td><td>Medium–High</td><td><b>High</b></td><td class="num kp">KP</td><td class="num kp">KP</td><td>/shop/roll-labels</td></tr>
+      <tr><td>custom sheet labels</td><td>Transactional</td><td>Medium</td><td>Medium</td><td class="num kp">KP</td><td class="num kp">KP</td><td>/shop/sheet-labels</td></tr>
+      <tr><td>bulk custom labels · wholesale labels</td><td>Transactional</td><td>Medium</td><td><b>High</b></td><td class="num kp">KP</td><td class="num kp">KP</td><td>/business</td></tr>
+      <tr><td>custom labels for small business</td><td>Commercial</td><td>Medium</td><td>Medium</td><td class="num kp">KP</td><td class="num kp">KP</td><td>/business</td></tr>
+      <tr class="group"><td colspan="7">Labels by product</td></tr>
+      <tr><td>custom food labels · jar labels</td><td>Commercial</td><td>Medium</td><td><b>High</b></td><td class="num kp">KP</td><td class="num kp">KP</td><td>/shop/food-labels</td></tr>
+      <tr><td>custom candle labels</td><td>Commercial</td><td>High (US brands)</td><td>Medium</td><td class="num kp">KP</td><td class="num kp">KP</td><td>/shop/candle-labels</td></tr>
+      <tr><td>custom coffee bag labels</td><td>Commercial</td><td>Medium</td><td>Medium</td><td class="num kp">KP</td><td class="num kp">KP</td><td>/shop/coffee-labels</td></tr>
+      <tr><td>custom cosmetic · skincare labels</td><td>Commercial</td><td>Medium</td><td><b>High</b></td><td class="num kp">KP</td><td class="num kp">KP</td><td>/shop/cosmetic-labels</td></tr>
+      <tr><td>waterproof bottle labels</td><td>Commercial</td><td>Medium</td><td>Medium</td><td class="num kp">KP</td><td class="num kp">KP</td><td>/shop/bottle-labels</td></tr>
+      <tr><td>custom wine · beer labels</td><td>Commercial, mixed</td><td>Medium</td><td>Medium</td><td class="num kp">KP</td><td class="num kp">KP</td><td>/shop/wine-beer-labels</td></tr>
+      <tr><td>custom supplement labels</td><td>Commercial</td><td>Medium</td><td>Medium</td><td class="num kp">KP</td><td class="num kp">KP</td><td>/shop/supplement-labels</td></tr>
+      <tr><td>custom kraft · clear · gold foil labels</td><td>Commercial</td><td>Medium</td><td>Medium</td><td class="num kp">KP</td><td class="num kp">KP</td><td>/labels (material sections)</td></tr>
+      <tr class="group"><td colspan="7">Stickers (second priority)</td></tr>
+      <tr><td>custom stickers</td><td>Commercial</td><td>High</td><td>Low–Medium</td><td class="num">74,000<span class="src-tag">Semrush US</span></td><td class="num kp">KP</td><td>/stickers</td></tr>
+      <tr><td>sticker printing</td><td>Commercial</td><td>High</td><td>Low–Medium</td><td class="num">14,800<span class="src-tag">Semrush US</span></td><td class="num kp">KP</td><td>/stickers</td></tr>
+      <tr><td>clear stickers custom</td><td>Commercial</td><td>Medium</td><td>Medium</td><td class="num">1,900<span class="src-tag">Semrush US</span></td><td class="num kp">KP</td><td>/shop/clear-stickers</td></tr>
+      <tr><td>custom holographic · glitter · kraft stickers</td><td>Transactional</td><td>Medium</td><td>Medium</td><td class="num kp">KP</td><td class="num kp">KP</td><td>material pages</td></tr>
+      <tr><td>custom thank you stickers · sticker sheets</td><td>Transactional</td><td>Medium</td><td>Medium</td><td class="num kp">KP</td><td class="num kp">KP</td><td>use pages</td></tr>
+      <tr class="group"><td colspan="7">Canada only</td></tr>
+      <tr><td>custom labels canada · custom product labels canada</td><td>Commercial</td><td>High</td><td><b>High</b></td><td class="num q">–</td><td class="num kp">KP</td><td>/labels</td></tr>
+      <tr><td>custom roll labels canada</td><td>Transactional</td><td>Medium–High</td><td><b>High</b></td><td class="num q">–</td><td class="num kp">KP</td><td>/shop/roll-labels</td></tr>
+      <tr><td>custom food · cosmetic · candle labels canada</td><td>Commercial</td><td>Medium</td><td><b>High</b></td><td class="num q">–</td><td class="num kp">KP</td><td>product pages</td></tr>
+      <tr><td>custom stickers canada</td><td>Commercial</td><td>High</td><td>Low–Medium</td><td class="num q">–</td><td class="num kp">KP</td><td>/stickers</td></tr>
+      <tr><td>label printing ontario · toronto · brampton · caledon</td><td>Local</td><td>Low–Medium</td><td><b>High</b></td><td class="num q">–</td><td class="num kp">KP</td><td>/about + Business Profile</td></tr>
+      <tr class="group"><td colspan="7">Questions and seasonal (both markets)</td></tr>
+      <tr><td>how to measure a jar for a label</td><td>Informational</td><td>Medium</td><td><b>High</b></td><td class="num kp">KP</td><td class="num kp">KP</td><td>new guide + paper test</td></tr>
+      <tr><td>roll labels vs sheet labels</td><td>Informational</td><td>Medium</td><td><b>High</b></td><td class="num kp">KP</td><td class="num kp">KP</td><td>new guide</td></tr>
+      <tr><td>bopp vs paper labels · are bopp labels waterproof</td><td>Informational</td><td>Low–Medium</td><td><b>High</b></td><td class="num kp">KP</td><td class="num kp">KP</td><td>new guide</td></tr>
+      <tr><td>food labelling rules (CFIA in Canada, FDA in the US)</td><td>Informational</td><td>High (government)</td><td>Medium</td><td class="num kp">KP</td><td class="num kp">KP</td><td>a linked note on /shop/food-labels</td></tr>
+      <tr><td>custom christmas stickers · holiday labels</td><td>Commercial, seasonal</td><td>Medium</td><td>Medium</td><td class="num kp">KP</td><td class="num kp">KP</td><td>a seasonal page, live by October</td></tr>
+    </tbody>
+  </table>
+  <p class="soft">The full list of 69 keywords, with columns for each source, is in <code>reference/seo/keyword-tracker.csv</code>.</p>
+</section>
+
+<section>
+  <div class="box yellow avoid">
+    <h3 style="margin-top:0">3.4 Fill in every volume in about 20 minutes (free)</h3>
+    <ol style="margin-bottom:2mm">
+      <li>Sign in at <b>ads.google.com</b> (a Google Ads account is free; you don't need to run an ad). Go to <b>Tools → Planning → Keyword Planner → Get search volume and forecasts</b>.</li>
+      <li>Upload <code>reference/seo/keyword-planner-upload.csv</code> (69 keywords, one per line).</li>
+      <li>Set <b>Location: United States</b>, <b>Language: English</b>, <b>Network: Google</b>, and the last 12 months. Download the results and copy "Avg. monthly searches" into the "US volume (Keyword Planner)" column of <code>keyword-tracker.csv</code>.</li>
+      <li>Change the location to <b>Canada</b> and repeat for the "CA volume" column.</li>
+      <li>Sort by volume within each cluster. A high-volume search in a High-opportunity row moves up the plan.</li>
+    </ol>
+    <p style="margin:0"><b>Good to know:</b> without ad spend, Keyword Planner shows ranges (for example 1K–10K) rather than exact numbers. That's enough to rank keywords against each other. After 4–8 weeks, Search Console's Performance report adds the best data of all: the searches where labelbros.ca actually appeared, with impressions, clicks and position.</p>
+  </div>
+</section>
+
+<section>
+  <h3>3.5 Who ranks now, in each market</h3>
+  <p>The same searches as the keyword map, checked on 4 December 2026. The <b>Canada</b> column is the search with "canada" added; the <b>US</b> column is the plain search. The search tool runs from the US, so Canadian lists are close, not exact: Search Console will show the real Canadian positions within weeks of launch. Names are listed in the order the tool returned them, and this is a web search tool rather than Google itself, so read them as who is visible, not exact positions. Vistaprint is in bold to make the pattern easy to see.</p>
+  <table>
+    <thead><tr><th style="width:21%">Search</th><th style="width:39.5%">Canada (with "canada")</th><th style="width:39.5%">United States</th></tr></thead>
+    <tbody>
+      <tr class="group"><td colspan="3">Core: product labels</td></tr>
+      <tr><td>custom labels</td><td><b>Vistaprint.ca</b>, Zazzle.ca, Canva, Avery.ca, Sticker Mule /ca, Niagara Stands Out</td><td>Mostly software help pages (Microsoft, Salesforce, Grafana, Workday); Century Label is the only printer. US buyers add a word ("product", "roll").</td></tr>
+      <tr><td>custom product labels</td><td>The same brands, plus Niagara Stands Out's guide and The Packaging</td><td>Sticker Mule, <b>Vistaprint</b>, Avery, StickerGiant, StickerYou</td></tr>
+      <tr><td>custom roll labels</td><td><b>Vistaprint.ca</b>, Sticker Mule /ca, newprint.ca, Support Ontario Made, Avery</td><td><b>Vistaprint</b> (.com and .ca), Avery, Berlin Packaging, OnlineLabels, Sticker Mule</td></tr>
+      <tr><td>bulk custom labels · wholesale</td><td>Avery.ca (prices to 10,000), <b>Vistaprint.ca</b> (to 50,000), Niagara Stands Out (by quote)</td><td>Avery WePrint wholesale, UPrinting, OnlineLabels, Sticker It, Maverick Label, World Label, NextDayFlyers, CarStickers</td></tr>
+      <tr class="group"><td colspan="3">Labels by product</td></tr>
+      <tr><td>custom food labels</td><td>Avery.ca, <b>Vistaprint.ca</b>, Sticker Mule /ca, Niagara Stands Out, CFIA, BDC</td><td>Avery, <b>Vistaprint</b>, UPrinting, Sttark, Sticker Mule, BannerBuzz</td></tr>
+      <tr><td>custom candle labels</td><td>Sticker Mule /ca, <b>Vistaprint.ca</b>, Zazzle.ca, The Packaging, Jukebox</td><td><b>Vistaprint</b> (.com and .ca), Adobe Express, Sticker Mule, Avery, Jukebox, StickerYou, OnlineLabels, Sttark, SheetLabels, MakeStickers, Lightning Labels</td></tr>
+      <tr><td>custom coffee bag labels</td><td>Sticker Mule /ca, Avery (.com and .ca), Kimecopak's size guide, Restaurantware, OnlineLabels</td><td>Avery (calculator and guide), Sticker Mule, OnlineLabels, Restaurantware</td></tr>
+      <tr><td>custom cosmetic labels</td><td><b>Vistaprint.ca</b>, Health Canada's guide, Sticker Mule /ca, CosmeticIndex, Avery.ca, DuraFast</td><td>Sticker Mule, <b>Vistaprint</b> (.ca and .com), Avery, StickerGiant, LabelValue, Resource Label, Sttark, StickerApp, Wizard Labels, Stomp Stickers</td></tr>
+      <tr><td>waterproof bottle labels</td><td><b>Vistaprint.ca</b>, Sticker Mule /ca, StickerYou, Avery.ca</td><td><b>Vistaprint</b> (many pages), Sticker Mule, a Walmart marketplace listing</td></tr>
+      <tr><td>custom wine labels</td><td><b>Vistaprint.ca</b>, Sticker Mule /ca, Zazzle.ca (gift labels), Avery.ca, Magnotta (gift program)</td><td>Avery, <b>Vistaprint</b> (.com and .ca), Sticker Mule, StickerYou, Wine Folly, OnlineLabels, Zazzle, Sticker It, LabelValue, 4OVER4, Walmart</td></tr>
+      <tr><td>custom supplement labels</td><td>Food Label Maker, Avery.ca, Health Canada's guidance, Niagara Stands Out, Sticker Mule /ca</td><td>Avery (.ca and .com), OnlineLabels, Sttark, Wizard Labels, Resource Label, Lightning Labels, SheetLabels, Consolidated Label</td></tr>
+      <tr class="group"><td colspan="3">Stickers</td></tr>
+      <tr><td>custom stickers</td><td>Printful, Printify, Jukebox, Moo, Sticker Mule, <b>Vistaprint</b>, a gsjj.ca "top 7" list</td><td><b>Vistaprint</b>, FedEx Office, Sticker Mule, Printful, Avery, Printify, Canva, Adobe Express, customstickers.com, Custom Ink, Sticker It, StickerGiant</td></tr>
+      <tr><td>custom holographic stickers</td><td><b>Vistaprint.ca</b>, Sticker Mule /ca, Printful, Niagara Stands Out, Jukebox, StickerYou</td><td><b>Vistaprint</b>, Sticker Mule, Avery, MakeStickers, Sticker It, customstickers.com, StickerGiant, StickerYou, Printify, UPrinting, 4OVER4</td></tr>
+      <tr class="group"><td colspan="3">Local (Canada only)</td></tr>
+      <tr><td>label printing ontario</td><td>Allegra, A1 Label, DCM, Niagara Stands Out, Sira Print, Support Ontario Made, yp.ca</td><td class="q">–</td></tr>
+      <tr><td>label printing brampton · caledon · bolton</td><td>DCM, Allegra, BBB lists, a Niagara Stands Out post for Brampton businesses. No printer in Bolton.</td><td class="q">–</td></tr>
+      <tr class="group"><td colspan="3">Questions (searched once; the same guides serve both markets)</td></tr>
+      <tr><td>how to measure a jar for a label</td><td colspan="2">Avery, Maverick Label, StickerYou, OnlineLabels</td></tr>
+      <tr><td>roll labels vs sheet labels</td><td colspan="2">Avery, OnlineLabels, Sticker Mule, SheetLabels, 4OVER4</td></tr>
+      <tr><td>bopp vs paper labels</td><td colspan="2">Beontag, Sticker Mule, Avery, LabelValue: mostly vendors' blogs</td></tr>
+    </tbody>
+  </table>
+  <div class="box avoid">
+    <h4 style="margin-top:0">What the lists show</h4>
+    <ul style="margin:0">
+      <li><b>Three brands are in almost every list.</b> Across the 13 label and sticker searches, Vistaprint appears in 11 Canadian and 9 US lists, Sticker Mule in 12 and 10, and Avery in 10 and 11. Vistaprint comes first more often than anyone in Canada (6 of 13); in the US it shares that with Avery (5 each).</li>
+      <li><b>Sticker Bros appears in none of them.</b> It competes for sticker buyers and sends shoppers to its site by ads, deals and reviews; for labels it isn't in the results at all.</li>
+      <li><b>Small Canadian printers get in when "canada" is in the search.</b> Niagara Stands Out, newprint.ca and Support Ontario Made appear beside the national brands. That is the opening for Label Bros: Canadian label searches, the local searches (no printer in Bolton shows up) and the how-to guides, which are mostly vendors' blogs.</li>
+      <li><b>In the US, the head searches belong to the national brands.</b> The realistic US targets are the narrower ones: a product plus "labels" (candle, coffee bag, supplement), where specialist printers such as Sttark, Wizard Labels and Lightning Labels already rank.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ============================================================ 4 QUESTIONS -->
+<section class="page">
+  <h2>4. Questions buyers ask</h2>
+  <p class="lede">From the guides and pages that rank for the searches above, regulators' pages, and reviews on competitors' product pages. Each one is a chance to rank and to answer a doubt before checkout.</p>
+  <table>
+    <thead><tr><th style="width:30%">Question</th><th style="width:21%">Source</th><th style="width:9%">Market</th><th style="width:21%">Answer it on</th><th>Today</th></tr></thead>
+    <tbody>
+      <tr><td>How do I measure my jar or bottle for a label?</td><td>Competitor guides (Avery, Maverick Label, StickerYou)</td><td>Both</td><td>A guide, linked from the paper test</td><td class="m">In the FAQ; paper test ready to deploy</td></tr>
+      <tr><td>Roll labels or sheet labels: which do I need?</td><td>Competitor guides (Avery, OnlineLabels, Sticker Mule)</td><td>Both</td><td>A guide, linked from /labels</td><td class="y">In the FAQ; worth its own page</td></tr>
+      <tr><td>Is BOPP waterproof? BOPP or paper?</td><td>Vendor guides (Beontag, Sticker Mule, Avery)</td><td>Both</td><td>A guide, plus the material section</td><td class="m">Shown in the 3D demo, little text</td></tr>
+      <tr><td>Will it survive the fridge, an ice bucket or a dishwasher?</td><td>Reviews on Vistaprint and Sticker Mule pages</td><td>Both</td><td>Bottle and beverage pages</td><td class="m">Only the wine and beer page says</td></tr>
+      <tr><td>Which way should my roll unwind?</td><td>Vistaprint roll labels page</td><td>Both</td><td>/shop/roll-labels</td><td class="y">In the FAQ</td></tr>
+      <tr><td>Can I order 10,000 or more? Is there a bulk price?</td><td>Avery, Niagara Stands Out, Sticker Bros business page</td><td>Both</td><td>/business</td><td class="y">Yes: an instant price up to 100,000</td></tr>
+      <tr><td>Can I pay by invoice or on terms?</td><td>Sticker Bros (Net 30 on approval)</td><td>Both</td><td>/business</td><td class="y">Yes: invoice for orders over $500</td></tr>
+      <tr><td>How long until my labels ship?</td><td>Competitor pages (Sticker Mule "4 days", Niagara Stands Out "5–7 business days")</td><td>Both</td><td>Product pages</td><td class="y">Ship-by dates ready to deploy</td></tr>
+      <tr><td>Do you ship to the US? How long does it take, and will I pay duties?</td><td>US buyers ordering from a Canadian shop</td><td>US</td><td>/shipping, linked from checkout</td><td class="n">Duties explained; delivery time is a placeholder</td></tr>
+      <tr><td>Do my food labels need to be in English and French?</td><td>CFIA bilingual labelling page</td><td>CA</td><td>/shop/food-labels (link to the CFIA)</td><td class="n">Not covered</td></tr>
+      <tr><td>What has to be on a food label (nutrition facts)?</td><td>CFIA checklist, BDC; the FDA in the US</td><td>Both</td><td>/shop/food-labels (link to each regulator)</td><td class="n">Not covered</td></tr>
+      <tr><td>What must a cosmetic label show?</td><td>Health Canada guide; the FDA in the US</td><td>Both</td><td>/shop/cosmetic-labels (links)</td><td class="n">Not covered</td></tr>
+      <tr><td>Can I see a sample or a proof first?</td><td>Sticker Mule proofs; Sticker Bros sample packs</td><td>Both</td><td>Product pages, /how-it-works</td><td class="m">Free proof, yes; sample pack off</td></tr>
+    </tbody>
+  </table>
+  <p class="soft">Regulatory notes should link to the regulator (CFIA, Health Canada, FDA) and say what the rule means for label size and space. Label Bros prints labels; it shouldn't give compliance advice.</p>
+</section>
+
+<!-- ============================================================ 5 TECHNICAL -->
+<section style="margin-top:8mm">
+  <h2>5. Technical health and page speed</h2>
+  <p class="lede">The foundation is sound. Nothing here stops Google from crawling, rendering or indexing the shop.</p>
+
+  <h3>5.1 Crawl and index</h3>
+  <table>
+    <thead><tr><th style="width:36%">Check</th><th style="width:14%">Result</th><th>Detail</th></tr></thead>
+    <tbody>
+      <tr><td>Sitemap pages that return 200</td><td class="y">38 of 38</td><td>None set to noindex. Each product has its own <code>lastmod</code> date.</td></tr>
+      <tr><td>Canonical tags</td><td class="y">Pass</td><td>Each page points to itself on labelbros.ca; www 301-redirects to it.</td></tr>
+      <tr><td>robots.txt</td><td class="y">Pass</td><td>Returns 200 in 0.12 s. Keeps out the admin, API, cart, order and proof pages, and lists the sitemap. (Lighthouse twice failed to download it in the lab; a direct request works. Check Search Console's robots.txt report once.)</td></tr>
+      <tr><td>Headings</td><td class="y">Pass</td><td>One H1 per page, in the server's HTML; no skipped levels.</td></tr>
+      <tr><td>Images</td><td class="y">Pass</td><td>0 missing alt text across 2,700+ image tags.</td></tr>
+      <tr><td>Links</td><td class="y">Pass</td><td>No "click here" or "read more" links.</td></tr>
+      <tr><td>Share tags and language</td><td class="y">Pass</td><td>Open Graph and Twitter cards on every page; <code>lang</code> set on every page.</td></tr>
+      <tr><td>International (<code>hreflang</code>)</td><td class="q">None</td><td>Correct for a single site. Needed only if a US domain is added (2.2).</td></tr>
+      <tr><td>Analytics</td><td class="n">Off</td><td>Tag Manager and GA4 are built in, waiting for <code>NEXT_PUBLIC_GTM_ID</code>.</td></tr>
+    </tbody>
+  </table>
+
+  <h3>5.2 Core Web Vitals (lab test)</h3>
+  <p>Lighthouse 12 on the live site, 4 December 2026. Mobile runs simulate a mid-range phone on a slow 4G connection. Field data from real Chrome users (what Google ranks on) appears in Search Console once the site has enough visitors.</p>
+  <table>
+    <thead><tr><th>Page</th><th>Device</th><th class="num">Performance</th><th class="num">LCP</th><th class="num">CLS</th><th class="num">TBT</th><th class="num">FCP</th><th class="num">SEO</th></tr></thead>
+    <tbody>
+      <tr><td>/ (homepage)</td><td>Mobile</td><td class="num">96</td><td class="num m">2.7 s</td><td class="num">0</td><td class="num">20 ms</td><td class="num">1.2 s</td><td class="num">92*</td></tr>
+      <tr><td>/labels</td><td>Mobile</td><td class="num">99</td><td class="num">2.0 s</td><td class="num">0</td><td class="num">10 ms</td><td class="num">1.2 s</td><td class="num">100</td></tr>
+      <tr><td>/shop/food-labels</td><td>Mobile</td><td class="num">94</td><td class="num m">3.0 s</td><td class="num">0</td><td class="num">30 ms</td><td class="num">1.2 s</td><td class="num">100</td></tr>
+      <tr><td>/ (homepage)</td><td>Desktop</td><td class="num">99</td><td class="num">0.6 s</td><td class="num">0</td><td class="num">0 ms</td><td class="num">0.3 s</td><td class="num">100</td></tr>
+      <tr><td>/labels</td><td>Desktop</td><td class="num">100</td><td class="num">0.6 s</td><td class="num">0</td><td class="num">0 ms</td><td class="num">0.3 s</td><td class="num">92*</td></tr>
+      <tr><td>/shop/food-labels</td><td>Desktop</td><td class="num">100</td><td class="num">0.6 s</td><td class="num">0</td><td class="num">0 ms</td><td class="num">0.3 s</td><td class="num">100</td></tr>
+    </tbody>
+  </table>
+  <p class="soft" style="font-size:7.8pt">Targets: LCP under 2.5 s, CLS under 0.1 (this project aims for 0.05), INP under 200 ms; TBT stands in for INP in a lab test. Accessibility and Best Practices scored 100 on all six runs. *The SEO score lost 8 points only because Lighthouse couldn't download robots.txt on that run (see 5.1).</p>
+
+  <div class="finding med">
+    <h3>5.3 <span class="p-med">Medium</span> Two pages are slow to show their main content on mobile</h3>
+    <div class="kv">
+      <b>Homepage</b><span>The largest element is the opening paragraph. The HTML arrives at 0.6 s, then the paragraph waits another 2.1 s to paint ("render delay": CSS and script work before that first paint, on a throttled phone). Lighthouse puts render-blocking savings at about 190 ms. Profile what runs before the first paint, and confirm the paragraph doesn't wait for the web font.</span>
+      <b>Food labels</b><span>The largest element is the product photo. Its download starts 1.3 s late, though it's marked <code>fetchpriority="high"</code>. Preload it in the page head (a <code>&lt;link rel="preload"&gt;</code> for the main photo) so the request starts with the HTML.</span>
+      <b>Also</b><span>About 26 KiB of unused JavaScript per page (105 KiB on the homepage's mobile run) and 14 KiB of polyfills for older browsers. Both are minor.</span>
+      <b>Shows it failed</b><span>A re-test after the change still shows LCP over 2.5 s on mobile, or Search Console's Core Web Vitals report lists the URLs as "Needs improvement".</span>
+    </div>
+  </div>
+
+  <h3>5.4 Structured data (schema)</h3>
+  <table>
+    <thead><tr><th style="width:20%">Item</th><th style="width:12%">Priority</th><th>Finding and fix</th></tr></thead>
+    <tbody>
+      <tr><td>Product price</td><td class="p-high">High, fixed</td><td>The offer price came from a 3 × 3 in label the page never shows: $306 against $208 on /shop/food-labels. <b>Fixed in the code</b>: on all 25 product pages it now matches the page's own price. Goes live with the next deploy.</td></tr>
+      <tr><td>Price currency</td><td class="p-med">Medium</td><td>CAD only. Under option B, the US host states USD. Under any option, Merchant Center feeds carry each country's price (2.3).</td></tr>
+      <tr><td>Organization</td><td class="p-med">Medium</td><td>Add the Caledon address as a <code>PostalAddress</code>, and the Business Profile in <code>sameAs</code> once it exists.</td></tr>
+      <tr><td>Shipping and returns</td><td class="p-low">Low</td><td>Add <code>shippingDetails</code> for Canada (free over $100) and the US, and describe the reprint guarantee in <code>hasMerchantReturnPolicy</code>, once the client confirms the wording.</td></tr>
+      <tr><td>FAQPage (5 pages)</td><td class="p-info">Info</td><td>According to claude-seo's notes, Google stopped showing FAQ rich results on 7 May 2026. Keep the markup: AI answer engines read it.</td></tr>
+      <tr><td>Reviews</td><td class="p-info">Info</td><td>Correctly left out until there are real reviews. Never mark up the sample reviews.</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- ============================================================ 6 ON-PAGE -->
+<section style="margin-top:8mm">
+  <h2>6. On-page: titles and descriptions for each market</h2>
+  <p class="lede">Titles and descriptions decide whether someone clicks. Buyers in Canada add "canada" to their searches; buyers in the US don't, and "printed in Canada" can make them worry about duties.</p>
+
+  <div class="finding high">
+    <h3>6.1 <span class="p-high">High</span> Titles, written for each market</h3>
+    <p>The Canada column is for labelbros.ca. The US column is for a US domain (option B); under option A, use the Canada column, since a .ca will rank mostly in Canada anyway. All stay within 30–60 characters and keep the site's sentence case and " · Label Bros" ending.</p>
+    <table>
+      <thead><tr><th style="width:17%">Page</th><th style="width:25%">Now</th><th style="width:29%">Canada</th><th>United States</th></tr></thead>
+      <tbody>
+        <tr><td>/</td><td>Label Bros · Custom product labels for business</td><td>Label Bros · Custom product labels, printed in Canada <span class="q">(53)</span></td><td>Label Bros · Custom product labels, free proof first <span class="q">(52)</span></td></tr>
+        <tr><td>/labels</td><td>Custom product labels on rolls and sheets · Label Bros</td><td>Custom labels in Canada, on rolls and sheets · Label Bros <span class="q">(57)</span></td><td>Keep as now <span class="q">(54)</span></td></tr>
+        <tr><td>/business</td><td>Bulk labels for business · Label Bros</td><td colspan="2">Bulk custom labels, 500 to 100,000 · Label Bros <span class="q">(47, both markets)</span></td></tr>
+        <tr><td>/stickers</td><td>Custom stickers · Label Bros</td><td>Custom stickers, printed in Canada · Label Bros <span class="q">(47)</span></td><td>Custom stickers in any shape and size · Label Bros <span class="q">(50)</span></td></tr>
+        <tr><td>/shop/roll-labels</td><td>Custom roll labels · Label Bros</td><td>Custom roll labels, printed in Canada · Label Bros <span class="q">(50)</span></td><td>Custom roll labels in any size · Label Bros <span class="q">(43)</span></td></tr>
+        <tr><td>/shop/food-labels</td><td>Custom food labels · Label Bros</td><td>Custom food labels, printed in Canada · Label Bros <span class="q">(50)</span></td><td>Custom food and jar labels · Label Bros <span class="q">(39)</span></td></tr>
+        <tr><td>/shop/candle-labels</td><td>Custom candle labels · Label Bros</td><td>Custom candle labels, printed in Canada · Label Bros <span class="q">(52)</span></td><td>Custom candle labels for jars and tins · Label Bros <span class="q">(51)</span></td></tr>
+        <tr><td>/shop/coffee-labels</td><td>Custom coffee and tea labels · Label Bros</td><td>Custom coffee bag and tea labels, Canada · Label Bros <span class="q">(53)</span></td><td>Custom coffee bag and tea labels · Label Bros <span class="q">(45)</span></td></tr>
+        <tr><td>/shop/cosmetic-labels</td><td>Custom cosmetic and skincare labels · Label Bros</td><td>Custom cosmetic labels, printed in Canada · Label Bros <span class="q">(54)</span></td><td>Keep as now <span class="q">(48)</span></td></tr>
+        <tr><td>/shop/bottle-labels</td><td>Custom bottle labels · Label Bros</td><td>Waterproof custom bottle labels, Canada · Label Bros <span class="q">(52)</span></td><td>Waterproof custom bottle labels · Label Bros <span class="q">(44)</span></td></tr>
+        <tr><td>/shop/wine-beer-labels</td><td>Custom wine and beer labels · Label Bros</td><td>Custom wine and beer labels, Canada · Label Bros <span class="q">(48)</span></td><td>Custom wine and beer labels for small batches · Label Bros <span class="q">(58)</span></td></tr>
+        <tr><td>/shop/clear-stickers</td><td>Custom clear stickers · Label Bros</td><td>Custom clear stickers, printed in Canada · Label Bros <span class="q">(53)</span></td><td>Custom clear stickers on transparent vinyl · Label Bros <span class="q">(55)</span></td></tr>
+        <tr><td>/contact</td><td>Contact · Label Bros</td><td>Contact us, Caledon, Ontario · Label Bros <span class="q">(41)</span></td><td>Keep as now</td></tr>
+      </tbody>
+    </table>
+    <p class="soft">Product titles live in <code>seo.title</code> in <code>src/lib/products.ts</code>; the homepage's in <code>src/app/layout.tsx</code>. "Printed in Canada" comes from the client's own copy ("Printed in Bolton, Ontario"). The client approves all wording, since the site's text is theirs word for word.</p>
+    <div class="kv">
+      <b>Shows it failed</b><span>Click-through rate on "… canada" searches flat or lower 4 weeks after deploy, at the same position: revert those pages.</span>
+      <b>Early sign</b><span>Impressions for "… canada" searches in Search Console.</span>
+    </div>
+  </div>
+
+  <div class="finding med">
+    <h3>6.2 <span class="p-med">Medium</span> Sixteen descriptions out of range; ready-to-paste rewrites</h3>
+    <p>Google shows about 120–160 characters. Seven descriptions run over and get cut off; nine are short enough that Google often writes its own. These rewrites use only facts already on the site and suit both markets (the US host could swap "printed in Canada" for "free proof").</p>
+    <table>
+      <thead><tr><th style="width:20%">Page</th><th class="num">Now</th><th>Suggested</th><th class="num">New</th></tr></thead>
+      <tbody>
+        <tr><td>/</td><td class="num">213</td><td>Custom product labels on rolls and sheets for food, drinks, candles and cosmetics. Printed in Canada, bulk from 500, and a free proof before we print.</td><td class="num">150</td></tr>
+        <tr><td>/labels</td><td class="num">168</td><td>Custom labels for food, drinks, candles, coffee and cosmetics. Any shape and size, on rolls or sheets, in BOPP, paper, kraft or metallic. Bulk from 500.</td><td class="num">152</td></tr>
+        <tr><td>/shop/logo-labels</td><td class="num">163</td><td>Custom logo labels and thank-you seals for boxes, bags and tissue paper. Rolls or sheets in white, clear, kraft or metallic. Free proof, bulk from 500.</td><td class="num">151</td></tr>
+        <tr><td>/shop/sheet-labels</td><td class="num">113</td><td>Custom labels printed on sheets, in any shape and size. Waterproof BOPP, paper or kraft, easy to peel by hand. Free proof before we print, bulk from 500.</td><td class="num">153</td></tr>
+        <tr><td>/shop/clear-stickers</td><td class="num">115</td><td>Custom clear stickers on transparent vinyl for windows, glass and packaging. Any shape and size, die-cut to your design. Free proof before we print.</td><td class="num">148</td></tr>
+        <tr><td>/shop/holographic-stickers</td><td class="num">92</td><td>Custom holographic stickers in rainbow foil that shifts colour as it turns. Any shape and size, die-cut to your design. Free proof before we print.</td><td class="num">147</td></tr>
+        <tr><td>/shop/glitter-stickers</td><td class="num">100</td><td>Custom glitter stickers that sparkle in every light. Any shape and size, die-cut to your design, for packaging, events and giveaways. Free proof first.</td><td class="num">151</td></tr>
+        <tr><td>/shop/kraft-stickers</td><td class="num">106</td><td>Custom kraft paper stickers with a natural, handmade look for packaging and gifts. Any shape and size, die-cut to your design. Free proof before we print.</td><td class="num">154</td></tr>
+        <tr><td>/shop/metallic-stickers</td><td class="num">105</td><td>Custom metallic silver and gold stickers in gloss or matte, for packaging, seals and gifts. Any shape and size, die-cut to your design. Free proof first.</td><td class="num">153</td></tr>
+        <tr><td>/shop/50-3in-custom-stickers</td><td class="num">70</td><td>Fifty 3 inch die-cut vinyl stickers of your design, printed in Canada. Upload your artwork, approve a free proof, and we print and ship them.</td><td class="num">141</td></tr>
+        <tr><td>/shop/250-3in-vinyl-stickers</td><td class="num">71</td><td>Two hundred and fifty 3 inch die-cut vinyl stickers of your design, printed in Canada. Upload your artwork, approve a free proof, and we print and ship.</td><td class="num">152</td></tr>
+        <tr><td>/track</td><td class="num">107</td><td>Where's my order? Type your Label Bros order number and the email you ordered with to see its step: proof, approval, printing or shipped.</td><td class="num">137</td></tr>
+        <tr><td>/shipping</td><td class="num">161</td><td>When your labels ship and what it costs. Free shipping in Canada on orders over $100; the US and worldwide by UPS or FedEx, with a note on duties.</td><td class="num">146</td></tr>
+        <tr><td>/reprints</td><td class="num">183</td><td>Our reprint guarantee: if your labels or stickers arrive misprinted, miscut or damaged, tell us within 72 hours and we reprint them free.</td><td class="num">137</td></tr>
+        <tr><td>/privacy</td><td class="num">182</td><td>What Label Bros collects when you order or write to us, why, who helps us handle it, how long we keep it, and how to see, fix or delete it (PIPEDA).</td><td class="num">148</td></tr>
+        <tr><td>/terms</td><td class="num">172</td><td>The terms for ordering custom labels and stickers from Label Bros: proofs, your artwork, prices in CAD or USD, payment, production and delivery.</td><td class="num">144</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="finding low">
+    <h3>6.3 <span class="p-low">Low</span> Smaller notes</h3>
+    <ul>
+      <li><b>Homepage H1</b> ("Print your brand. Make it stick.") has no keyword. It's the client's line, so keep it; the title and opening paragraph carry "custom product labels".</li>
+      <li><b>Short titles on help pages</b> (Contact 20, About 21, Shipping 21 characters). Only Contact and About are worth a place name.</li>
+      <li><b>/shop</b> is 96% shared text because it lists everything. That's fine for a hub; /labels and /stickers are the pages to rank.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ============================================================ 7 CONTENT -->
+<section style="margin-top:8mm">
+  <h2>7. Content: unique text, guides and reviews</h2>
+  <p class="lede">Google picks one page per search. When product pages read alike, it picks fewer of them, for fewer searches.</p>
+
+  <div class="finding high">
+    <h3>7.1 <span class="p-high">High</span> Product pages share most of their words</h3>
+    <p>Every product page passes the 400-word bar for its total. But the order steps, FAQ, bulk slider and controls are the same everywhere, so only a small part says what makes <i>this</i> page different.</p>
+    <table>
+      <thead><tr><th>Page</th><th class="num">Words</th><th class="num">Unique to it</th><th style="width:38%">Share unique</th></tr></thead>
+      <tbody>
+        <tr><td>/shop/thank-you-stickers</td><td class="num">489</td><td class="num">85</td><td><span class="bar-inline low" style="width:17%"></span> 17%</td></tr>
+        <tr><td>/shop/clear-stickers</td><td class="num">469</td><td class="num">85</td><td><span class="bar-inline low" style="width:18%"></span> 18%</td></tr>
+        <tr><td>/shop/holographic-stickers · glitter-stickers</td><td class="num">460</td><td class="num">82</td><td><span class="bar-inline low" style="width:18%"></span> 18%</td></tr>
+        <tr><td>/shop/kraft-stickers</td><td class="num">480</td><td class="num">91</td><td><span class="bar-inline low" style="width:19%"></span> 19%</td></tr>
+        <tr><td>/shop/sticker-sheets</td><td class="num">525</td><td class="num">112</td><td><span class="bar-inline low" style="width:21%"></span> 21%</td></tr>
+        <tr><td>/shop/vinyl-stickers · event · metallic</td><td class="num">481–509</td><td class="num">116–129</td><td><span class="bar-inline" style="width:25%"></span> 24–26%</td></tr>
+        <tr><td>/shop/custom-labels</td><td class="num">604</td><td class="num">151</td><td><span class="bar-inline" style="width:25%"></span> 25%</td></tr>
+        <tr><td>/shop/roll-labels · food · candle · bakery · logo</td><td class="num">559–602</td><td class="num">160–175</td><td><span class="bar-inline" style="width:29%"></span> 28–29%</td></tr>
+        <tr><td>Other label pages (bottle, coffee, sheet, wine, supplement, circle, cosmetic, beverage)</td><td class="num">582–608</td><td class="num">186–217</td><td><span class="bar-inline" style="width:34%"></span> 32–36%</td></tr>
+        <tr><td><i>For comparison: /labels, /stickers, /business</i></td><td class="num">1,124–1,770</td><td class="num">924–1,464</td><td><span class="bar-inline" style="width:81%"></span> 78–83%</td></tr>
+      </tbody>
+    </table>
+    <div class="kv">
+      <b>Fix</b><span>150–250 words that only fit that page: what the product goes on, which material suits it and why, and one practical tip. For example: heat near the wick for candles, the valve on coffee bags, condensation on bottles. For the US host, the same copy works; mention US rules only by linking the FDA.</span>
+      <b>Shows it failed</b><span>After 8 weeks, product searches still land on /stickers or /labels instead of the product page.</span>
+      <b>Early sign</b><span>Distinct search queries per product page in Search Console.</span>
+    </div>
+  </div>
+
+  <div class="finding med">
+    <h3>7.2 <span class="p-med">Medium</span> Three guides the competitors rank with</h3>
+    <div class="grid3">
+      <div class="box"><h4>How to measure your container</h4><p style="margin:0">Avery, Maverick Label and StickerYou rank with this guide. Label Bros has something they don't: the paper test that prints a label at actual size. Link the two.</p></div>
+      <div class="box"><h4>Roll or sheet labels?</h4><p style="margin:0">Avery, OnlineLabels and Sticker Mule answer it in general terms. Answer it with the shop's own minimums, formats and prices.</p></div>
+      <div class="box"><h4>BOPP or paper?</h4><p style="margin:0">Mostly vendors' blogs. The homepage's material demo already shows the difference; write it up as text Google can read.</p></div>
+    </div>
+    <p>Sticker Bros' blog shows 22 posts, the newest from February 2025, and they're about stickers. A label-focused guide section has little competition from them.</p>
+  </div>
+
+  <div class="finding high">
+    <h3>7.3 <span class="p-high">High</span> Reviews are the biggest trust gap</h3>
+    <p>Sticker Bros shows "3,113 verified customer reviews" and "Trusted by over 30,000 Brands and Creators", with a strip of well-known customer logos. Sticker Mule and Vistaprint show reviews on their product pages. Label Bros shows marked sample reviews until real ones arrive. The site is ready for this (Appendix A): a review-and-reorder message in the admin, and a rating line and review schema that switch on by themselves once real reviews are added.</p>
+    <div class="kv">
+      <b>Fix</b><span>Ask every finished order for a review (the admin's "Review and reorder" message), and ask on Google too once the Business Profile exists. Add them to <code>REVIEWS</code> in <code>src/lib/reviews.ts</code>.</span>
+      <b>Early sign</b><span>Number of real reviews; star ratings showing in Google results for product pages.</span>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ 8 AUTHORITY -->
+<section style="margin-top:8mm">
+  <h2>8. Authority and links</h2>
+  <p class="lede">How much the rest of the web vouches for each site. A new domain starts at zero; this is the slowest part of SEO and the hardest to copy.</p>
+
+  <div class="chart">
+    <div class="title">Semrush Authority Score (0–100)</div>
+    <div class="note">Source: Semrush public domain overview pages, checked 4 December 2026. Semrush has no public page for labelbros.ca or stickerbros.com, so they have no score here.</div>
+    <div class="row"><span>vistaprint.com</span><div class="track"><div class="bar" style="width:69%"></div><span class="val">69</span></div></div>
+    <div class="row"><span>avery.com</span><div class="track"><div class="bar" style="width:60%"></div><span class="val">60</span></div></div>
+    <div class="row"><span>stickermule.com</span><div class="track"><div class="bar" style="width:50%"></div><span class="val">50</span></div></div>
+    <div class="row"><span>stickeryou.com</span><div class="track"><div class="bar" style="width:50%"></div><span class="val">50</span></div></div>
+    <div class="row"><span>jukeboxprint.com</span><div class="track"><div class="bar" style="width:49%"></div><span class="val">49</span></div></div>
+    <div class="row"><span>stickerapp.com</span><div class="track"><div class="bar" style="width:45%"></div><span class="val">45</span></div></div>
+    <div class="row"><span>onlinelabels.com</span><div class="track"><div class="bar" style="width:44%"></div><span class="val">44</span></div></div>
+    <div class="row"><span>customstickers.com</span><div class="track"><div class="bar" style="width:41%"></div><span class="val">41</span></div></div>
+    <div class="row"><span>thestickybrand.com</span><div class="track"><div class="bar" style="width:37%"></div><span class="val">37</span></div></div>
+    <div class="row"><span>stickerbros.com</span><div class="track"><div class="bar none"></div><span class="val q">No public page</span></div></div>
+    <div class="row"><span>labelbros.ca</span><div class="track"><div class="bar none"></div><span class="val q">No public page</span></div></div>
+    <div class="axis"><span></span><div><span>0</span><span>25</span><span>50</span><span>75</span><span>100</span></div></div>
+  </div>
+
+  <div class="grid2">
+    <div class="box">
+      <h3>Links worth earning in Canada</h3>
+      <ul style="margin:0">
+        <li>Made-in-Canada and Ontario directories: Support Ontario Made, Made in CA (both list label printers now).</li>
+        <li>Local business listings: the local chamber of commerce and the BBB.</li>
+        <li>"Best sticker companies in Canada" lists, such as gsjj.ca's "top 7". Ask to be considered.</li>
+        <li>Customers' own sites: a "labels by Label Bros" credit from brands happy to give one.</li>
+      </ul>
+    </div>
+    <div class="box">
+      <h3>Links worth earning in the US</h3>
+      <ul style="margin:0">
+        <li>Guides that are good enough to be cited by small-business, maker and packaging blogs (section 7.2).</li>
+        <li>Craft and food-maker communities where labels come up: farmers' markets, candle and soap makers, coffee roasters.</li>
+        <li>US customers' sites, as above.</li>
+        <li>Merchant Center and review profiles: not links, but they build the trust signals Google reads.</li>
+      </ul>
+    </div>
+  </div>
+  <p class="soft">Never buy links or join link schemes: Google discounts or penalises them, and a new domain has no history to absorb a penalty.</p>
+</section>
+
+<!-- ============================================================ 9 LOCAL -->
+<section>
+  <h2 style="margin-top:4mm">9. Local search (Canada)</h2>
+  <div class="finding med">
+    <h3>9.1 <span class="p-med">Medium</span> No local presence yet, and an open gap</h3>
+    <p>Searches like "label printing brampton", "caledon" and "ontario" return DCM (Brampton), Allegra, A1 Label (Toronto), directory lists and a Niagara Stands Out post aimed at Brampton businesses. No Bolton or Caledon label printer appeared. Local buyers often want to pick up, or to talk to someone nearby before a big order.</p>
+    <div class="kv">
+      <b>Fix</b><span>Create or verify a Google Business Profile for 12545 Coleraine Dr, Unit 9, Caledon (primary category: label printer, if offered). Use the same name, address and phone on the site, the profile and every directory. Add the address to the Organization schema (5.4) and name Bolton, Ontario in the first lines of /about.</span>
+      <b>Shows it failed</b><span>No Maps or local-pack appearance for "label printing caledon / bolton / brampton" after 6 weeks.</span>
+      <b>Early sign</b><span>Profile views and "searches" in the Business Profile dashboard.</span>
+    </div>
+  </div>
+  <p class="soft">The US has no local angle: Label Bros sells to it online only.</p>
+</section>
+
+<!-- ============================================================ 10 COMPETITORS -->
+<section style="margin-top:8mm">
+  <h2>10. Competitors, including Sticker Bros</h2>
+  <p class="lede">Who Label Bros meets in each market, how strong they are in search, and where it can win. Section 3.5 shows which of them appear for each search.</p>
+
+  <h3>10.1 The field</h3>
+  <table>
+    <thead><tr><th style="width:17%">Competitor</th><th style="width:9%">Market</th><th class="num" style="width:9%">Authority</th><th class="num" style="width:12%">Organic traffic*</th><th>Strength</th><th>Weak spot</th></tr></thead>
+    <tbody>
+      <tr class="group"><td colspan="6">Canada</td></tr>
+      <tr><td>Vistaprint.ca</td><td>CA</td><td class="num q">–</td><td class="num q">–</td><td>A page for each use, templates, on-page reviews; roll labels to 50,000.</td><td>Reviews mention adhesion and off-centre printing; no depth for any one industry.</td></tr>
+      <tr><td>Sticker Mule (/ca)</td><td>CA, US</td><td class="num">50</td><td class="num">291K</td><td>Dozens of "uses" pages with reviews; free online proof; "within 4 days".</td><td>Not made in Canada; sells stickers more than packaging labels.</td></tr>
+      <tr><td>Niagara Stands Out</td><td>CA</td><td class="num q">–</td><td class="num q">–</td><td>Blog and city pages, CFIA guide, published prices, 24-hour proof. The closest model to Label Bros.</td><td>Its pages contradict each other on shipping; no configurator.</td></tr>
+      <tr><td>Jukebox Print</td><td>CA, US</td><td class="num">49</td><td class="num">167K</td><td>Made in Canada, candle and sticker pages.</td><td>Several of its top searches are for a background-removal tool, not print.</td></tr>
+      <tr class="group"><td colspan="6">United States</td></tr>
+      <tr><td><b>Sticker Bros</b></td><td>US</td><td class="num q">No page</td><td class="num q">–</td><td>Reviews and big-brand logos, sticker deals, Net 30 terms for businesses. See 10.2.</td><td>Almost no labels; blog quiet since February 2025.</td></tr>
+      <tr><td>Avery (WePrint)</td><td>US, CA</td><td class="num">60</td><td class="num">1.32M</td><td>The label brand; guides on sizing, roll or sheet, BOPP.</td><td>Generalist; quote-based wholesale.</td></tr>
+      <tr><td>OnlineLabels</td><td>US</td><td class="num">44</td><td class="num">244K**</td><td>Use pages (candle, coffee bag), rolls from 100.</td><td>Custom rolls start at 100 labels, on one core size.</td></tr>
+      <tr><td>StickerApp</td><td>US</td><td class="num">45</td><td class="num">122K</td><td>#1 for "sticker printing" (14,800 a month).</td><td>A sticker-first brand; labels are one section.</td></tr>
+      <tr><td>StickerYou</td><td>US, CA</td><td class="num">50</td><td class="num">165K</td><td>#1 for "custom stickers" (74,000 a month); no minimums.</td><td>A broad catalogue (patches are among its top searches).</td></tr>
+    </tbody>
+  </table>
+  <p class="soft" style="font-size:7.8pt">*Semrush's estimate of monthly organic search visits, October 2026. **OnlineLabels' figure is from February 2026, the latest on its page. "–" means no public figure was available.</p>
+
+  <h3>10.2 Sticker Bros, up close</h3>
+  <p>Sticker Bros (stickerbros.com) is a US Shopify store selling in USD, with Central-time office hours. Label Bros' prices follow Sticker Bros' at the client's request, so the two meet on range, service and trust, not on price.</p>
+  <div class="grid3">
+    <div class="box">
+      <h4>What it does well</h4>
+      <ul style="margin:0">
+        <li>"3,113 verified customer reviews" and "Trusted by over 30,000 Brands and Creators", with a logo strip (Lululemon, GoDaddy, poppi and others).</li>
+        <li>Deals with the offer in the name and URL: "50 3" Custom Stickers for $29", "100 4" for $39", "200 4" for $59".</li>
+        <li>A business page: volume pricing, an account manager, Net 30 on approval, purchase orders, tax-exempt orders.</li>
+        <li>Free shipping over $100, and a holiday deadline banner: "order by December 14".</li>
+      </ul>
+    </div>
+    <div class="box">
+      <h4>Where Label Bros wins</h4>
+      <ul style="margin:0">
+        <li><b>Labels.</b> Its product sitemap lists 38 products; the only one with "label" in its address is embossed labels. None is for roll, food, candle or bottle labels: the searches Label Bros is built for.</li>
+        <li><b>Bulk.</b> An instant price up to 100,000, and invoice payment over $500.</li>
+        <li><b>Canada.</b> No Canadian store or CAD prices seen.</li>
+        <li><b>Guides.</b> 22 blog posts, the newest from 10 February 2025.</li>
+        <li><b>Search presence.</b> Semrush has no public page for it, as it has for the bigger sticker brands.</li>
+      </ul>
+    </div>
+    <div class="box">
+      <h4>Worth borrowing</h4>
+      <ul style="margin:0">
+        <li>A review count and customer logos near the top, once they're real.</li>
+        <li>An order-by date for Christmas. The site already calculates ship dates, so a December banner is close.</li>
+        <li>Named deal pages that match searches ("50 custom stickers").</li>
+        <li>For the US: a free-shipping threshold.</li>
+      </ul>
+    </div>
+  </div>
+  <p class="soft" style="font-size:7.8pt">Read from stickerbros.com on 4 December 2026: the homepage, business page, blog and product sitemap. The site rate-limited some requests, so its product pages' prices, schema and turnaround claims weren't checked. Its robots.txt and sitemap also point AI shopping agents to Shopify's agent files; nothing for Label Bros to copy yet.</p>
+</section>
+
+<section>
+  <h3>10.3 Gap matrix</h3>
+  <p>✓ has it, ~ partly, ✗ doesn't; "not seen" means it didn't show up in these checks (it may still exist).</p>
+  <table>
+    <thead><tr><th style="width:30%">Topic or feature</th><th>Label Bros</th><th>Sticker Bros</th><th>Sticker Mule</th><th>Vistaprint</th><th>Niagara Stands Out</th></tr></thead>
+    <tbody>
+      <tr><td>Product labels: roll, food, candle, bottle pages</td><td class="y">✓</td><td class="n">✗ (embossed only)</td><td class="y">✓</td><td class="y">✓</td><td class="m">~ (blog posts)</td></tr>
+      <tr><td>Instant price for any size</td><td class="y">✓</td><td class="q">not seen</td><td class="y">✓</td><td class="y">✓</td><td class="m">~ (tiers)</td></tr>
+      <tr><td>Instant bulk price to 100,000</td><td class="y">✓</td><td class="m">~ (via account manager)</td><td class="q">not seen</td><td class="m">~ (to 50,000)</td><td class="n">✗ (quote)</td></tr>
+      <tr><td>Invoice or net terms for business</td><td class="y">✓ (over $500)</td><td class="y">✓ (Net 30)</td><td class="q">not seen</td><td class="q">not seen</td><td class="q">not seen</td></tr>
+      <tr><td>Real reviews on the site</td><td class="n">✗ (samples)</td><td class="y">✓ (3,113)</td><td class="y">✓</td><td class="y">✓</td><td class="q">not seen</td></tr>
+      <tr><td>Market named in titles</td><td class="n">✗</td><td class="q">not seen</td><td class="m">~ (/ca store)</td><td class="m">~ (.ca)</td><td class="y">✓</td></tr>
+      <tr><td>Prices in both CAD and USD</td><td class="m">~ (USD in browser only)</td><td class="n">✗ (USD only seen)</td><td class="y">✓ (/ca)</td><td class="y">✓ (.ca)</td><td class="n">✗ (CAD)</td></tr>
+      <tr><td>Free shipping threshold, US</td><td class="n">✗</td><td class="y">✓ (over $100)</td><td class="m">~ (free delivery option)</td><td class="q">not seen</td><td class="q">–</td></tr>
+      <tr><td>Guides: measuring, roll or sheet, BOPP</td><td class="m">~ (FAQ)</td><td class="m">~ (stale blog)</td><td class="y">✓</td><td class="q">not seen</td><td class="y">✓</td></tr>
+      <tr><td>Local profile, city pages</td><td class="n">✗</td><td class="q">–</td><td class="n">✗</td><td class="n">✗</td><td class="y">✓</td></tr>
+      <tr><td>Free proof before printing</td><td class="y">✓</td><td class="q">not seen</td><td class="y">✓</td><td class="q">not seen</td><td class="y">✓ (24 h)</td></tr>
+      <tr><td>Ship-by dates and paper test</td><td class="y">✓ (ready to deploy)</td><td class="m">~ (holiday deadline)</td><td class="m">~ ("4 days")</td><td class="q">not seen</td><td class="m">~ ("5–7 days")</td></tr>
+    </tbody>
+  </table>
+  <p><b>Reading it:</b> Label Bros leads on buying: any size priced instantly, bulk to 100,000, invoices, proofs, ship dates. It trails on <b>trust</b> (reviews), <b>words</b> (guides, page copy) and <b>telling Google which market each page is for</b>. Those are cheaper to fix than the buying tools the others would have to build.</p>
+</section>
+
+<!-- ============================================================ 11 PLAN -->
+<section style="margin-top:8mm">
+  <h2>11. 90-day action plan</h2>
+  <p class="lede">In order. Each step says what it connects to, how we'd know it didn't work, and the first sign to watch.</p>
+  <div class="phase">
+    <div>
+      <h3>Weeks 1–2: foundations</h3>
+      <div class="when">Developer and owner</div>
+      <ul>
+        <li>Deploy the changes waiting in the code (Appendix A).</li>
+        <li>Submit the sitemap; record starting figures.</li>
+        <li>Turn on GA4 through Tag Manager.</li>
+        <li>Replace the US delivery-time placeholder.</li>
+        <li>Decide the US domain question (2.2).</li>
+        <li>Create the Business Profile.</li>
+      </ul>
+    </div>
+    <div>
+      <h3>Weeks 3–6: pages</h3>
+      <div class="when">Client writes or approves; developer ships</div>
+      <ul>
+        <li>New titles and descriptions (6.1, 6.2).</li>
+        <li>Unique copy on the sticker pages, then the label pages (7.1).</li>
+        <li>Fill in volumes from Keyword Planner; re-rank the keyword map.</li>
+        <li>Merchant Center feeds for Canada and the US.</li>
+        <li>Address and shipping in the schema.</li>
+        <li>Fix mobile LCP on the two slow pages (5.3).</li>
+      </ul>
+    </div>
+    <div>
+      <h3>Weeks 7–12: reach</h3>
+      <div class="when">Client and developer</div>
+      <ul>
+        <li>Three guides (7.2) and linked rules notes.</li>
+        <li>Reviews from every finished order (7.3).</li>
+        <li>Directory and customer links (8).</li>
+        <li>Under option B: launch the US host with hreflang.</li>
+        <li>Plan next season's Christmas page, live by October.</li>
+        <li>First monthly report (12).</li>
+      </ul>
+    </div>
+  </div>
+
+  <table>
+    <thead><tr><th style="width:8%">Priority</th><th style="width:20%">Step</th><th style="width:19%">Why</th><th style="width:9%">Market</th><th style="width:22%">Shows it failed</th><th>Early sign</th></tr></thead>
+    <tbody>
+      <tr><td class="p-high">High</td><td>Deploy, then Rich Results Test on 3 product pages</td><td>Schema price was up to 47% off the page price</td><td>Both</td><td>The test or Merchant listings report still shows a price mismatch</td><td>"Valid" product items in Search Console</td></tr>
+      <tr><td class="p-high">High</td><td>Submit the sitemap; GA4 on</td><td>Without a baseline nothing can be measured</td><td>Both</td><td>Pages "Discovered, not indexed" 2 weeks later</td><td>Indexed pages reach 38</td></tr>
+      <tr><td class="p-high">High</td><td>US domain decision (2.2)</td><td>A .ca ranks mainly in Canada</td><td>US</td><td>Under B: Google picks the .ca as canonical for US pages</td><td>US impressions on the US host</td></tr>
+      <tr><td class="p-high">High</td><td>Titles per market (6.1)</td><td>Buyers pick results that name their market</td><td>Both</td><td>CTR flat or lower at the same position after 4 weeks</td><td>Impressions for "… canada" searches</td></tr>
+      <tr><td class="p-high">High</td><td>Unique product copy (7.1)</td><td>Only 17–36% of each page is its own</td><td>Both</td><td>Product searches still land on /stickers or /labels</td><td>Distinct queries per product page</td></tr>
+      <tr><td class="p-high">High</td><td>Real reviews (7.3)</td><td>Every competitor shows them</td><td>Both</td><td>(Needs orders and the client's follow-up)</td><td>Review count; stars in results</td></tr>
+      <tr><td class="p-med">Medium</td><td>Merchant Center feeds (2.3)</td><td>Free Shopping listings in both countries</td><td>Both</td><td>Products disapproved for price or shipping mismatch</td><td>Impressions in Merchant Center</td></tr>
+      <tr><td class="p-med">Medium</td><td>Descriptions (6.2)</td><td>Cut-off snippets get fewer clicks</td><td>Both</td><td>Google still writes its own for most</td><td>CTR per page</td></tr>
+      <tr><td class="p-med">Medium</td><td>Business Profile + address (9)</td><td>No local label printer shows up</td><td>CA</td><td>No local-pack showing after 6 weeks</td><td>Profile views</td></tr>
+      <tr><td class="p-med">Medium</td><td>Mobile LCP (5.3)</td><td>2 pages over 2.5 s in the lab</td><td>Both</td><td>Re-test still over 2.5 s</td><td>Core Web Vitals report</td></tr>
+      <tr><td class="p-med">Medium</td><td>Three guides (7.2)</td><td>Competitors rank with them; paper test is unique</td><td>Both</td><td>Impressions but no clicks into product pages</td><td>Guide-to-product clicks (GA4)</td></tr>
+      <tr><td class="p-low">Low</td><td>Directory and customer links (8)</td><td>A new domain has no authority</td><td>Both</td><td>Referring domains flat after 3 months</td><td>New referring domains</td></tr>
+      <tr><td class="p-low">Low</td><td>Christmas page for next year</td><td>Seasonal searches need a page live by October</td><td>Both</td><td>No impressions by mid-November</td><td>Impressions for "christmas stickers"</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- ============================================================ 12 MEASUREMENT -->
+<section>
+  <h2 style="margin-top:4mm">12. Measuring it: KPIs and the monthly report</h2>
+  <table>
+    <thead><tr><th style="width:28%">KPI</th><th style="width:22%">Where</th><th style="width:20%">Baseline today</th><th>Look for</th></tr></thead>
+    <tbody>
+      <tr><td>Indexed pages</td><td>Search Console → Pages</td><td>Not yet measured</td><td>All 38 sitemap pages indexed</td></tr>
+      <tr><td>Impressions and clicks, by keyword group and country</td><td>Search Console → Performance (filter Canada, United States)</td><td>Not yet measured</td><td>Month-on-month growth in each group</td></tr>
+      <tr><td>Average position for the keyword map</td><td>Search Console, or a rank tracker</td><td>Not yet measured</td><td>Product pages moving into the top 20, then the top 10</td></tr>
+      <tr><td>Orders and revenue from organic search</td><td>GA4 (once switched on)</td><td>No data: GA4 off</td><td>The share of orders that start with a search</td></tr>
+      <tr><td>Core Web Vitals (field)</td><td>Search Console → Core Web Vitals</td><td>Lab: LCP 2.0–3.0 s mobile</td><td>All URLs "Good"</td></tr>
+      <tr><td>Real reviews</td><td>Site and Business Profile</td><td>0</td><td>A steady count from finished orders</td></tr>
+      <tr><td>Referring domains</td><td>Search Console → Links</td><td>Not yet measured</td><td>Steady growth from relevant sites</td></tr>
+    </tbody>
+  </table>
+  <p><b>The monthly report</b> follows this one in short form: a one-page summary, the KPI table with last month beside it, what was done, what moved, and the next month's three steps. Search Console's data starts filling in about 4–8 weeks after the sitemap is submitted, so the first useful month-on-month comparison is around February 2027.</p>
+</section>
+
+<!-- ============================================================ APPENDICES -->
+<section style="margin-top:8mm">
+  <h2>A. Changes ready to deploy</h2>
+  <div class="box blue">
+    <ul style="margin:0">
+      <li><b>Product schema price</b> (<code>src/app/shop/[slug]/page.tsx</code>): uses the size the page opens on. On all 25 product pages it matches the price the server renders.</li>
+      <li><b>Sitemap dates</b> (<code>src/lib/products.ts</code>): products dated 2026-12-04, because their pages changed in substance. If the deploy is on a later day, use that day.</li>
+      <li><b>On product pages:</b> a shipping estimate with ship-by dates, the paper test, and a rating line that appears only once real reviews exist.</li>
+      <li><b>Search</b> in the header (and the "/" key), across products, help pages and FAQ answers. <b>Order again</b> on the tracking page. A review-and-reorder message in the admin.</li>
+      <li>Typecheck and lint pass. <b>Not committed and not deployed.</b></li>
+    </ul>
+  </div>
+
+  <h2 style="margin-top:6mm">B. Method, limits and the report layout</h2>
+  <ul>
+    <li><b>Crawl:</b> all 38 pages in the live sitemap on 4 December 2026, checked for status, canonical, robots, titles, descriptions, headings, images, links, share tags and structured data. Unique-text shares were measured on the local build.</li>
+    <li><b>Speed:</b> Lighthouse 12 lab runs (mobile and desktop) on three pages. Lab results vary from run to run; field data will come from Search Console.</li>
+    <li><b>Search results</b> came from a US-based search tool, so US results are direct and Canadian ones approximate. The .ca storefronts showed up anyway.</li>
+    <li><b>Volumes</b> come only from Semrush's public domain overview pages (US database, October 2026, top five keywords per domain). 32 domains were checked; 18 had a public page. No figure was estimated.</li>
+    <li><b>Competitors</b> are described as their own pages stated on 4 December 2026, without verification. Sticker Bros rate-limited part of the check (10.2).</li>
+    <li><b>Layout:</b> modelled on common agency report structures: AgencyAnalytics' and Whatagraph's SEO report templates (cover, executive summary, KPIs, keywords, technical, links, recommendations), SE Ranking's report, the Backlinko and Ahrefs audit templates (technical, content and link sections), and PandaDoc's SEO report sections (summary, key metrics, on- and off-page, site performance, keyword scope, action plan).</li>
+  </ul>
+</section>
+
+<section>
+  <h2>C. Sources</h2>
+  <div class="grid2">
+  <ul class="src">
+    <li><span>Semrush, stickermule.com:</span> https://www.semrush.com/website/stickermule.com/overview/</li>
+    <li><span>Semrush, stickeryou.com:</span> https://www.semrush.com/website/stickeryou.com/overview/</li>
+    <li><span>Semrush, stickerapp.com:</span> https://www.semrush.com/website/stickerapp.com/overview/</li>
+    <li><span>Semrush, jukeboxprint.com:</span> https://www.semrush.com/website/jukeboxprint.com/overview/</li>
+    <li><span>Semrush, onlinelabels.com:</span> https://www.semrush.com/website/onlinelabels.com/overview/</li>
+    <li><span>Semrush, avery.com:</span> https://www.semrush.com/website/avery.com/overview/</li>
+    <li><span>Semrush, vistaprint.com:</span> https://www.semrush.com/website/vistaprint.com/overview/</li>
+    <li><span>Semrush, customstickers.com:</span> https://www.semrush.com/website/customstickers.com/overview/</li>
+    <li><span>Semrush, makestickers.com:</span> https://www.semrush.com/website/makestickers.com/overview/</li>
+    <li><span>Semrush, thestickybrand.com:</span> https://www.semrush.com/website/thestickybrand.com/overview/</li>
+    <li><span>Semrush, uprinting.com:</span> https://www.semrush.com/website/uprinting.com/overview/</li>
+    <li><span>Sticker Bros, homepage:</span> https://www.stickerbros.com/</li>
+    <li><span>Sticker Bros, businesses:</span> https://www.stickerbros.com/pages/businesses</li>
+    <li><span>Sticker Bros, blog:</span> https://www.stickerbros.com/blogs/articles</li>
+    <li><span>Sticker Bros, robots and sitemap:</span> https://www.stickerbros.com/robots.txt, /sitemap.xml</li>
+    <li><span>Google, multi-regional sites:</span> https://developers.google.com/search/docs/specialty/international/managing-multi-regional-sites</li>
+    <li><span>Google, localized versions (hreflang):</span> https://developers.google.com/search/docs/specialty/international/localized-versions</li>
+    <li><span>Google, Keyword Planner:</span> https://ads.google.com/home/tools/keyword-planner/</li>
+    <li><span>CBP de minimis suspension notice:</span> https://www.govinfo.gov/content/pkg/FR-2025-09-02/pdf/2025-16802.pdf</li>
+    <li><span>Canada Post, US de minimis changes:</span> https://origin-www.canadapost.ca/cpc/doc/en/business/de_minimis-overview_changes.pdf</li>
+    <li><span>FDA, food labeling:</span> https://www.fda.gov/food/food-labeling-nutrition</li>
+    <li><span>FDA, cosmetics labeling:</span> https://www.fda.gov/cosmetics/cosmetics-labeling</li>
+    <li><span>CFIA, food products labelling:</span> https://inspection.canada.ca/en/food-labels/labelling/industry/food-products</li>
+    <li><span>CFIA, bilingual labelling:</span> https://inspection.canada.ca/en/food-labels/labelling/industry/bilingual-food-labelling</li>
+    <li><span>Health Canada, cosmetic labelling guide:</span> https://www.canada.ca/en/health-canada/services/consumer-product-safety/reports-publications/industry-professionals/guide-cosmetic-ingredient-labelling.html</li>
+    <li><span>AgencyAnalytics, SEO report template:</span> https://agencyanalytics.com/templates/reports/seo</li>
+    <li><span>Whatagraph, SEO audit template:</span> https://whatagraph.com/templates/seo-report/seo-audit-report-template</li>
+    <li><span>SE Ranking, SEO report:</span> https://seranking.com/seo-report-template.html</li>
+    <li><span>Backlinko, SEO audit template:</span> https://backlinko.com/templates/marketing/seo-audit</li>
+    <li><span>Ahrefs, SEO audit template:</span> https://ahrefs.com/blog/wp-content/uploads/2023/10/SEO-Audit-Template-Ahrefs.pdf</li>
+    <li><span>PandaDoc, SEO report sections:</span> https://pandadoc.com/seo-report-presentation-template</li>
+  </ul>
+  <ul class="src">
+    <li><span>Vistaprint.ca labels:</span> https://vistaprint.ca/labels-stickers/labels</li>
+    <li><span>Vistaprint.ca roll labels:</span> https://www.vistaprint.ca/labels-stickers/roll-labels</li>
+    <li><span>Vistaprint food packaging labels:</span> https://www.vistaprint.com/labels-stickers/labels/food-packaging</li>
+    <li><span>Sticker Mule food labels (CA):</span> https://stickermule.com/ca/uses/food-labels</li>
+    <li><span>Sticker Mule roll labels (CA):</span> https://www.stickermule.com/ca/uses/roll-labels</li>
+    <li><span>Sticker Mule, what is BOPP:</span> https://www.stickermule.com/blog/what-is-bopp</li>
+    <li><span>Sticker Mule, sheet vs roll labels:</span> https://stickermule.com/support/what-is-the-difference-between-sheet-labels-and-roll-labels</li>
+    <li><span>Avery custom roll labels:</span> https://www.avery.com/custom-printing/roll-labels/index-bootstrap</li>
+    <li><span>Avery, label size guide:</span> https://www.avery.com/custom-printing/resources/how-to-choose-the-correct-size-label</li>
+    <li><span>Avery, roll or sheet:</span> https://www.avery.com/blog/should-you-use-roll-labels-or-sheet-labels/</li>
+    <li><span>Avery, BOPP labels:</span> https://www.avery.com/blog/what-are-bopp-labels/</li>
+    <li><span>OnlineLabels, custom roll labels:</span> https://www.onlinelabels.com/articles/answering-your-questions-about-custom-roll-labels</li>
+    <li><span>OnlineLabels, candle labels:</span> https://onlinelabels.com/uses/candle-labels/custom</li>
+    <li><span>Berlin Packaging, roll labels:</span> https://www.berlinpackaging.com/custom-roll-label-creation/</li>
+    <li><span>Sttark, food labels:</span> https://www.sttark.com/labels/label-types/custom-food-labels</li>
+    <li><span>UPrinting, food labels:</span> https://uprinting.com/food-label-printing.html</li>
+    <li><span>Niagara Stands Out, product labels Canada:</span> https://niagarastandsout.ca/blogs/custom-product-labels-canada-waterproof-uv-resistant-made-in-ontario</li>
+    <li><span>Niagara Stands Out, CFIA food labels:</span> https://niagarastandsout.ca/blogs/custom-food-packaging-labels-canada-cfia-compliant-printing</li>
+    <li><span>Niagara Stands Out, Brampton post:</span> https://niagarastandsout.ca/blogs/business-resources/custom-stickers-vs-labels-which-does-your-brampton-business-need</li>
+    <li><span>Jukebox Print, stickers Canada:</span> https://www.jukeboxprint.com/custom-stickers-canada</li>
+    <li><span>GSJJ, top sticker companies in Canada:</span> https://www.gsjj.ca/blogs/top-7-sticker-companies-for-custom-stickers-in-canada</li>
+    <li><span>StickerYou, sizing round containers:</span> https://www.stickeryou.com/blog/post/how-to-size-your-labels-for-round-or-odd-shaped-containers</li>
+    <li><span>Maverick Label, measuring containers:</span> https://blog.mavericklabel.com/blog/how-to-measure-your-container-for-labels/</li>
+    <li><span>Beontag, paper vs BOPP:</span> https://www.beontag.com/blog/paper-vs-bopp-labels/</li>
+    <li><span>Support Ontario Made, roll labels:</span> https://supportontariomade.ca/fr/explore-products/custom-roll-labels</li>
+    <li><span>Sira Print (Made in CA):</span> https://madeinca.ca/?p=88990</li>
+    <li><span>DCM, label printing (Brampton):</span> https://www.datacm.com/services/label-printing</li>
+    <li><span>Allegra, Oakville labels:</span> https://www.allegramarketingprint.com/locations/oakville-on/services/print/labels</li>
+    <li><span>A1 Label, Toronto:</span> https://www.resourcelabel.com/locations/a1-label-toronto-ontario/</li>
+    <li><span>BBB, Caledon printing services:</span> https://bbb.org/ca/on/caledon/category/printing-services</li>
+    <li><span>Vistaprint, candle labels:</span> https://www.vistaprint.com/labels-stickers/roll-labels/templates/custom/candle-labels</li>
+    <li><span>Vistaprint, cosmetic labels:</span> https://www.vistaprint.com/labels-stickers/cosmetic-labels</li>
+    <li><span>Vistaprint, wine labels:</span> https://www.vistaprint.com/labels-stickers/labels/wine-labels</li>
+    <li><span>Vistaprint, waterproof labels:</span> https://www.vistaprint.com/labels-stickers/labels/waterproof</li>
+    <li><span>Vistaprint, holographic stickers:</span> https://www.vistaprint.com/labels-stickers/custom-stickers/holographic-stickers</li>
+    <li><span>Vistaprint.ca, candle labels:</span> https://www.vistaprint.ca/labels-stickers/roll-labels/templates/custom/candle-labels</li>
+    <li><span>Sticker Mule, coffee labels:</span> https://stickermule.com/uses/coffee-labels</li>
+    <li><span>Sticker Mule, waterproof labels:</span> https://stickermule.com/uses/waterproof-labels</li>
+    <li><span>Sticker Mule, candle labels (CA):</span> https://www.stickermule.com/ca/uses/candle-labels</li>
+    <li><span>Sticker Mule, cosmetic labels (CA):</span> https://stickermule.com/ca/uses/cosmetic-labels</li>
+    <li><span>Avery, coffee label calculator:</span> https://www.avery.com/custom-printing/labels/calculator/coffee</li>
+    <li><span>Avery WePrint, wholesale:</span> https://www.avery.com/custom-printing/partners/wholesale</li>
+    <li><span>Avery.ca, coffee labels:</span> https://www.avery.ca/en/custom-coffee-labels</li>
+    <li><span>Avery.ca, supplement labels:</span> https://www.avery.ca/en/nutritional-supplements-labels</li>
+    <li><span>Century Label, custom labels:</span> https://centurylabel.squarespace.com/custom-labels</li>
+    <li><span>Kimecopak, coffee bag label size:</span> https://www.kimecopak.ca/blogs/news/coffee-bag-label-size</li>
+    <li><span>Food Label Maker, Canada:</span> https://foodlabelmaker.com/en-ca/industries/supplement-manufacturers/</li>
+    <li><span>Niagara Stands Out, supplement labels:</span> https://niagarastandsout.ca/pages/health-wellness-labels-nutraceuticals</li>
+    <li><span>Health Canada, natural health product labelling:</span> https://www.canada.ca/en/health-canada/services/drugs-health-products/natural-non-prescription/legislation-guidelines/guidance-documents/labelling.html</li>
+    <li><span>claude-seo skill:</span> https://github.com/AgricIDaniel/claude-seo</li>
+  </ul>
+  </div>
+</section>
+
+</body>
+</html>

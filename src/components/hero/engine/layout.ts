@@ -1,3 +1,5 @@
+import { christmas } from "./christmas";
+
 /**
  * Where each sticker starts. x is a fraction of the hero width. y is a fraction of the sticker
  * band (from under the header to the top of the headline), or of the full hero height for items
@@ -81,5 +83,6 @@ export const MOBILE: Layout = {
 };
 
 export function pickLayout(w: number): Layout {
-  return w < 768 ? MOBILE : w < 1280 ? LAPTOP : DESKTOP;
+  // in December a few accent stickers make way for Christmas ones (christmas.ts)
+  return christmas(w < 768 ? MOBILE : w < 1280 ? LAPTOP : DESKTOP);
 }

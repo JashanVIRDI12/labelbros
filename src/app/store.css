@@ -39,6 +39,7 @@
 .stepper,
 .cfg-dim-box,
 .qp-box,
+.srch-sheet,
 .proof-pdf {
   --fg: var(--color-ink);
   --fg-soft: var(--color-ink-soft);
@@ -254,6 +255,164 @@
   .hdr-tools > a.hdr-icon {
     display: none; /* Track order lives in the menu on small phones */
   }
+}
+
+/* ---------- Search (site/Search.tsx): a cream sheet over the dimmed page ---------- */
+
+.srch {
+  width: min(680px, calc(100vw - 24px));
+  max-width: none;
+  max-height: none;
+  margin: clamp(12px, 9vh, 96px) auto auto;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  overflow: visible;
+}
+.srch::backdrop {
+  background: rgb(13 13 12 / 0.5);
+}
+.srch-sheet {
+  display: grid;
+  gap: 4px;
+  padding: 14px;
+  border-radius: 18px 18px 5px 18px;
+  background: var(--color-liner);
+  max-height: calc(100dvh - clamp(24px, 18vh, 192px));
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.srch-field {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 58px;
+  padding: 0 8px 0 16px;
+  border: 2px solid var(--color-ink);
+  border-radius: 12px 12px 3px 12px;
+  background: var(--color-paper);
+}
+.srch-field:focus-within {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+.srch-field svg {
+  width: 22px;
+  height: 22px;
+  flex: none;
+}
+.srch-field input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  border: 0;
+  background: transparent;
+  color: var(--fg);
+  font-size: var(--text-18);
+  font-weight: 600;
+}
+.srch-field input:focus {
+  outline: none;
+}
+.srch-field input::-webkit-search-cancel-button {
+  display: none;
+}
+.srch-close {
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: 8px;
+  font-size: var(--text-14);
+  font-weight: 750;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.srch-close:hover {
+  background: var(--color-line);
+}
+.srch-list {
+  display: grid;
+  margin-top: 6px;
+}
+.srch-list[hidden] {
+  display: none;
+}
+.srch-hit {
+  display: grid;
+  grid-template-columns: 48px 1fr;
+  gap: 14px;
+  align-items: center;
+  padding: 8px 10px;
+  border-radius: 10px 10px 3px 10px;
+  cursor: pointer;
+}
+.srch-hit[aria-selected="true"] {
+  background: var(--color-signal);
+}
+.srch-thumb {
+  width: 48px;
+  height: 48px;
+  border-radius: 8px;
+  object-fit: cover;
+}
+.srch-kind {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border: 2px solid var(--color-ink);
+  border-radius: 8px;
+  font-size: var(--text-20);
+  font-weight: 850;
+}
+.srch-text {
+  display: grid;
+  min-width: 0;
+}
+.srch-text b {
+  font-weight: 800;
+  line-height: 1.25;
+}
+.srch-text small {
+  overflow: hidden;
+  font-size: var(--text-14);
+  color: var(--fg-soft);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.srch-hit[data-kind="answer"] small {
+  display: -webkit-box;
+  white-space: normal;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+.srch-status {
+  padding: 4px 10px 0;
+  font-size: var(--text-14);
+  color: var(--fg-soft);
+}
+.srch-status:empty {
+  display: none;
+}
+.srch-try {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 14px;
+  padding: 8px 10px 4px;
+  font-size: var(--text-14);
+}
+.srch-try span {
+  color: var(--fg-soft);
+}
+.srch-try button {
+  min-height: 36px;
+  font-weight: 700;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
+}
+.srch-try button:hover {
+  text-decoration-color: var(--color-field);
 }
 
 /* ---------- Mega menus ---------- */
@@ -655,7 +814,22 @@
   bottom: calc(16px + env(safe-area-inset-bottom));
   display: grid;
   gap: 8px;
-  transition: transform 0.5s var(--ease-out);
+  transition:
+    transform 0.5s var(--ease-out),
+    translate 0.45s var(--ease-out),
+    visibility 0s;
+}
+/* stepped aside while the order sheet passes under them (site/QuickContact), and while the cart
+   drawer or search is open, where they would cover its buttons */
+.qc[data-away],
+html:has(.drawer[data-open]) .qc,
+html:has(.srch[open]) .qc {
+  translate: calc(100% + 40px) 0;
+  visibility: hidden;
+  transition:
+    transform 0.5s var(--ease-out),
+    translate 0.45s var(--ease-out),
+    visibility 0s linear 0.45s;
 }
 /* an ink cut line round each label, so they read on the cream sections as well as the blue */
 .qc-btn {

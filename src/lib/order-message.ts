@@ -33,6 +33,7 @@ function artworkWords(l: CartLine, filesSent: boolean) {
   if (l.artwork === "upload") return l.fileName && filesSent ? `attached to the order (${l.fileName})` : "I'll send the file here";
   if (l.artwork === "design") return "please design it for me";
   if (l.artwork === "later") return "I'll send it here";
+  if (l.artwork === "reuse") return l.from ? `the same as order ${l.from}` : "the same as my last order";
   return "";
 }
 

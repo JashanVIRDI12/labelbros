@@ -1,5 +1,5 @@
 import { PROOF, SHIPS } from "@/lib/facts";
-import { BRAND } from "@/lib/site";
+import { BASE_URL, BRAND } from "@/lib/site";
 
 /*
  * Ready-to-send messages to a customer, one per step of an order (2026-11-25: the shop confirms
@@ -21,7 +21,7 @@ export type MessageOrder = {
   paid: boolean;
 };
 
-export type CustomerMessage = { id: "received" | "proof" | "printing" | "shipped"; title: string; text: string; now: boolean };
+export type CustomerMessage = { id: "received" | "proof" | "printing" | "shipped" | "review"; title: string; text: string; now: boolean };
 
 /**
  * A phone number as wa.me wants it: digits only, with the country code. Customers in Canada and
@@ -56,7 +56,7 @@ const STEP: Record<string, CustomerMessage["id"]> = {
   approved: "printing",
   printing: "printing",
   shipped: "shipped",
-  done: "shipped",
+  done: "review",
 };
 
 /** The messages for an order or sample kit, the one for its current step marked `now`. */
@@ -79,6 +79,14 @@ export function customerMessages(o: MessageOrder, proofLink: string | null): Cus
   if (!kit)
     list.push({ id: "printing", title: "Now printing", text: `${hi} thanks for approving your proof. Order ${o.ref} is printing now. ${SHIPS}, and we'll message you when it does.` });
   list.push({ id: "shipped", title: "Shipped", text: `${hi} your order ${o.ref} has shipped. Tracking number: ` });
+  // once it has arrived: a review in their own words (the site shows only real ones, with their
+  // permission: lib/reviews.ts), and the way to order the same again from Track my order
+  if (!kit)
+    list.push({
+      id: "review",
+      title: "Review and reorder",
+      text: `${hi} we hope the labels from order ${o.ref} are working well. Would you reply with a line or two on how they turned out? If you're happy for us to, we'd like to show it on our site with your first name and business. When you need more, open ${BASE_URL}/track?ref=${o.ref}, enter your email and press "Order again": same size, material and artwork.`,
+    });
   const now = STEP[o.status];
   return list.map((m) => ({ ...m, now: m.id === now }));
 }

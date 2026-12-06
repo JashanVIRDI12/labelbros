@@ -1,3 +1,4 @@
+import Link from "next/link";
 import type { CSSProperties } from "react";
 import { JsonLd } from "@/components/site/JsonLd";
 import { Ph } from "@/components/site/Ph";
@@ -22,6 +23,23 @@ function Stars({ n, label }: { n: number; label: string }) {
         </svg>
       ))}
     </span>
+  );
+}
+
+/**
+ * Under a product's title: the shop's rating and how many reviews, linking to them on the homepage.
+ * Real reviews only: while REVIEWS is empty (the samples never count) it shows nothing at all.
+ */
+export function RatingLine() {
+  if (!REVIEWS.length) return null;
+  const avg = averageRating(REVIEWS);
+  return (
+    <Link href="/#reviews" className="rv-rating">
+      <Stars n={avg} label={`Rated ${avg} out of 5`} />
+      <span>
+        <b>{avg.toFixed(1)}</b> from {REVIEWS.length} {REVIEWS.length === 1 ? "review" : "reviews"}
+      </span>
+    </Link>
   );
 }
 
@@ -64,7 +82,7 @@ function Placeholder({ i }: { i: number }) {
 export function Reviews() {
   const avg = averageRating(REVIEWS);
   return (
-    <section aria-labelledby="reviews-title" className="rv">
+    <section id="reviews" aria-labelledby="reviews-title" className="rv">
       <div className="rv-head">
         <h2 id="reviews-title" className="section-title">
           The labels behind the brands

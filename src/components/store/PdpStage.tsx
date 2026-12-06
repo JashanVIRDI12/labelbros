@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useRef, useState, type ReactNode, type RefObject } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode, type RefObject } from "react";
 import type { Label3D, LabelSpec } from "@/components/fx/label-3d";
 import { whenReady } from "@/components/fx/when-ready";
 import { FINISHES, MATERIALS, sizeText, type FinishId, type MaterialId, type ShapeId } from "@/lib/options";
@@ -118,7 +118,7 @@ export function PdpStage({
 
   return (
     <div className="pdp-media">
-      <div className="stage" data-view={view} data-tone={p.tone} data-live={live || undefined} style={{ aspectRatio: `${p.image.w} / ${p.image.h}` }}>
+      <div className="stage" data-view={view} data-tone={p.tone} data-live={live || undefined} style={{ "--stage-ar": `${p.image.w} / ${p.image.h}` } as CSSProperties}>
         <div ref={photo} className="stage-photo" hidden={view !== "photo"}>
           {media}
         </div>

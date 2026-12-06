@@ -18,6 +18,7 @@ import { EMAIL } from "@/lib/forms";
 import { USD_COUNTRIES } from "@/lib/countries";
 import { forgetPlaced, orderChat, orderMessage, rememberPlaced, usePlaced, type Placed } from "@/lib/order-message";
 import { productBySlug } from "@/lib/products";
+import { setShipPlace, useShipPlace } from "@/lib/ship-place";
 import { cleanPostal, quoteShipping, shipsFree } from "@/lib/shipping";
 import { CHAT_ORDERS, INVOICE_ON, ORDERING, PAY_ONLINE, contactOr } from "@/lib/site";
 import { useUrlFlag } from "@/lib/use-url-flag";
@@ -63,8 +64,10 @@ export function CartCheckout() {
   const choices = Number(PAY_ONLINE) + Number(CHAT_ORDERS) + Number(INVOICE_ON);
 
   // shipping by distance and weight (lib/shipping.ts): a postal code in Canada, a country elsewhere
-  const [postal, setPostal] = useState("");
-  const [country, setCountry] = useState("US");
+  // shared with the product page's shipping line (lib/ship-place.ts), so a postal code typed there is here
+  const { postal, country } = useShipPlace();
+  const setPostal = (v: string) => setShipPlace({ postal: v });
+  const setCountry = (v: string) => setShipPlace({ country: v });
   const card = !invoice && !chat;
   const weigh = lines.map((l) => {
     const p = productBySlug(l.slug);
@@ -101,7 +104,7 @@ export function CartCheckout() {
     setStatus(invoice || chat ? "sending" : "paying");
     data.set("currency", cur);
     data.set("pay", invoice ? "invoice" : chat ? "whatsapp" : "card");
-    data.set("lines", JSON.stringify(lines.map(({ id, slug, shape, w, h, material, finish, format, qty, packs, artwork, notes }) => ({ id, slug, shape, w, h, material, finish, format, qty, packs, artwork, notes }))));
+    data.set("lines", JSON.stringify(lines.map(({ id, slug, shape, w, h, material, finish, format, qty, packs, artwork, from, notes }) => ({ id, slug, shape, w, h, material, finish, format, qty, packs, artwork, from, notes }))));
     for (const l of lines) {
       if (l.artwork !== "upload" || !l.fileName) continue;
       const f = await getFile(l.id);

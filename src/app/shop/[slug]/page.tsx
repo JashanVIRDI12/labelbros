@@ -13,13 +13,15 @@ import { Footer } from "@/components/site/Footer";
 import { Header } from "@/components/site/Header";
 import { JsonLd } from "@/components/site/JsonLd";
 import { Motion } from "@/components/site/Motion";
+import { RatingLine } from "@/components/site/Reviews";
 import { TrustStrip } from "@/components/site/Trust";
 import { Configurator } from "@/components/store/Configurator";
 import { ProductPhoto } from "@/components/store/ProductMedia";
+import { artworkSize } from "@/lib/artwork-outline";
 import { pageMeta } from "@/lib/meta";
 import { FINISHES, FORMATS, MATERIALS, SHAPES, SIZE_LIMITS, inch } from "@/lib/options";
 import { priceIn } from "@/lib/pricing";
-import { PRODUCTS, formatsOf, materialsOf, productBySlug, shapesOf, unitPriceUsd } from "@/lib/products";
+import { PRODUCTS, type Product, formatsOf, materialsOf, productBySlug, shapesOf, unitPriceUsd } from "@/lib/products";
 import { BASE_URL, BRAND } from "@/lib/site";
 
 /*
@@ -44,6 +46,17 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
   const p = productBySlug((await params).slug);
   if (!p) return {};
   return pageMeta({ title: `${p.seo.title} · ${BRAND}`, description: p.seo.description, path: `/shop/${p.slug}`, image: p.image.src, noindex: p.group === "test" });
+}
+
+/**
+ * The choice the order sheet opens on, so the price search engines read is the one on the page: a
+ * die-cut label takes its longest side from the defaults and its proportions from the sample
+ * artwork, as the Configurator does before it measures the outline.
+ */
+function shownChoice(p: Product) {
+  const d = p.defaults;
+  if (d.shape === "die-cut") return { ...d, ...artworkSize(Math.max(d.w, d.h), p.image.label.w / p.image.label.h) };
+  return SHAPES[d.shape].equal ? { ...d, h: d.w } : d;
 }
 
 // The whole page is prerendered for every product (no loading placeholder, so nothing shifts).
@@ -109,6 +122,7 @@ async function Product({ params }: { params: Params }) {
                     <span>{p.name}</span>
                   </span>
                 </h1>
+                <RatingLine />
                 <p className="pdp-tagline">{p.tagline}</p>
               </div>
             }
@@ -188,7 +202,7 @@ async function Product({ params }: { params: Params }) {
           offers: {
             "@type": "Offer",
             priceCurrency: "CAD",
-            price: priceIn(unitPriceUsd(p, p.defaults), "cad"),
+            price: priceIn(unitPriceUsd(p, shownChoice(p)), "cad"),
             availability: "https://schema.org/InStock",
             itemCondition: "https://schema.org/NewCondition",
             url: `${BASE_URL}/shop/${p.slug}`,

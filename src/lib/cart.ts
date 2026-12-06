@@ -22,8 +22,10 @@ export type CartLine = {
   qty: number;
   /** deals: how many packs; custom lines: 1 */
   packs: number;
-  /** their file, ours to design, sent after ordering, or none needed (the sample pack) */
+  /** their file, ours to design, sent after ordering, a past order's file, or none needed (the sample pack) */
   artwork: ArtworkId;
+  /** with artwork "reuse": the past order (LB-…) whose approved artwork prints again */
+  from?: string;
   fileName?: string;
   fileSize?: number;
   notes?: string;

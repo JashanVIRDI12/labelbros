@@ -10,7 +10,7 @@ import { artworkSize, prepareArtwork } from "@/lib/artwork-outline";
 import { addLine, openCart } from "@/lib/cart";
 import { CONFIGURE, type Configure } from "@/lib/configure";
 import { useCurrency } from "@/lib/currency";
-import { CALL, FILES, INVOICE_MIN, PROOF, SHIPS, SHIPS_LONG, money } from "@/lib/facts";
+import { CALL, FILES, INVOICE_MIN, PROOF, REPRINT_WINDOW, SHIPS, money } from "@/lib/facts";
 import { gsap } from "@/lib/gsap";
 import {
   BULK_FROM,
@@ -32,8 +32,10 @@ import {
 } from "@/lib/options";
 import { eachText, nextBreak, priceBreaks, priceIn, quote } from "@/lib/pricing";
 import { MAX_PACKS, formatsOf, materialsOf, shapesOf, unitWord, type Product } from "@/lib/products";
-import { INVOICE_ON } from "@/lib/site";
+import { BRAND, INVOICE_ON } from "@/lib/site";
+import { printPaperTest } from "./paper-test";
 import { PdpStage, type StageApi, type StageView } from "./PdpStage";
+import { ShipEstimate } from "./ShipEstimate";
 
 /*
  * The buy box: shape, size (presets, or any width and height in inches), material, finish, roll
@@ -467,7 +469,11 @@ export function Configurator({ p, head, media }: { p: Product; head: ReactNode; 
         {head}
         <p className="pdp-price">
           <span className="pdp-price-label">Order total</span>
-          <b>{money(total, cur)}</b> <small>{cur.toUpperCase()}</small>
+          <b>
+            <Rolling value={total} cur={cur} />
+            <span className="sr-only">{money(total, cur)}</span>
+          </b>{" "}
+          <small>{cur.toUpperCase()}</small>
           <span>
             {isDeal
               ? p.noArtwork
@@ -485,6 +491,14 @@ export function Configurator({ p, head, media }: { p: Product; head: ReactNode; 
             <b>{p.noArtwork ? "Mailed to you" : SHIPS}</b>
             <span>{p.noArtwork ? "Feel the materials for yourself" : "After you approve your proof"}</span>
           </li>
+          {!p.noArtwork && (
+            <li>
+              <b>
+                <Link href="/reprints">Reprint guarantee</Link>
+              </b>
+              <span>Tell us within {REPRINT_WINDOW} if it arrives wrong</span>
+            </li>
+          )}
         </ul>
       </div>
 
@@ -503,7 +517,7 @@ export function Configurator({ p, head, media }: { p: Product; head: ReactNode; 
         />
       </div>
 
-      <div className="cfg" id="customize-order" ref={controls}>
+      <div className="cfg" id="customize-order" ref={controls} data-qc-avoid>
         <div className="cfg-heading">
           <h2>{p.noArtwork ? "Choose your packs" : isDeal ? "Make this pack yours" : `Customize your ${p.range}`}</h2>
           <Link href="/contact">Need a hand?</Link>
@@ -562,6 +576,19 @@ export function Configurator({ p, head, media }: { p: Product; head: ReactNode; 
             <p id={`${uid}-size-note`} className={sizeError ? "cfg-note cfg-bad" : "cfg-note"}>
               {sizeError ?? (dieCut ? `Size is the longest side. Your artwork keeps its proportions: ${inch(dimensions.w)} × ${inch(dimensions.h)} in.` : "Measure the flat area on your product. We check the fit on your proof.")}
             </p>
+            {!sizeError && (
+              <p className="cfg-note cfg-paper">
+                Not sure it fits?{" "}
+                <button
+                  type="button"
+                  className="text-link"
+                  onClick={() => printPaperTest({ shape, w: dimensions.w, h: dimensions.h, sizeWords: `${sizeWords} ${SHAPES[shape].label.toLowerCase()}`, art: previewArt, brand: BRAND })}
+                >
+                  Print a paper test at actual size
+                </button>{" "}
+                to tape on your container.
+              </p>
+            )}
           </Group>
         </>
       )}
@@ -786,6 +813,12 @@ export function Configurator({ p, head, media }: { p: Product; head: ReactNode; 
             )}
           </p>
         </div>
+        <ShipEstimate
+          cur={cur}
+          total={total}
+          proof={!p.noArtwork}
+          line={isDeal ? { w: d.w, h: d.h, qty: d.qty, packs, material, deal: true, noShip: p.group === "test" } : { w: dimensions.w, h: dimensions.h, qty, packs: 1, material, noShip: p.group === "test" }}
+        />
         {error && (
           <p className="cfg-error" role="alert">
             {error}
@@ -802,7 +835,6 @@ export function Configurator({ p, head, media }: { p: Product; head: ReactNode; 
         </div>
         <ul className="cfg-promises">
           <li>{p.noArtwork ? "Mailed to you" : `${PROOF}: nothing prints until you approve`}</li>
-          {!p.noArtwork && <li>{SHIPS_LONG}</li>}
           {INVOICE_ON && total >= INVOICE_MIN && p.range === "labels" && <li>Business? Pay by invoice at checkout</li>}
         </ul>
       </div>

@@ -3,12 +3,14 @@ import { ready } from "@/server/env";
 import { retrying } from "@/server/db";
 import { getByRef } from "@/server/inbox";
 import { clientIp, ipHash, rateLimit, reply, sameOrigin } from "@/server/security";
+import { reorderLines } from "@/lib/reorder";
 import { TRACK_STEPS, type TrackResult } from "@/lib/track";
 
 /*
  * POST /api/track (JSON { ref, email }): where an order is. Both must match, and the answer is
  * the same "not found" for a wrong number or a wrong email, so nobody can probe for orders.
- * Rate limited per visitor. Shows only the order's summary and its step, nothing personal.
+ * Rate limited per visitor. Shows only the order's summary and its step, nothing personal, and
+ * the lines "Order again" puts back in the cart (product and choices, no prices or files).
  */
 const schema = z.object({
   ref: z
@@ -53,6 +55,8 @@ export async function POST(req: Request) {
     step,
     state,
     placed: (s.paid_at ?? s.created_at).toISOString(),
+    // an unpaid order is still in its cart; a sample kit is ordered from its own form
+    again: s.kind === "order" && state !== "unpaid" ? reorderLines(s.details.items) : undefined,
   };
   return reply({ ok: true, ref: s.ref, order: result });
 }

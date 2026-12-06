@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState, type FormEvent } from "react";
+import { addLine, openCart } from "@/lib/cart";
 import { EMAIL } from "@/lib/forms";
 import { whatsappLink } from "@/lib/site";
 import { TRACK_STEPS, type TrackResult } from "@/lib/track";
@@ -9,11 +10,13 @@ import { TRACK_STEPS, type TrackResult } from "@/lib/track";
 /*
  * Track my order: the order number and the email it was placed with, then the order's steps with
  * the current one marked. A link from the confirmation email (?ref=LB-…) fills in the number.
+ * "Order again" puts the order's lines back in the cart, at today's prices, with its artwork.
  */
 export function TrackForm() {
   const [status, setStatus] = useState<"idle" | "looking" | "error">("idle");
   const [message, setMessage] = useState<string | null>(null);
   const [order, setOrder] = useState<TrackResult | null>(null);
+  const [again, setAgain] = useState<"idle" | "adding" | "added">("idle");
   const refInput = useRef<HTMLInputElement>(null);
   const result = useRef<HTMLDivElement>(null);
   const wa = whatsappLink("Hi Label Bros, where is my order? My order number is ");
@@ -46,6 +49,7 @@ export function TrackForm() {
     const body = (await res.json().catch(() => ({}))) as { order?: TrackResult; error?: string; fields?: { form?: string } };
     if (res.ok && body.order) {
       setOrder(body.order);
+      setAgain("idle");
       setStatus("idle");
       requestAnimationFrame(() => result.current?.focus());
       return;
@@ -130,8 +134,28 @@ export function TrackForm() {
               ))}
             </ol>
           )}
+          {order.again && order.again.length > 0 && (
+            <div className="track-again">
+              <button type="button" className="btn btn-primary" disabled={again === "adding"} onClick={() => orderAgain(order)}>
+                {again === "added" ? "Added to your cart" : "Order again"}
+              </button>
+              <p>
+                The same {order.again.length === 1 ? "product, size, material and quantity" : `${order.again.length} items`} at today&apos;s prices, printed from the artwork of {order.ref}. You can change anything in the cart.
+              </p>
+            </div>
+          )}
         </div>
       )}
     </div>
   );
+
+  async function orderAgain(o: TrackResult) {
+    if (!o.again || again === "adding") return;
+    setAgain("adding");
+    for (const { noArtwork, ...line } of o.again) {
+      await addLine({ ...line, artwork: noArtwork ? "none" : "reuse", from: noArtwork ? undefined : o.ref });
+    }
+    setAgain("added");
+    openCart();
+  }
 }

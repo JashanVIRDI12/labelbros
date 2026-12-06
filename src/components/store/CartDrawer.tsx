@@ -35,6 +35,7 @@ const ARTWORK: Record<CartLine["artwork"], string> = {
   upload: "Artwork attached",
   design: "We design it",
   later: "Artwork: send after ordering",
+  reuse: "Artwork: same as your last order",
   none: "",
 };
 
@@ -45,7 +46,8 @@ export function CartLines({ lines, compact = false }: { lines: CartLine[]; compa
       {lines.map((l) => {
         const p = productBySlug(l.slug);
         if (!p) return null;
-        const art = l.artwork === "upload" ? (l.fileName ? `Artwork: ${l.fileName}` : ARTWORK.later) : ARTWORK[l.artwork];
+        const art =
+          l.artwork === "upload" ? (l.fileName ? `Artwork: ${l.fileName}` : ARTWORK.later) : l.artwork === "reuse" && l.from ? `Artwork: same as ${l.from}` : ARTWORK[l.artwork];
         return (
           <li key={l.id} className="cl-line">
             <ProductThumb p={p} className="cl-thumb" />

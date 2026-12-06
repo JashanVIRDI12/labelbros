@@ -9,7 +9,7 @@ import { cleanPostal, quoteShipping, type WeighLine } from "@/lib/shipping";
 import { CHAT_ORDERS, INVOICE_ON, PAY_ONLINE } from "@/lib/site";
 import { env, ready } from "@/server/env";
 import { retrying } from "@/server/db";
-import { createSubmission, setSession } from "@/server/inbox";
+import { createSubmission, getByRef, setSession } from "@/server/inbox";
 import { notifyShop } from "@/server/mail";
 import { clientIp, ipHash, rateLimit, reply, sameOrigin, siteOrigin } from "@/server/security";
 import { createCheckout, quotedShipping } from "@/server/stripe";
@@ -81,11 +81,19 @@ const lineSchema = z.object({
   format: z.enum(FORMAT_IDS as [FormatId, ...FormatId[]]),
   qty: z.number().int(),
   packs: z.number().int(),
-  artwork: z.enum(["upload", "design", "later", "none"]),
+  artwork: z.enum(["upload", "design", "later", "reuse", "none"]),
+  /** with artwork "reuse" ("Order again"): the past order whose artwork prints again */
+  from: z.string().regex(/^LB-[A-Z0-9]{6}$/).optional(),
   notes: z.string().trim().max(2000).optional(),
 });
 
 const ARTWORK = { design: "Design it for me", later: "Sending it after ordering", none: "Nothing to print" } as const;
+
+/** Whether a past order ("Order again") was placed with this email, so its artwork may print again. */
+async function ownOrder(ref: string, email: string) {
+  const past = await retrying(() => getByRef(ref)).catch(() => null);
+  return Boolean(past && past.kind === "order" && past.email.trim().toLowerCase() === email.trim().toLowerCase());
+}
 
 export async function POST(req: Request) {
   if (!sameOrigin(req)) return reply({ error: "forbidden" }, 403);
@@ -136,7 +144,10 @@ export async function POST(req: Request) {
     const p = productBySlug(l.slug);
     const choice = p && checkLine(p, l);
     if (!p || !choice) return reply({ error: "invalid", fields: { form: "Something in your cart is no longer available. Remove it and try again." } }, 422);
-    const artwork = p.noArtwork ? "none" : l.artwork === "none" ? "later" : l.artwork;
+    // "Order again" reuses a past order's artwork only when that order was placed with this email
+    // (anyone else would be sent a proof of someone else's design); otherwise it is sent after ordering
+    const reuse = !p.noArtwork && l.artwork === "reuse" && l.from && (await ownOrder(l.from, c.email)) ? l.from : null;
+    const artwork = p.noArtwork ? "none" : l.artwork === "none" || (l.artwork === "reuse" && !reuse) ? "later" : l.artwork;
     if (artwork === "design" && (l.notes ?? "").length < 10)
       return reply({ error: "invalid", fields: { form: `Tell us your idea for “${p.name}” in its notes, or remove it.` } }, 422);
     const unit = priceIn(unitPriceUsd(p, choice), cur);
@@ -156,6 +167,9 @@ export async function POST(req: Request) {
       slug: p.slug,
       summary: lineSummary(p, choice),
       size: sizeText(choice.shape, choice.w, choice.h),
+      // the size as numbers too, so "Order again" can rebuild the line exactly
+      w: choice.w,
+      h: choice.h,
       shape: choice.shape,
       material: choice.material,
       finish: choice.finish,
@@ -164,7 +178,8 @@ export async function POST(req: Request) {
       packs: quantity,
       unit_cents: unit * 100,
       cents: unit * 100 * quantity,
-      artwork: artwork === "upload" ? (fileName ? `Their file: ${fileName}` : ARTWORK.later) : ARTWORK[artwork],
+      artwork: artwork === "upload" ? (fileName ? `Their file: ${fileName}` : ARTWORK.later) : artwork === "reuse" ? `Same as order ${reuse}: print its approved artwork` : ARTWORK[artwork],
+      reuse_from: reuse ?? undefined,
       design_for_them: artwork === "design" ? "yes" : undefined,
       bulk: p.kind === "custom" && choice.qty >= BULK_FROM ? "yes" : undefined,
       notes: l.notes || undefined,

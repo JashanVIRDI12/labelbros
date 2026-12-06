@@ -26,21 +26,21 @@ export type StickerDesign = {
 
 /* ---------------------------------------------------------------- helpers */
 
-const TAU = Math.PI * 2;
+export const TAU = Math.PI * 2;
 
-function rr(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number) {
+export function rr(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number) {
   ctx.beginPath();
   ctx.roundRect(x, y, w, h, r);
 }
 
-function setFont(ctx: CanvasRenderingContext2D, weight: number | string, size: number, family: string, stretch?: CanvasFontStretch) {
+export function setFont(ctx: CanvasRenderingContext2D, weight: number | string, size: number, family: string, stretch?: CanvasFontStretch) {
   ctx.font = `${weight} ${size}px ${family}`;
   if ("fontStretch" in ctx) ctx.fontStretch = stretch ?? "normal";
 }
 
 /** Size a font so its cap height is `cap` px, then shrink it if `fit.text` would run wider than
  * `fit.max` (tracking included). Returns the font size used. */
-function capFont(
+export function capFont(
   ctx: CanvasRenderingContext2D,
   weight: number | string,
   cap: number,
@@ -65,7 +65,7 @@ function capFont(
 }
 
 /** Letter-spaced text without relying on ctx.letterSpacing (not everywhere yet). */
-function tracked(ctx: CanvasRenderingContext2D, text: string, x: number, y: number, tracking: number, align: "left" | "center" | "right" = "center") {
+export function tracked(ctx: CanvasRenderingContext2D, text: string, x: number, y: number, tracking: number, align: "left" | "center" | "right" = "center") {
   const chars = [...text];
   const widths = chars.map((c) => ctx.measureText(c).width);
   const total = widths.reduce((a, b) => a + b, 0) + tracking * (chars.length - 1);
@@ -82,7 +82,7 @@ function tracked(ctx: CanvasRenderingContext2D, text: string, x: number, y: numb
 
 /** Text on a circle. `top`: reads clockwise over the top, glyphs point out. Otherwise reads
  * left-to-right along the bottom, glyphs point in, and `r` is the outer (baseline) radius. */
-function arcText(ctx: CanvasRenderingContext2D, text: string, cx: number, cy: number, r: number, center: number, tracking: number, top = true) {
+export function arcText(ctx: CanvasRenderingContext2D, text: string, cx: number, cy: number, r: number, center: number, tracking: number, top = true) {
   const chars = [...text];
   const widths = chars.map((c) => ctx.measureText(c).width);
   const total = widths.reduce((a, b) => a + b, 0) + tracking * (chars.length - 1);
@@ -103,7 +103,7 @@ function arcText(ctx: CanvasRenderingContext2D, text: string, cx: number, cy: nu
   ctx.restore();
 }
 
-function sparkle(ctx: CanvasRenderingContext2D, x: number, y: number, r: number) {
+export function sparkle(ctx: CanvasRenderingContext2D, x: number, y: number, r: number) {
   ctx.beginPath();
   ctx.moveTo(x, y - r);
   ctx.quadraticCurveTo(x, y, x + r, y);
@@ -113,7 +113,7 @@ function sparkle(ctx: CanvasRenderingContext2D, x: number, y: number, r: number)
   ctx.fill();
 }
 
-function starPath(ctx: CanvasRenderingContext2D, cx: number, cy: number, points: number, outer: number, inner: number, rot = -Math.PI / 2) {
+export function starPath(ctx: CanvasRenderingContext2D, cx: number, cy: number, points: number, outer: number, inner: number, rot = -Math.PI / 2) {
   ctx.beginPath();
   for (let i = 0; i < points * 2; i++) {
     const r = i % 2 === 0 ? outer : inner;
@@ -139,7 +139,7 @@ function hexPath(ctx: CanvasRenderingContext2D, cx: number, cy: number, r: numbe
 }
 
 /** Deterministic PRNG so textures look the same on every visit. */
-function rng(seed: number) {
+export function rng(seed: number) {
   let s = seed >>> 0;
   return () => {
     s = (s + 0x6d2b79f5) >>> 0;
@@ -151,7 +151,7 @@ function rng(seed: number) {
 }
 
 /** Kraft paper: base tone plus short fibres. Call inside a clip. */
-function kraft(ctx: CanvasRenderingContext2D, w: number, h: number, seed = 7) {
+export function kraft(ctx: CanvasRenderingContext2D, w: number, h: number, seed = 7) {
   ctx.fillStyle = "#c6a073";
   ctx.fillRect(0, 0, w, h);
   const r = rng(seed);

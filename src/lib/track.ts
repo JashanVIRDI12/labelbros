@@ -1,3 +1,5 @@
+import type { ReorderLine } from "./reorder";
+
 /*
  * What "Track my order" shows: the steps every order goes through, and where an order is now.
  * Shared by the API (which works out the step) and the page (which draws it).
@@ -18,4 +20,6 @@ export type TrackResult = {
   /** set when the order left the usual path */
   state?: "cancelled" | "refunded" | "unpaid" | "invoice" | "confirm";
   placed: string;
+  /** "Order again": the order's lines that can still be bought as they were (lib/reorder.ts) */
+  again?: ReorderLine[];
 };

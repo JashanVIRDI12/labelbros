@@ -23,8 +23,19 @@ export const CHANGES = "Changes until you're happy";
  * customer chose "Design it for me".
  */
 export const REPLY_HOURS = 12;
-export const SHIPS = "Ships in 2–4 business days";
-export const SHIPS_LONG = "Printed and shipped 2–4 business days after you approve your proof";
+/** Business days from an approved proof to the parcel leaving the shop: the fewest and the most. */
+export const SHIP_DAYS = [2, 4] as const;
+export const SHIPS = `Ships in ${SHIP_DAYS[0]}–${SHIP_DAYS[1]} business days`;
+export const SHIPS_LONG = `Printed and shipped ${SHIP_DAYS[0]}–${SHIP_DAYS[1]} business days after you approve your proof`;
+/**
+ * Days the shop doesn't print or ship, besides weekends (YYYY-MM-DD): Ontario's public holidays and
+ * their substitute days, through 2027. The product page's "ships by" dates skip them. Add the
+ * shop's own closing days here (2026-12-04: not yet confirmed by Label Bros).
+ */
+export const CLOSED_DAYS = [
+  "2026-12-25", "2026-12-28",
+  "2027-01-01", "2027-02-15", "2027-03-26", "2027-05-24", "2027-07-01", "2027-09-06", "2027-10-11", "2027-12-27", "2027-12-28",
+];
 export const RUSH = "Next-day production available";
 export const FREE_SHIPPING = 100; // orders shipped within Canada at or over this, in CAD
 export const SHIPPING = `Free shipping in Canada on orders over $${FREE_SHIPPING}`;

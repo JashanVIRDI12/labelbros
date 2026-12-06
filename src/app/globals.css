@@ -292,6 +292,27 @@ body {
   aspect-ratio: 5 / 3;
   transform: rotate(-4deg);
   transition: transform 0.5s var(--ease-out);
+  position: relative;
+}
+.logo-art {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+/* December: a Santa hat hung on the label's top-left corner (CHRISTMAS in lib/site.ts) */
+.logo-hat {
+  position: absolute;
+  left: -10%;
+  top: -20%;
+  width: 40%;
+  height: auto;
+  rotate: -24deg;
+  transform-origin: 30% 80%;
+  transition: rotate 0.5s var(--ease-out);
+  pointer-events: none;
+}
+.logo-link:hover .logo-hat {
+  rotate: -14deg;
 }
 .logo-link {
   display: inline-flex;
@@ -318,7 +339,8 @@ body {
   }
   .btn,
   .btn::after,
-  .logo {
+  .logo,
+  .logo-hat {
     transition: none;
   }
 }

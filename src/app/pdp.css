@@ -47,6 +47,7 @@
   --tone: #efe8d9;
   position: relative;
   width: 100%;
+  aspect-ratio: var(--stage-ar, 4 / 5);
   overflow: hidden;
   border-radius: 28px 28px 8px 28px;
   background: var(--tone);
@@ -125,6 +126,23 @@
   background: var(--color-signal);
   color: var(--color-ink);
   border-color: var(--color-signal);
+}
+/* phones: a square stage and slimmer view buttons, so the order sheet starts a screen sooner */
+@media (max-width: 639px) {
+  .stage {
+    aspect-ratio: 1 / 1;
+  }
+  .stage-views {
+    margin-top: 8px;
+  }
+  .stage-views button {
+    min-height: 48px;
+    padding: 5px 8px;
+  }
+  .stage-views .stage-thumb {
+    width: 34px;
+    height: 34px;
+  }
 }
 .stage-thumb {
   --tone: #efe8d9;
@@ -266,17 +284,18 @@
 .pdp-price small {
   font-weight: 800;
 }
-.pdp-price span {
+.pdp-price > span {
   flex-basis: 100%;
   color: var(--fg-soft);
 }
-.pdp-price .pdp-price-label {
+.pdp-price > .pdp-price-label {
   font-size: var(--text-13);
   font-weight: 650;
 }
 .pdp-reassurance {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  /* two or three across, as the column allows (proof, shipping, reprint guarantee) */
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 165px), 1fr));
   gap: 14px;
   padding: 14px 0;
   border-block: 1px solid rgb(245 241 232 / 0.22);
@@ -284,6 +303,7 @@
 .pdp-reassurance li {
   position: relative;
   display: grid;
+  align-content: start;
   gap: 3px;
   padding-left: 18px;
   font-size: var(--text-13);
@@ -301,6 +321,68 @@
 .pdp-reassurance span {
   color: var(--fg-soft);
   line-height: 1.45;
+}
+/* phones: titles only (the order sheet repeats the details by its total), so the sheet starts sooner */
+@media (max-width: 639px) {
+  .pdp-reassurance {
+    gap: 8px 14px;
+    padding: 12px 0;
+  }
+  .pdp-reassurance span {
+    display: none;
+  }
+}
+.pdp-reassurance a {
+  text-decoration: underline;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 3px;
+}
+
+/* shipping, under the order sheet's total (store/ShipEstimate) */
+.ship-est {
+  display: grid;
+  gap: 10px;
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid var(--rule);
+  font-size: var(--text-14);
+}
+.ship-est-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 2px 12px;
+}
+.ship-est-row b {
+  font-weight: 800;
+}
+.ship-est-row span {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.ship-est-field {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 12px;
+}
+.ship-est-field label {
+  font-size: var(--text-13);
+  font-weight: 650;
+  color: var(--fg-soft);
+}
+.ship-est-field .cfg-dim-box {
+  width: 128px;
+  height: 44px;
+}
+.ship-est-field input {
+  font-size: 1rem;
+  letter-spacing: 0.04em;
+}
+.ship-est-when {
+  font-size: var(--text-13);
+  color: var(--fg-soft);
 }
 
 .pdp .cfg {

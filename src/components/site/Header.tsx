@@ -10,6 +10,7 @@ import { HeaderScroll } from "./HeaderScroll";
 import { Logo } from "./Logo";
 import { MegaMenu } from "./MegaMenu";
 import { MobileMenu } from "./MobileMenu";
+import { Search } from "./Search";
 import { QuickContact } from "./QuickContact";
 
 /*
@@ -156,6 +157,7 @@ export function Header({ current }: { current?: string }) {
           </nav>
 
           <div className="hdr-tools">
+            <Search />
             <Link href="/track" className="hdr-icon" aria-label="Track order" aria-current={current === "/track" ? "page" : undefined}>
               <svg viewBox="0 0 24 24" aria-hidden="true">
                 <path d="M3.5 7.5 12 3l8.5 4.5v9L12 21l-8.5-4.5z M3.5 7.5 12 12l8.5-4.5M12 12v9" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" />
