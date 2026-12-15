@@ -253,7 +253,7 @@
   transform: rotate(-3deg);
 }
 .pdp-title {
-  font-size: clamp(2.25rem, 3.8vw, 3.75rem);
+  font-size: var(--h1-pdp);
   font-weight: 900;
   font-stretch: 112%;
   line-height: 0.98;
@@ -560,12 +560,13 @@
   align-content: start;
   gap: 16px;
 }
+/* the opening paragraph: larger than body text but below the H3 size, so it never reads as a heading */
 .pdp-lead {
-  max-width: 30ch;
-  font-size: clamp(1.45rem, 2.3vw, 2.25rem);
-  font-weight: 750;
+  max-width: 40ch;
+  font-size: clamp(1.15rem, 1.5vw, 1.375rem);
+  font-weight: 650;
   font-stretch: 104%;
-  line-height: 1.16;
+  line-height: 1.32;
   letter-spacing: -0.015em;
   text-wrap: pretty;
 }
@@ -606,6 +607,57 @@
 .pdp-specs dd {
   color: var(--fg-soft);
 }
+
+.pdp-coffee-intro {
+  display: grid;
+  gap: 12px;
+  max-width: 60ch;
+  color: var(--fg-soft);
+}
+.pdp-coffee-intro li::before {
+  content: "✓";
+  margin-right: 8px;
+  color: var(--color-signal);
+}
+.pdp-coffee-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 20px;
+  color: var(--fg);
+}
+.bs-copy .pdp-coffee-links {
+  margin-top: 10px;
+}
+.pdp-coffee-details {
+  display: grid;
+  gap: clamp(36px, 6vw, 88px);
+}
+.pdp-coffee-section {
+  display: grid;
+  gap: clamp(16px, 2vw, 28px);
+}
+.pdp-coffee-section + .pdp-coffee-section {
+  border-top: 1px solid var(--rule);
+  padding-top: clamp(24px, 4vw, 56px);
+}
+.pdp-coffee-section .sec-title {
+  max-width: 24ch;
+  font-size: clamp(1.8rem, 4vw, 3.75rem);
+}
+.pdp-coffee-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+  gap: 20px 32px;
+}
+.pdp-coffee-grid h3 {
+  margin-bottom: 6px;
+  font-size: clamp(1.1rem, 1.5vw, 1.35rem);
+  font-weight: 800;
+}
+#bulk-calculator {
+  scroll-margin-top: calc(var(--hdr) + 18px);
+}
+
 .pdp-trust {
   max-width: var(--max);
   margin-inline: auto;

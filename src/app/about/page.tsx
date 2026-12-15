@@ -11,7 +11,7 @@ import { pageMeta } from "@/lib/meta";
 import { BRAND, CONTACT, contactOr } from "@/lib/site";
 
 export const metadata: Metadata = pageMeta({
-  title: `About us · ${BRAND}`,
+  title: `About us: a custom label printer in Caledon, ON · ${BRAND}`,
   description:
     "Label Bros prints custom product labels, and stickers, in Canada for businesses and brands. Free proof before every print, and a reprint if we get it wrong.",
   path: "/about",

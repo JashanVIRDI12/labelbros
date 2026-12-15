@@ -1,0 +1,12 @@
+{
+ "note": "Rendered as a US visitor (x-vercel-ip-country: US, Googlebot smartphone UA), dev server, 2026-12-09",
+ "/shop/food-labels": {
+  "cookie": "lb_cur=usd",
+  "visible": "$154 USD",
+  "schema": "212 CAD"
+ },
+ "/shop/vinyl-stickers": {
+  "visible": "$90 USD",
+  "schema": "124 CAD"
+ }
+}

@@ -37,8 +37,13 @@ export type ProductImage = {
   alt: string;
   /** Square photograph for menus, cart lines and bulk packs. */
   thumb: string;
-  /** Transparent sample artwork shared with the photograph and label preview. */
-  label: { src: string; w: number; h: number };
+  /**
+   * Transparent sample artwork shared with the photograph and label preview. `aspect` is the width
+   * over height of its traced cut line (`traceArtwork`), which sets a die-cut label's other side and
+   * so its price; the server prices the page with it, so re-measure it when the artwork changes
+   * (`node scripts/measure-label-art.mjs`).
+   */
+  label: { src: string; w: number; h: number; aspect: number };
 };
 
 export type Choice = {
@@ -146,7 +151,7 @@ const ALL: Product[] = [
     bulk: { title: "Custom labels. More for your budget.", text: "Get a lower price per label when you order 500 or more. Choose your size, material, and quantity to see your price upfront, with no setup fees or plate charges. Orders over $500 can be paid by invoice." },
     cta: { title: "Your brand. Your way. Your labels.", text: "Choose the size, shape, and finish that suit your packaging. Upload your artwork or let us design it, then approve your free proof before we print." },
     uses: ["Jars and bottles", "Boxes and bags", "Tins and cans", "Candles and soap", "Gift and retail"],
-    image: { src: "/products/realistic/custom-labels.webp", w: 1024, h: 1280, alt: "Jar, kraft pouch and carton with wide rectangular Your Brand labels", thumb: "/products/realistic/custom-labels-thumb.webp", label: { src: "/products/labels/jam.webp", w: 720, h: 334 } },
+    image: { src: "/products/realistic/custom-labels.webp", w: 1024, h: 1280, alt: "Jar, kraft pouch and carton with wide rectangular Your Brand labels", thumb: "/products/realistic/custom-labels-thumb.webp", label: { src: "/products/labels/jam.webp", w: 720, h: 334, aspect: 2.0886 } },
     tone: "sky",
     defaults: label({ shape: "die-cut", w: 3, h: 2 }),
     presets: LABEL_PRESETS,
@@ -173,7 +178,7 @@ const ALL: Product[] = [
     bulk: { title: "More roll labels. Lower unit cost.", text: "Keep enough labels on hand for your next production run. Bulk pricing starts at 500 labels, with your price shown as you order. There are no setup fees or plate charges. Orders over $500 can be paid by invoice." },
     cta: { title: "Roll labels. Ready for your line.", text: "Order custom roll labels for your next batch. Choose your size and material, upload your artwork, and share any applicator requirements. We’ll confirm the roll details and send a free proof for your approval before printing." },
     uses: ["Packing lines", "Label applicators", "Food and drink", "Cosmetics", "Shipping and fulfilment"],
-    image: { src: "/products/realistic/roll-labels.webp", w: 1024, h: 1280, alt: "Roll of 3 by 2 inch rounded Your Brand labels on glassine backing", thumb: "/products/realistic/roll-labels-thumb.webp", label: { src: "/products/labels/jam.webp", w: 720, h: 334 } },
+    image: { src: "/products/realistic/roll-labels.webp", w: 1024, h: 1280, alt: "Roll of 3 by 2 inch rounded Your Brand labels on glassine backing", thumb: "/products/realistic/roll-labels-thumb.webp", label: { src: "/products/labels/jam.webp", w: 720, h: 334, aspect: 2.0886 } },
     tone: "cream",
     defaults: label({ shape: "die-cut", w: 3, h: 2, qty: 1000 }),
     presets: LABEL_PRESETS,
@@ -192,7 +197,7 @@ const ALL: Product[] = [
     kind: "custom",
     group: "product",
     tagline: "For jars, tubs, bags and boxes of food.",
-    aboutTitle: "About Food Labels",
+    aboutTitle: "About food labels",
     about: [
       "Print food labels for jam jars, sauce bottles, bakery boxes, snack pouches, and spice tins. Choose white BOPP for jars and bottles that need a waterproof, wipe-clean label, or uncoated paper for dry goods you date by hand.",
       "Leave space in your design for ingredients, batch numbers, or best-before dates. Send us your artwork or ask us to design the label for you. We’ll check the file and send a free proof for you to approve before we print.",
@@ -200,7 +205,7 @@ const ALL: Product[] = [
     bulk: { title: "Bigger batch? Pay less per label.", text: "Printing labels for a larger run of jars, bottles, or pouches? Bulk pricing starts at 500 labels. Enter your quantity to see the price upfront, with no setup or plate fees. Orders over $500 can be paid by invoice." },
     cta: { title: "Need labels? Contact us!", text: "Get custom food labels sized for your jars, bottles, or pouches. Upload your artwork or let us design it, then approve a free proof before we print. Bulk pricing starts at 500 labels." },
     uses: ["Jams and preserves", "Sauces and dressings", "Bakery boxes", "Snacks and spices", "Meal prep"],
-    image: { src: "/products/realistic/food-labels.webp", w: 1024, h: 1280, alt: "Strawberry jam jar with a round 3 inch Your Brand food label", thumb: "/products/realistic/food-labels-thumb.webp", label: { src: "/products/labels/jam.webp", w: 720, h: 334 } },
+    image: { src: "/products/realistic/food-labels.webp", w: 1024, h: 1280, alt: "Strawberry jam jar with a round 3 inch Your Brand food label", thumb: "/products/realistic/food-labels-thumb.webp", label: { src: "/products/labels/jam.webp", w: 720, h: 334, aspect: 2.0886 } },
     tone: "sand",
     defaults: label({ shape: "die-cut", w: 3, h: 3 }),
     presets: [
@@ -224,15 +229,15 @@ const ALL: Product[] = [
     kind: "custom",
     group: "product",
     tagline: "Wrap-around labels for bottles and cans.",
-    aboutTitle: "Here’s What You Must Know",
+    aboutTitle: "Here’s what you must know",
     about: [
       "Give your kombucha, juice, cold brew, beer, or soda a look people recognise. Choose a wraparound label for more room to tell your story, or separate front and back labels to keep your branding and product details in their own space.",
       "Choose waterproof white BOPP for a solid background or clear BOPP to let your drink’s colour show through. Enter your label dimensions and send us your artwork. We’ll check the file and send a free proof for you to approve before printing.",
     ],
     bulk: { title: "Big on flavour. Less per label.", text: "Preparing for your next beverage run? Bulk pricing starts at 500 labels, so you can stock up at a lower cost per label. See your price as you order, with no setup fees or plate charges. Invoice payment is available for orders over $500." },
-    cta: { title: "Get Your Next Batch Ready", text: "Finish your bottles and cans with custom beverage labels sized to fit. Upload your artwork or let us design it, then approve your free proof before we print. Bulk pricing starts at 500 labels." },
+    cta: { title: "Get your next batch ready", text: "Finish your bottles and cans with custom beverage labels sized to fit. Upload your artwork or let us design it, then approve your free proof before we print. Bulk pricing starts at 500 labels." },
     uses: ["Kombucha and juice", "Craft beer and cider", "Cold brew", "Water and soda", "Hot sauce"],
-    image: { src: "/products/realistic/beverage-labels.webp", w: 1024, h: 1280, alt: "Amber kombucha bottle with a wide teal Your Brand wrap-around label", thumb: "/products/realistic/beverage-labels-thumb.webp", label: { src: "/products/labels/kombucha.webp", w: 720, h: 383 } },
+    image: { src: "/products/realistic/beverage-labels.webp", w: 1024, h: 1280, alt: "Amber kombucha bottle with a wide teal Your Brand wrap-around label", thumb: "/products/realistic/beverage-labels-thumb.webp", label: { src: "/products/labels/kombucha.webp", w: 720, h: 383, aspect: 1.976 } },
     tone: "sky",
     defaults: label({ shape: "die-cut", w: 6, h: 2.5 }),
     presets: [
@@ -256,7 +261,7 @@ const ALL: Product[] = [
     kind: "custom",
     group: "product",
     tagline: "For oil, wine, spirits and sauce bottles.",
-    aboutTitle: "About Bottle Labels",
+    aboutTitle: "About bottle labels",
     about: [
       "Give your olive oil, wine, spirits, and sauces a look of their own. Choose waterproof BOPP for bottles that get splashed, clear film to let the contents show through, or metallic finishes for a little extra shine.",
       "Measure the area where your label will sit, then choose your size and upload your artwork. Need help with the design? We can create it for you. You’ll receive a free proof to approve before we print.",
@@ -265,7 +270,7 @@ const ALL: Product[] = [
     cta: { title: "Put your brand name on every bottle.", text: "Make your next bottling run your own with custom labels sized to fit. Upload your artwork or let us design it, then approve your free proof. Ordering 500 or more? Bulk pricing is built in." },
     moreTitle: "More options for you!",
     uses: ["Olive oil and vinegar", "Wine and spirits", "Sauces and syrups", "Cleaning products"],
-    image: { src: "/products/realistic/bottle-labels.webp", w: 1024, h: 1280, alt: "Olive oil bottle with a tall 3 by 4 inch rounded Your Brand label", thumb: "/products/realistic/bottle-labels-thumb.webp", label: { src: "/products/labels/olive-oil.webp", w: 564, h: 720 } },
+    image: { src: "/products/realistic/bottle-labels.webp", w: 1024, h: 1280, alt: "Olive oil bottle with a tall 3 by 4 inch rounded Your Brand label", thumb: "/products/realistic/bottle-labels-thumb.webp", label: { src: "/products/labels/olive-oil.webp", w: 564, h: 720, aspect: 0.7959 } },
     tone: "cream",
     defaults: label({ shape: "die-cut", w: 3, h: 4, finish: "matte" }),
     presets: [
@@ -281,22 +286,22 @@ const ALL: Product[] = [
   },
   {
     slug: "coffee-labels",
-    updated: "2026-12-04",
+    updated: "2026-12-15",
     name: "Coffee & tea labels",
     plural: "coffee and tea labels",
     range: "labels",
     kind: "custom",
     group: "product",
     tagline: "For tins, bags and pouches.",
-    aboutTitle: "Every blend has a story.",
+    aboutTitle: "COFFEE LABELS & TEA LABELS",
     about: [
-      "Make yours part of the packaging with custom labels for coffee bags, tea tins, and pouches. Give your roast or blend a recognisable look, with room for its origin, tasting notes, and brewing instructions.",
-      "Choose kraft paper for an earthy feel or matte BOPP for a smooth finish. Size your label to fit your packaging, then upload your artwork or let us design it. You’ll receive a free proof to approve before we print.",
+      "Give every roast and blend a recognisable place in your collection. Create custom coffee labels for bags, tins and pouches, with room for origins, tasting notes, roast dates and brewing instructions.",
+      "Choose kraft for a natural brown background, white paper for dry packaging or BOPP for a film finish. Upload your artwork or ask us to design it, then approve a free digital proof before printing.",
     ],
-    bulk: { title: "Stock up. Save per label.", text: "Packing more of your signature roast or best-selling tea? Bulk pricing starts at 500 labels, with your price shown as you order. There are no setup fees or plate charges, and invoice payment is available on orders over $500." },
-    cta: { title: "Give your blend its signature look.", text: "Make your coffee bags, tea tins, and pouches unmistakably yours. Choose your label size, upload your artwork or let us design it, then approve a free proof before printing. Bulk pricing starts at 500 labels." },
+    bulk: { title: "STOCK UP FOR YOUR NEXT ROAST OR BLEND", text: "Order coffee labels at bulk prices from 500. See your price as you choose your quantity, with no setup fees or plate charges." },
+    cta: { title: "GIVE YOUR BLEND ITS SIGNATURE LOOK", text: "Create custom coffee labels that bring your bags, tins and pouches together as one recognisable range. Choose your options, upload your artwork and approve a free digital proof before printing." },
     uses: ["Coffee bags", "Tea tins", "Pouches", "Subscription boxes"],
-    image: { src: "/products/realistic/coffee-labels.webp", w: 1024, h: 1280, alt: "Kraft coffee pouch with a tall matte black Your Brand die-cut label", thumb: "/products/realistic/coffee-labels-thumb.webp", label: { src: "/products/labels/coffee.webp", w: 579, h: 720 } },
+    image: { src: "/products/realistic/coffee-labels.webp", w: 1024, h: 1280, alt: "Kraft coffee pouch with a tall matte black Your Brand die-cut label", thumb: "/products/realistic/coffee-labels-thumb.webp", label: { src: "/products/labels/coffee.webp", w: 579, h: 720, aspect: 1.2041 } },
     tone: "sand",
     defaults: label({ shape: "die-cut", w: 3, h: 4, finish: "matte" }),
     presets: [
@@ -306,8 +311,8 @@ const ALL: Product[] = [
       [4, 5],
     ],
     seo: {
-      title: "Custom coffee and tea labels",
-      description: "Custom coffee and tea labels for bags, tins and pouches. Matte BOPP or kraft paper, any shape and size. Free proof, bulk pricing from 500.",
+      title: "Coffee Labels & Tea Labels | Custom Printing | Label Bros",
+      description: "Order custom coffee labels and tea labels for bags, tins and pouches. Choose materials, sizes and finishes, with upfront pricing and a free digital proof.",
     },
   },
   {
@@ -327,7 +332,7 @@ const ALL: Product[] = [
     bulk: { title: "Your next pour. A better price.", text: "Getting ready for market season or a bigger candle run? Bulk pricing starts at 500 labels, with your price shown as you order. No setup fees or plate charges. Orders over $500 can be paid by invoice." },
     cta: { title: "You make the candle. We print the label.", text: "Put the finishing touch on your candle collection with custom labels for jars, tins, and lids. Send us your artwork or let us design it, then approve your free proof before printing." },
     uses: ["Candle jars", "Tins and lids", "Wax melts", "Diffusers"],
-    image: { src: "/products/realistic/candle-labels.webp", w: 1024, h: 1280, alt: "Soy candle in a glass tumbler with a round 3 inch Your Brand label", thumb: "/products/realistic/candle-labels-thumb.webp", label: { src: "/products/labels/candle.webp", w: 720, h: 384 } },
+    image: { src: "/products/realistic/candle-labels.webp", w: 1024, h: 1280, alt: "Soy candle in a glass tumbler with a round 3 inch Your Brand label", thumb: "/products/realistic/candle-labels-thumb.webp", label: { src: "/products/labels/candle.webp", w: 720, h: 384, aspect: 1.8142 } },
     tone: "cream",
     defaults: label({ shape: "die-cut", w: 3, h: 3, finish: "matte" }),
     presets: [
@@ -358,7 +363,7 @@ const ALL: Product[] = [
     bulk: { title: "Cosmetic labels. Bulk savings.", text: "Getting ready for your next production run? Order 500 or more cosmetic labels for a lower price per label. See your pricing as you order, with no setup fees or plate charges. Orders over $500 can be paid by invoice." },
     cta: { title: "Let’s print your cosmetic labels.", text: "Give your jars, bottles, and boxes a consistent look across your beauty range. Choose your label size and finish, then upload your artwork or let us design it. Approve your free proof and we’ll take care of printing." },
     uses: ["Serums and oils", "Creams and balms", "Soap and bath", "Hair care"],
-    image: { src: "/products/realistic/cosmetic-labels.webp", w: 1024, h: 1280, alt: "Amber dropper bottle with a portrait sage Your Brand cosmetic label", thumb: "/products/realistic/cosmetic-labels-thumb.webp", label: { src: "/products/labels/face-oil.webp", w: 720, h: 497 } },
+    image: { src: "/products/realistic/cosmetic-labels.webp", w: 1024, h: 1280, alt: "Amber dropper bottle with a portrait sage Your Brand cosmetic label", thumb: "/products/realistic/cosmetic-labels-thumb.webp", label: { src: "/products/labels/face-oil.webp", w: 720, h: 497, aspect: 1.4177 } },
     tone: "sky",
     defaults: label({ shape: "die-cut", w: 1.5, h: 2, finish: "matte" }),
     presets: [
@@ -389,7 +394,7 @@ const ALL: Product[] = [
     bulk: { title: "Bottling day? Stock up for less.", text: "Bulk pricing starts at 500 labels, so every case costs less to label. Your price updates as you order, with no setup fees or plate charges." },
     cta: { title: "Make every bottle look the part.", text: "Choose your size and material, then upload your artwork or let us design it. You’ll approve a free proof before we print." },
     uses: ["Wine and cider", "Craft beer", "Spirits", "Mead and kombucha", "Gift bottles"],
-    image: { src: "/products/realistic/wine-beer-labels.webp", w: 1024, h: 1280, alt: "Wine bottle with a gold-lettered Your Brand label on cream paper beside a beer bottle with a navy label", thumb: "/products/realistic/wine-beer-labels-thumb.webp", label: { src: "/products/labels/wine.webp", w: 595, h: 720 } },
+    image: { src: "/products/realistic/wine-beer-labels.webp", w: 1024, h: 1280, alt: "Wine bottle with a gold-lettered Your Brand label on cream paper beside a beer bottle with a navy label", thumb: "/products/realistic/wine-beer-labels-thumb.webp", label: { src: "/products/labels/wine.webp", w: 595, h: 720, aspect: 0.8303 } },
     tone: "ink",
     defaults: label({ shape: "die-cut", w: 3.5, h: 4, finish: "matte" }),
     presets: [
@@ -420,7 +425,7 @@ const ALL: Product[] = [
     bulk: { title: "Bigger batches. Lower cost per label.", text: "Bulk pricing starts at 500 labels, with your price shown as you order. There are no setup fees or plate charges, so every new batch is simple to reorder." },
     cta: { title: "Ready for your next production run.", text: "Choose your size and material, upload your artwork or let us design it, and approve your free proof before we print. Bulk pricing starts at 500 labels." },
     uses: ["Vitamins and capsules", "Protein and powders", "Gummies", "Herbal remedies", "Pet supplements"],
-    image: { src: "/products/realistic/supplement-labels.webp", w: 1024, h: 1280, alt: "Two white supplement bottles with green wraparound Your Brand labels", thumb: "/products/realistic/supplement-labels-thumb.webp", label: { src: "/products/labels/supplement.webp", w: 720, h: 412 } },
+    image: { src: "/products/realistic/supplement-labels.webp", w: 1024, h: 1280, alt: "Two white supplement bottles with green wraparound Your Brand labels", thumb: "/products/realistic/supplement-labels-thumb.webp", label: { src: "/products/labels/supplement.webp", w: 720, h: 412, aspect: 1.7026 } },
     tone: "sky",
     defaults: label({ shape: "die-cut", w: 5, h: 2.5 }),
     presets: [
@@ -451,7 +456,7 @@ const ALL: Product[] = [
     bulk: { title: "Busy season? Bake in the savings.", text: "Bulk pricing starts at 500 labels, so you’re ready for holidays and markets for less per label. Your price updates as you order, with no setup fees or plate charges." },
     cta: { title: "Put your name on every treat.", text: "Choose your shape and size for boxes, bags, and jars. Upload your artwork or let us design it, then approve your free proof before we print." },
     uses: ["Cake and pastry boxes", "Cookie bags", "Chocolate and candy", "Macarons", "Market stalls"],
-    image: { src: "/products/realistic/bakery-labels.webp", w: 1024, h: 1280, alt: "Bakery box and cookie bag sealed with round 2.5 inch kraft Your Brand labels", thumb: "/products/realistic/bakery-labels-thumb.webp", label: { src: "/products/labels/bakery.webp", w: 720, h: 718 } },
+    image: { src: "/products/realistic/bakery-labels.webp", w: 1024, h: 1280, alt: "Bakery box and cookie bag sealed with round 2.5 inch kraft Your Brand labels", thumb: "/products/realistic/bakery-labels-thumb.webp", label: { src: "/products/labels/bakery.webp", w: 720, h: 718, aspect: 1.0029 } },
     tone: "cream",
     defaults: label({ shape: "circle", w: 2.5, h: 2.5, material: "kraft", finish: "uncoated" }),
     presets: [
@@ -482,7 +487,7 @@ const ALL: Product[] = [
     bulk: { title: "Ship more. Pay less per label.", text: "Bulk pricing starts at 500 labels, enough to seal months of orders. Your price updates as you order, with no setup fees or plate charges." },
     cta: { title: "Make every unboxing yours.", text: "Pick a size for your boxes and bags, choose your material, and upload your logo or let us design it. You’ll approve a free proof before we print." },
     uses: ["Mailer boxes", "Tissue paper", "Shopping bags", "Gift wrap", "Thank-you notes"],
-    image: { src: "/products/realistic/logo-labels.webp", w: 1024, h: 1280, alt: "Black mailer box sealed with a round black and gold Your Brand thank-you label beside a roll of matching labels", thumb: "/products/realistic/logo-labels-thumb.webp", label: { src: "/products/labels/seal.webp", w: 720, h: 716 } },
+    image: { src: "/products/realistic/logo-labels.webp", w: 1024, h: 1280, alt: "Black mailer box sealed with a round black and gold Your Brand thank-you label beside a roll of matching labels", thumb: "/products/realistic/logo-labels-thumb.webp", label: { src: "/products/labels/seal.webp", w: 720, h: 716, aspect: 1.0059 } },
     tone: "yellow",
     defaults: label({ shape: "circle", w: 2, h: 2 }),
     presets: [
@@ -493,7 +498,7 @@ const ALL: Product[] = [
     ],
     seo: {
       title: "Custom logo and thank-you labels",
-      description: "Custom logo labels and thank-you seals for boxes, bags and tissue paper, on rolls or sheets, in white, clear, kraft or metallic. Free proof, bulk pricing from 500.",
+      description: "Custom logo labels and thank-you seals for boxes, bags and tissue paper, on rolls or sheets: white, clear, kraft or metallic. Free proof, bulk from 500.",
     },
   },
   {
@@ -513,7 +518,7 @@ const ALL: Product[] = [
     bulk: { title: "More circle labels. Less per seal.", text: "Stock up on logo labels, packaging seals, and thank-you stickers for every order you pack. Bulk pricing starts at 500 labels, with prices shown upfront and no setup fees or plate charges. Orders over $500 can be paid by invoice." },
     cta: { title: "Finish your packaging with circle labels.", text: "Put your logo on the lid or a thank-you on every order. Choose your size, material, and finish, then send your artwork or let us design it. Approve your free proof, and we’ll get printing." },
     uses: ["Jar lids", "Box and bag seals", "Thank-you labels", "Logo labels"],
-    image: { src: "/products/realistic/circle-labels.webp", w: 1024, h: 1280, alt: "Kraft packaging sealed with matching round 2 inch Your Brand labels", thumb: "/products/realistic/circle-labels-thumb.webp", label: { src: "/products/labels/jam.webp", w: 720, h: 334 } },
+    image: { src: "/products/realistic/circle-labels.webp", w: 1024, h: 1280, alt: "Kraft packaging sealed with matching round 2 inch Your Brand labels", thumb: "/products/realistic/circle-labels-thumb.webp", label: { src: "/products/labels/jam.webp", w: 720, h: 334, aspect: 2.0886 } },
     tone: "cream",
     defaults: label({ shape: "die-cut", w: 2, h: 2, qty: 1000 }),
     presets: [
@@ -544,13 +549,13 @@ const ALL: Product[] = [
     bulk: { title: "More sheet labels. Less per label.", text: "Keep extra sheets ready for your next packing day. Order 500 or more labels to unlock bulk pricing, with your price shown upfront and no setup fees or plate charges. Invoice payment is available on orders over $500." },
     cta: { title: "Let’s get your order started", text: "Get custom labels ready to peel and apply to your jars, bags, and boxes. Choose your size and material, then upload your artwork or let us design it. We’ll send a free proof for your approval before printing." },
     uses: ["Small batches", "Markets and pop-ups", "Hand labelling", "Office and storage"],
-    image: { src: "/products/realistic/sheet-labels.webp", w: 1024, h: 1280, alt: "Letter-size sheet of eight 3 by 2 inch Your Brand labels with one corner lifted", thumb: "/products/realistic/sheet-labels-thumb.webp", label: { src: "/products/labels/candle.webp", w: 720, h: 384 } },
+    image: { src: "/products/realistic/sheet-labels.webp", w: 1024, h: 1280, alt: "Letter-size sheet of eight 3 by 2 inch Your Brand labels with one corner lifted", thumb: "/products/realistic/sheet-labels-thumb.webp", label: { src: "/products/labels/candle.webp", w: 720, h: 384, aspect: 1.8142 } },
     tone: "sand",
     defaults: label({ shape: "die-cut", w: 3, h: 2, format: "sheet", qty: 250 }),
     presets: LABEL_PRESETS,
     seo: {
       title: "Custom sheet labels",
-      description: "Custom labels printed on sheets, any shape and size. Waterproof BOPP, paper or kraft. Free proof before we print.",
+      description: "Custom labels printed on sheets, in any shape and size, on waterproof BOPP, paper or kraft. Easy to peel by hand. Free proof, bulk pricing from 500.",
     },
   },
 
@@ -579,7 +584,7 @@ const ALL: Product[] = [
     ],
     cta: { title: "Make your mark with vinyl stickers.", text: "Turn your logo or artwork into stickers for laptops, bottles, packaging, and giveaways. Choose your size, shape, and finish, then approve your free proof before we print." },
     uses: ["Merch and giveaways", "Laptops and bottles", "Packaging", "Events"],
-    image: { src: "/products/realistic/vinyl-stickers.webp", w: 1024, h: 1280, alt: "Three 3 inch Your Brand vinyl stickers with gloss and white die-cut borders", thumb: "/products/realistic/vinyl-stickers-thumb.webp", label: { src: "/products/labels/sticker.webp", w: 716, h: 720 } },
+    image: { src: "/products/realistic/vinyl-stickers.webp", w: 1024, h: 1280, alt: "Three 3 inch Your Brand vinyl stickers with gloss and white die-cut borders", thumb: "/products/realistic/vinyl-stickers-thumb.webp", label: { src: "/products/labels/sticker.webp", w: 716, h: 720, aspect: 0.9942 } },
     tone: "cream",
     defaults: sticker({ shape: "die-cut", w: 3, h: 3 }),
     presets: STICKER_PRESETS,
@@ -607,7 +612,7 @@ const ALL: Product[] = [
     ],
     cta: { title: "Make your brand clear.", text: "Put your logo on glass, your artwork on a bottle, or your name on every package. Custom clear stickers let the surface show through while making the design your own." },
     uses: ["Windows and glass", "Bottles", "Packaging"],
-    image: { src: "/products/realistic/clear-stickers.webp", w: 1024, h: 1280, alt: "Clear glass jar with a transparent 3 inch Your Brand vinyl sticker", thumb: "/products/realistic/clear-stickers-thumb.webp", label: { src: "/products/labels/sticker.webp", w: 716, h: 720 } },
+    image: { src: "/products/realistic/clear-stickers.webp", w: 1024, h: 1280, alt: "Clear glass jar with a transparent 3 inch Your Brand vinyl sticker", thumb: "/products/realistic/clear-stickers-thumb.webp", label: { src: "/products/labels/sticker.webp", w: 716, h: 720, aspect: 0.9942 } },
     tone: "sky",
     defaults: sticker({ shape: "die-cut", w: 3, h: 3, material: "clear-vinyl" }),
     presets: STICKER_PRESETS,
@@ -615,7 +620,7 @@ const ALL: Product[] = [
     materials: ["clear-vinyl"],
     seo: {
       title: "Custom clear stickers",
-      description: "Custom transparent vinyl stickers for windows, glass and packaging, any shape and size. Free proof before we print.",
+      description: "Custom clear vinyl stickers for windows, glass and packaging, in any shape and size. Free proof before we print, printed in Canada, free shipping over $100.",
     },
   },
   {
@@ -634,7 +639,7 @@ const ALL: Product[] = [
     ],
     cta: { title: "Give your design a holographic twist.", text: "Transform your logo or artwork into custom stickers with a shifting rainbow shine. Choose your size and shape, upload your design, and approve a free proof before we print." },
     uses: ["Merch", "Limited drops", "Packaging", "Events"],
-    image: { src: "/products/realistic/holographic-stickers.webp", w: 1024, h: 1280, alt: "Two 3 inch Your Brand holographic stickers with realistic rainbow foil", thumb: "/products/realistic/holographic-stickers-thumb.webp", label: { src: "/products/labels/sticker.webp", w: 716, h: 720 } },
+    image: { src: "/products/realistic/holographic-stickers.webp", w: 1024, h: 1280, alt: "Two 3 inch Your Brand holographic stickers with realistic rainbow foil", thumb: "/products/realistic/holographic-stickers-thumb.webp", label: { src: "/products/labels/sticker.webp", w: 716, h: 720, aspect: 0.9942 } },
     tone: "ink",
     defaults: sticker({ shape: "die-cut", w: 3, h: 3, material: "holographic", qty: 100 }),
     presets: STICKER_PRESETS,
@@ -642,7 +647,7 @@ const ALL: Product[] = [
     materials: ["holographic"],
     seo: {
       title: "Custom holographic stickers",
-      description: "Custom holographic stickers in rainbow foil, any shape and size. Free proof before we print.",
+      description: "Custom holographic stickers in rainbow foil, in any shape and size. Free proof before we print, printed in Canada, free shipping in Canada over $100.",
     },
   },
   {
@@ -661,7 +666,7 @@ const ALL: Product[] = [
     ],
     cta: { title: "Make your next sticker a glitter one.", text: "Planning a merch drop, party, or special release? Give people a little sparkle to take home with custom glitter stickers made with your artwork." },
     uses: ["Merch", "Gifts", "Events"],
-    image: { src: "/products/realistic/glitter-stickers.webp", w: 1024, h: 1280, alt: "Pink and gold 3 inch Your Brand stickers showing fine glitter film", thumb: "/products/realistic/glitter-stickers-thumb.webp", label: { src: "/products/labels/sticker.webp", w: 716, h: 720 } },
+    image: { src: "/products/realistic/glitter-stickers.webp", w: 1024, h: 1280, alt: "Pink and gold 3 inch Your Brand stickers showing fine glitter film", thumb: "/products/realistic/glitter-stickers-thumb.webp", label: { src: "/products/labels/sticker.webp", w: 716, h: 720, aspect: 0.9942 } },
     tone: "ink",
     defaults: sticker({ shape: "die-cut", w: 3, h: 3, material: "glitter", qty: 100 }),
     presets: STICKER_PRESETS,
@@ -669,7 +674,7 @@ const ALL: Product[] = [
     materials: ["glitter"],
     seo: {
       title: "Custom glitter stickers",
-      description: "Custom glitter stickers that sparkle in every light, any shape and size. Free proof before we print.",
+      description: "Custom glitter stickers that sparkle in every light, in any shape and size. Free proof before we print, printed in Canada, free shipping over $100.",
     },
   },
   {
@@ -688,7 +693,7 @@ const ALL: Product[] = [
     ],
     cta: { title: "Packed with care. Finished with kraft.", text: "Add your name to the gift wrap, a thank-you to the bag, or your logo to every box. Custom kraft paper stickers make those small details feel like part of your brand." },
     uses: ["Packaging seals", "Thank-you notes", "Gift wrap", "Bakeries"],
-    image: { src: "/products/realistic/kraft-stickers.webp", w: 1024, h: 1280, alt: "Round 2 inch kraft Your Brand thank-you stickers on white tissue wrapping", thumb: "/products/realistic/kraft-stickers-thumb.webp", label: { src: "/products/labels/sticker.webp", w: 716, h: 720 } },
+    image: { src: "/products/realistic/kraft-stickers.webp", w: 1024, h: 1280, alt: "Round 2 inch kraft Your Brand thank-you stickers on white tissue wrapping", thumb: "/products/realistic/kraft-stickers-thumb.webp", label: { src: "/products/labels/sticker.webp", w: 716, h: 720, aspect: 0.9942 } },
     tone: "sand",
     defaults: sticker({ shape: "die-cut", w: 2, h: 2, material: "kraft", finish: "uncoated" }),
     presets: STICKER_PRESETS,
@@ -696,7 +701,7 @@ const ALL: Product[] = [
     materials: ["kraft"],
     seo: {
       title: "Custom kraft paper stickers",
-      description: "Custom kraft paper stickers with a natural, handmade look, any shape and size. Free proof before we print.",
+      description: "Custom kraft paper stickers with a natural, handmade look, in any shape and size. Free proof before we print, printed in Canada, free shipping over $100.",
     },
   },
   {
@@ -715,7 +720,7 @@ const ALL: Product[] = [
     ],
     cta: { title: "Make it official. Seal it in silver or gold.", text: "Finish your next gift box, product launch, or event package with a metallic sticker bearing your name. Choose silver or gold and make that final detail yours." },
     uses: ["Premium packaging", "Candles and spirits", "Gift boxes"],
-    image: { src: "/products/realistic/metallic-stickers.webp", w: 1024, h: 1280, alt: "Matching round 2 inch gold and silver Your Brand metallic stickers", thumb: "/products/realistic/metallic-stickers-thumb.webp", label: { src: "/products/labels/sticker.webp", w: 716, h: 720 } },
+    image: { src: "/products/realistic/metallic-stickers.webp", w: 1024, h: 1280, alt: "Matching round 2 inch gold and silver Your Brand metallic stickers", thumb: "/products/realistic/metallic-stickers-thumb.webp", label: { src: "/products/labels/sticker.webp", w: 716, h: 720, aspect: 0.9942 } },
     tone: "blue",
     defaults: sticker({ shape: "die-cut", w: 2, h: 2, material: "gold" }),
     presets: STICKER_PRESETS,
@@ -724,7 +729,7 @@ const ALL: Product[] = [
     badge: "Premium",
     seo: {
       title: "Custom silver and gold stickers",
-      description: "Custom metallic silver and gold stickers, any shape and size, gloss or matte. Free proof before we print.",
+      description: "Custom metallic silver and gold stickers in any shape and size, gloss or matte. Free proof before we print, printed in Canada, free shipping over $100.",
     },
   },
 
@@ -745,7 +750,7 @@ const ALL: Product[] = [
     ],
     cta: { title: "One sheet. A whole set of stickers.", text: "Choose your sticker size and quantity, upload your designs or let us create them, and approve your free proof. We lay them out on sheets, ready to hand out." },
     uses: ["Merch and gift sets", "Order inserts", "Planners and journals", "Kids and classrooms"],
-    image: { src: "/products/realistic/sticker-sheets.webp", w: 1024, h: 1280, alt: "Sheet of kiss-cut Your Brand vinyl stickers with one sticker peeling off", thumb: "/products/realistic/sticker-sheets-thumb.webp", label: { src: "/products/labels/sticker.webp", w: 716, h: 720 } },
+    image: { src: "/products/realistic/sticker-sheets.webp", w: 1024, h: 1280, alt: "Sheet of kiss-cut Your Brand vinyl stickers with one sticker peeling off", thumb: "/products/realistic/sticker-sheets-thumb.webp", label: { src: "/products/labels/sticker.webp", w: 716, h: 720, aspect: 0.9942 } },
     tone: "blue",
     defaults: sticker({ shape: "die-cut", w: 2, h: 2, format: "sheet" }),
     presets: [
@@ -776,7 +781,7 @@ const ALL: Product[] = [
     ],
     cta: { title: "Thank them with your name on it.", text: "Pick a size for your packaging, choose your material and finish, and upload your design or let us create it. Approve your free proof and we’ll get printing." },
     uses: ["Mailers and boxes", "Tissue paper", "Shopping bags", "Order inserts"],
-    image: { src: "/products/realistic/thank-you-stickers.webp", w: 1024, h: 1280, alt: "Tissue-wrapped parcel sealed with a coral Your Brand thank-you sticker beside a stack of matching stickers", thumb: "/products/realistic/thank-you-stickers-thumb.webp", label: { src: "/products/labels/thank-you.webp", w: 720, h: 716 } },
+    image: { src: "/products/realistic/thank-you-stickers.webp", w: 1024, h: 1280, alt: "Tissue-wrapped parcel sealed with a coral Your Brand thank-you sticker beside a stack of matching stickers", thumb: "/products/realistic/thank-you-stickers-thumb.webp", label: { src: "/products/labels/thank-you.webp", w: 720, h: 716, aspect: 1.0059 } },
     tone: "sand",
     defaults: sticker({ shape: "circle", w: 2, h: 2, finish: "matte" }),
     presets: [
@@ -807,7 +812,7 @@ const ALL: Product[] = [
     ],
     cta: { title: "Your next event starts with a sticker.", text: "Choose your size, material, and quantity, then upload your design or let us create it. Approve your free proof and we’ll get printing." },
     uses: ["Markets and pop-ups", "Trade shows", "Swag bags", "Launches and festivals"],
-    image: { src: "/products/realistic/event-stickers.webp", w: 1024, h: 1280, alt: "Glass bowl full of die-cut Your Brand vinyl giveaway stickers", thumb: "/products/realistic/event-stickers-thumb.webp", label: { src: "/products/labels/sticker.webp", w: 716, h: 720 } },
+    image: { src: "/products/realistic/event-stickers.webp", w: 1024, h: 1280, alt: "Glass bowl full of die-cut Your Brand vinyl giveaway stickers", thumb: "/products/realistic/event-stickers-thumb.webp", label: { src: "/products/labels/sticker.webp", w: 716, h: 720, aspect: 0.9942 } },
     tone: "sky",
     defaults: sticker({ shape: "die-cut", w: 3, h: 3, qty: 250 }),
     presets: STICKER_PRESETS,
@@ -834,14 +839,14 @@ const ALL: Product[] = [
     ],
     cta: { title: "Get your first batch of 50 out there.", text: "Hand them out at your next event, tuck them into orders, or sell them as merch. Get 50 vinyl stickers cut around your design, each measuring 3 inches on its longest side." },
     uses: ["Try a design", "Events", "Merch"],
-    image: { src: "/products/realistic/50-3in-custom-stickers.webp", w: 1024, h: 1280, alt: "Stack of matching 3 inch red Your Brand custom vinyl stickers", thumb: "/products/realistic/50-3in-custom-stickers-thumb.webp", label: { src: "/products/labels/sticker.webp", w: 716, h: 720 } },
+    image: { src: "/products/realistic/50-3in-custom-stickers.webp", w: 1024, h: 1280, alt: "Stack of matching 3 inch red Your Brand custom vinyl stickers", thumb: "/products/realistic/50-3in-custom-stickers-thumb.webp", label: { src: "/products/labels/sticker.webp", w: 716, h: 720, aspect: 0.9942 } },
     tone: "ink",
     defaults: sticker({ shape: "die-cut", w: 3, h: 3, qty: 50 }),
     presets: [],
     priceUsd: 29,
     valueUsd: 71,
     badge: "Deal",
-    seo: { title: "50 custom stickers, 3 inch", description: "Fifty 3 inch die-cut vinyl stickers of your design, with a free proof." },
+    seo: { title: "50 custom stickers, 3 inch", description: "Fifty 3 inch die-cut vinyl stickers of your design at one fixed price. Upload your artwork, approve your free proof, and we print them in Canada." },
   },
   {
     slug: "250-3in-vinyl-stickers",
@@ -859,14 +864,14 @@ const ALL: Product[] = [
     ],
     cta: { title: "250 vinyl stickers. Plenty to pass around.", text: "Fill the giveaway basket, stock your merch table, or add your logo to outgoing orders. Get 250 stickers cut to your design, each measuring 3 inches on its longest side." },
     uses: ["Packaging", "Events", "Giveaways"],
-    image: { src: "/products/realistic/250-3in-vinyl-stickers.webp", w: 1024, h: 1280, alt: "Bulk stacks of identical 3 inch Your Brand vinyl stickers beside a kraft envelope", thumb: "/products/realistic/250-3in-vinyl-stickers-thumb.webp", label: { src: "/products/labels/sticker.webp", w: 716, h: 720 } },
+    image: { src: "/products/realistic/250-3in-vinyl-stickers.webp", w: 1024, h: 1280, alt: "Bulk stacks of identical 3 inch Your Brand vinyl stickers beside a kraft envelope", thumb: "/products/realistic/250-3in-vinyl-stickers-thumb.webp", label: { src: "/products/labels/sticker.webp", w: 716, h: 720, aspect: 0.9942 } },
     tone: "cream",
     defaults: sticker({ shape: "die-cut", w: 3, h: 3, qty: 250 }),
     presets: [],
     priceUsd: 49,
     valueUsd: 150,
     badge: "Deal",
-    seo: { title: "250 vinyl stickers, 3 inch", description: "Two hundred and fifty 3 inch die-cut vinyl stickers, with a free proof." },
+    seo: { title: "250 vinyl stickers, 3 inch", description: "Two hundred and fifty 3 inch die-cut vinyl stickers at one fixed price. Upload your artwork, approve your free proof, and we print them in Canada." },
   },
 
   // ---------- samples ----------
@@ -886,7 +891,7 @@ const ALL: Product[] = [
     ],
     cta: { title: "See it. Feel it. Then pick your favourite.", text: "Get 15 printed samples delivered to your door. Compare materials and finishes alongside your packaging, and find the look you want for your next order." },
     uses: ["Before a bulk order", "Choosing a material"],
-    image: { src: "/products/realistic/sample-pack.webp", w: 1024, h: 1280, alt: "Sample pack with proportioned white, clear, kraft, metallic, holographic and glitter materials", thumb: "/products/realistic/sample-pack-thumb.webp", label: { src: "/products/labels/sticker.webp", w: 716, h: 720 } },
+    image: { src: "/products/realistic/sample-pack.webp", w: 1024, h: 1280, alt: "Sample pack with proportioned white, clear, kraft, metallic, holographic and glitter materials", thumb: "/products/realistic/sample-pack-thumb.webp", label: { src: "/products/labels/sticker.webp", w: 716, h: 720, aspect: 0.9942 } },
     tone: "yellow",
     defaults: label({ shape: "rectangle", w: 3, h: 2, qty: 15 }),
     presets: [],
@@ -910,7 +915,7 @@ const ALL: Product[] = [
     about: ["A $1 order for testing the checkout and the emails that follow it. Nothing is printed or shipped. Refund it from the Stripe Dashboard afterwards."],
     cta: { title: "Test payment.", text: "A $1 order for testing the checkout. Nothing is printed or shipped." },
     uses: ["Checkout test"],
-    image: { src: "/products/realistic/sample-pack.webp", w: 1024, h: 1280, alt: "Sample pack of label materials", thumb: "/products/realistic/sample-pack-thumb.webp", label: { src: "/products/labels/sticker.webp", w: 716, h: 720 } },
+    image: { src: "/products/realistic/sample-pack.webp", w: 1024, h: 1280, alt: "Sample pack of label materials", thumb: "/products/realistic/sample-pack-thumb.webp", label: { src: "/products/labels/sticker.webp", w: 716, h: 720, aspect: 0.9942 } },
     tone: "yellow",
     defaults: label({ shape: "rectangle", w: 1, h: 1, qty: 1 }),
     presets: [],

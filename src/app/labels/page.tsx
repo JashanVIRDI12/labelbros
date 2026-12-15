@@ -14,7 +14,7 @@ import { BRAND } from "@/lib/site";
 
 export const metadata = pageMeta({
   title: `Custom product labels on rolls and sheets · ${BRAND}`,
-  description: "Custom labels for food, drinks, candles, coffee and cosmetics. Any shape and size, waterproof BOPP, paper, kraft or metallic, on rolls or sheets. Bulk pricing from 500.",
+  description: "Custom labels for food, drinks, candles, coffee and cosmetics. Any size, on waterproof BOPP, paper, kraft or metallic, on rolls or sheets. Bulk from 500.",
   path: "/labels",
 });
 
@@ -31,8 +31,8 @@ export default function LabelsPage() {
           facts={["Free proof within 12 to 24 hours", "Ships within 2 to 4 business days after proof approval", "Bulk pricing starts at 500 labels"]}
           aside={<QuickPrice />}
         />
-        <ProductShowcase id="lbl-product" title="By product." lede="Every label, on the product it's made for." products={LABEL_PRODUCTS.filter((p) => p.group === "product")} />
-        <ProductGrid id="lbl-format" title="By format." products={LABEL_PRODUCTS.filter((p) => p.group === "format")} cols={4} />
+        <ProductShowcase id="lbl-product" title="Labels by product." lede="Every label, on the product it's made for." products={LABEL_PRODUCTS.filter((p) => p.group === "product")} />
+        <ProductGrid id="lbl-format" title="Labels by format." products={LABEL_PRODUCTS.filter((p) => p.group === "format")} cols={4} />
         <BulkBand
           title="Bulk labels. Upfront pricing."
           lede="Order 500, 5,000, or 50,000 labels with bulk savings built into your price. Choose your label and quantity to see the cost online, with no setup fees or plate charges."

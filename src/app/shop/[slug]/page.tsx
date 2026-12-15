@@ -23,6 +23,7 @@ import { FINISHES, FORMATS, MATERIALS, SHAPES, SIZE_LIMITS, inch } from "@/lib/o
 import { priceIn } from "@/lib/pricing";
 import { PRODUCTS, type Product, formatsOf, materialsOf, productBySlug, shapesOf, unitPriceUsd } from "@/lib/products";
 import { BASE_URL, BRAND } from "@/lib/site";
+import { COFFEE_BULK_PANEL, COFFEE_CTA_LINKS, COFFEE_SLUG, COFFEE_STEPS, CoffeeBulkCopy, CoffeeDetails, CoffeeFaq, CoffeeIntro } from "./coffee-labels";
 
 /*
  * A product page, rebuilt 2026-11-12. The stage fits the photograph's proportions and stays
@@ -45,35 +46,37 @@ export const instant = false;
 export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
   const p = productBySlug((await params).slug);
   if (!p) return {};
-  return pageMeta({ title: `${p.seo.title} · ${BRAND}`, description: p.seo.description, path: `/shop/${p.slug}`, image: p.image.src, noindex: p.group === "test" });
+  const title = p.slug === COFFEE_SLUG ? p.seo.title : `${p.seo.title} · ${BRAND}`;
+  return pageMeta({ title, description: p.seo.description, path: `/shop/${p.slug}`, image: p.image.src, noindex: p.group === "test" });
 }
 
 /**
  * The choice the order sheet opens on, so the price search engines read is the one on the page: a
  * die-cut label takes its longest side from the defaults and its proportions from the sample
- * artwork, as the Configurator does before it measures the outline.
+ * artwork's measured cut line, as the Configurator does.
  */
 function shownChoice(p: Product) {
   const d = p.defaults;
-  if (d.shape === "die-cut") return { ...d, ...artworkSize(Math.max(d.w, d.h), p.image.label.w / p.image.label.h) };
+  if (d.shape === "die-cut") return { ...d, ...artworkSize(Math.max(d.w, d.h), p.image.label.aspect) };
   return SHAPES[d.shape].equal ? { ...d, h: d.w } : d;
 }
 
 // The whole page is prerendered for every product (no loading placeholder, so nothing shifts).
 export default async function ProductPage({ params }: { params: Params }) {
   const p = productBySlug((await params).slug);
+  if (!p) notFound();
   return (
     <>
       <Header />
-      <Product params={params} />
-      <Footer cta={p?.cta} />
+      <Product p={p} />
+      <Footer cta={p.slug === COFFEE_SLUG ? { ...p.cta, links: COFFEE_CTA_LINKS } : p.cta} />
     </>
   );
 }
 
-async function Product({ params }: { params: Params }) {
-  const p = productBySlug((await params).slug);
-  if (!p) notFound();
+function Product({ p }: { p: Product }) {
+  const isCoffee = p.slug === COFFEE_SLUG;
+  const title = isCoffee ? p.aboutTitle : p.name;
   const section = p.range === "labels" ? { name: "Labels", href: "/labels" } : { name: "Stickers", href: "/stickers" };
   const more = PRODUCTS.filter((x) => x.slug !== p.slug && x.range === p.range && x.kind === "custom");
   const lim = SIZE_LIMITS[p.range];
@@ -119,61 +122,69 @@ async function Product({ params }: { params: Params }) {
                 {p.badge && <p className="pdp-badge">{p.badge}</p>}
                 <h1 id="pdp-title" className="pdp-title">
                   <span className="title-line">
-                    <span>{p.name}</span>
+                    <span>{title}</span>
                   </span>
                 </h1>
                 <RatingLine />
-                <p className="pdp-tagline">{p.tagline}</p>
+                {isCoffee ? <CoffeeIntro paragraphs={p.about} /> : <p className="pdp-tagline">{p.tagline}</p>}
               </div>
             }
           />
         </section>
 
-        {on.length > 0 && <TapeMarquee a={p.uses} b={on} label={`${p.name} for ${p.uses.join(", ")}. ${on.join(", ")}.`} />}
-
-        <section id="product-details" className="pdp-story" aria-labelledby="about-title">
-          <h2 id="about-title" className="display sec-title" data-reveal>
-            {p.aboutTitle}
-          </h2>
-          <div className="pdp-story-grid">
-            <div className="pdp-story-copy">
-              {lead && <p className="pdp-lead">{lead}</p>}
-              {rest.map((t) => (
-                <p key={t}>{t}</p>
-              ))}
-              {!on.length && (
-                <ul className="pdp-made" aria-label="Made for">
-                  {p.uses.map((u) => (
-                    <li key={u}>{u}</li>
+        {isCoffee ? <CoffeeDetails /> : (
+          <>
+            {on.length > 0 && <TapeMarquee a={p.uses} b={on} label={`${p.name} for ${p.uses.join(", ")}. ${on.join(", ")}.`} />}
+            <section id="product-details" className="pdp-story" aria-labelledby="about-title">
+              <h2 id="about-title" className="display sec-title" data-reveal>
+                {p.aboutTitle}
+              </h2>
+              <div className="pdp-story-grid">
+                <div className="pdp-story-copy">
+                  {lead && <p className="pdp-lead">{lead}</p>}
+                  {rest.map((t) => (
+                    <p key={t}>{t}</p>
                   ))}
-                </ul>
-              )}
-            </div>
-            <dl className="pdp-specs">
-              {specs.map(([k, v]) => (
-                <div key={k}>
-                  <dt>{k}</dt>
-                  <dd>{v}</dd>
+                  {!on.length && (
+                    <ul className="pdp-made" aria-label="Made for">
+                      {p.uses.map((u) => (
+                        <li key={u}>{u}</li>
+                      ))}
+                    </ul>
+                  )}
                 </div>
-              ))}
-            </dl>
-          </div>
-        </section>
+                <dl className="pdp-specs">
+                  {specs.map(([k, v]) => (
+                    <div key={k}>
+                      <dt>{k}</dt>
+                      <dd>{v}</dd>
+                    </div>
+                  ))}
+                </dl>
+              </div>
+            </section>
+          </>
+        )}
 
-        {p.range === "labels" && p.kind === "custom" && <BulkSlider slug={p.slug} title={p.bulk?.title} lede={p.bulk?.text} headingId="pdp-bulk-title" />}
+        {p.range === "labels" && p.kind === "custom" && (
+          <BulkSlider slug={p.slug} title={p.bulk?.title} lede={p.bulk?.text} headingId="pdp-bulk-title" panelId={isCoffee ? COFFEE_BULK_PANEL : undefined}>
+            {isCoffee && <CoffeeBulkCopy />}
+          </BulkSlider>
+        )}
         <StepStack
-          title={p.noArtwork ? "Next, make it yours." : "How ordering works."}
-          steps={steps}
+          title={isCoffee ? "ORDER IN FOUR STEPS." : p.noArtwork ? "Next, make it yours." : p.kind === "deal" ? `How to order your ${p.range}.` : `How to order ${p.name.toLowerCase()}.`}
+          steps={isCoffee ? COFFEE_STEPS : steps}
+          more={!isCoffee}
           orderHref={p.noArtwork ? "/shop/custom-labels" : "#customize-order"}
           orderLabel={p.noArtwork ? "Start a custom order" : "Back to your order"}
         />
-        <TrustStrip compact className="pdp-trust" />
+        {isCoffee ? <CoffeeFaq /> : <TrustStrip compact className="pdp-trust" />}
 
-        {more.length > 0 && (
+        {!isCoffee && more.length > 0 && (
           <section className="lg-sec pdp-more" aria-labelledby="more-title">
             <div className="lg-head">
               <h2 id="more-title" className="display lg-title" data-reveal>
-                {p.moreTitle ?? `More ${p.range}.`}
+                {p.moreTitle ?? `More custom ${p.range}.`}
               </h2>
               <div className="lg-head-side">
                 <p className="sec-lede">Drag the shelf, or pick one.</p>
@@ -191,7 +202,7 @@ async function Product({ params }: { params: Params }) {
         data={{
           "@context": "https://schema.org",
           "@type": "Product",
-          name: p.name,
+          name: title,
           "@id": `${BASE_URL}/shop/${p.slug}#product`,
           url: `${BASE_URL}/shop/${p.slug}`,
           image: [new URL(p.image.src, BASE_URL).href, new URL(p.image.thumb, BASE_URL).href],

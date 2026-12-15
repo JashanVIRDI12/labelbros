@@ -6,7 +6,7 @@ import { BRAND, PAY_ONLINE } from "@/lib/site";
 
 export const metadata: Metadata = pageMeta({
   title: `Reprints and refunds · ${BRAND}`,
-  description: `Label Bros' reprint guarantee: if your stickers or labels arrive misprinted, miscut or damaged, tell us within ${REPRINT_WINDOW} and we reprint them free. What's covered, and how refunds work.`,
+  description: `Our reprint guarantee: if your labels or stickers arrive misprinted, miscut or damaged, tell us within ${REPRINT_WINDOW} and we reprint them free. Refunds too.`,
   path: "/reprints",
 });
 

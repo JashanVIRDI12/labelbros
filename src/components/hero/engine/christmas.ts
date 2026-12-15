@@ -1,13 +1,14 @@
 /*
- * Christmas on the sticker table (client, 2026-12-04: "for now"). Four holiday stickers drawn in
- * code, the kind a business orders for December parcels: a glitter tree, a "Merry Christmas" seal
- * from YOUR BRAND, a holographic snowflake and a kraft gift tag. While CHRISTMAS is on
+ * Christmas on the sticker table (client, 2026-12-04: "for now"). Four holiday stickers, the kind
+ * a business orders for December parcels: a glitter tree, a "Merry Christmas" seal from YOUR BRAND
+ * with gold foil, a holographic snowflake and a kraft gift tag (artwork in public/stickers/table,
+ * 2026-12-09; the drawings below stand in if an image fails to load). While CHRISTMAS is on
  * (lib/site.ts) they take the places of a few accent stickers in every layout; the product labels
  * stay where they are. Switch it off after the holidays and the table is as it was.
  */
 
 import { CHRISTMAS } from "@/lib/site";
-import { TAU, capFont, kraft, setFont, sparkle, starPath, tracked, arcText, type StickerDesign } from "./art";
+import { TAU, capFont, kraft, setFont, sparkle, starPath, tracked, arcText, tableArt, type StickerDesign } from "./art";
 import type { Layout } from "./layout";
 
 const CREAM = "#f5f1e8";
@@ -80,6 +81,7 @@ const tree: StickerDesign = {
   w: 156,
   h: 206,
   border: 9,
+  image: tableArt("xmas-tree", [712, 960], 156),
   draw(ctx) {
     const cx = 78;
     // apex y, base y, half width of each tier, bottom to top
@@ -180,11 +182,13 @@ const tree: StickerDesign = {
 const merry: StickerDesign = {
   id: "merry",
   name: "Merry Christmas seal",
-  spec: "Gloss vinyl, circle",
+  spec: "Gloss vinyl with gold foil, circle",
   finish: "gloss",
   w: 180,
   h: 180,
   border: 9,
+  image: tableArt("merry", [960, 957], 184),
+  foil: "#cea94b",
   draw(ctx, f) {
     const c = 90;
     ctx.beginPath();
@@ -230,6 +234,7 @@ const snowflake: StickerDesign = {
   w: 176,
   h: 176,
   border: 7,
+  image: tableArt("snowflake", [866, 960], 172),
   draw(ctx) {
     const c = 88;
     const arms = () => {
@@ -288,6 +293,7 @@ const giftTag: StickerDesign = {
   w: 240,
   h: 120,
   border: 0,
+  image: tableArt("gift-tag", [960, 441], 250),
   draw(ctx, f) {
     const { w, h } = this;
     const tag = (i: number) => {
@@ -370,7 +376,7 @@ export const XMAS_DESIGNS: StickerDesign[] = [tree, merry, snowflake, giftTag];
 const SWAP: Record<Layout["name"], Record<string, string>> = {
   desktop: { "new-burst": "merry", "thank-you": "xmas-tree", caution: "gift-tag", fresh: "snowflake" },
   laptop: { "new-burst": "merry", "thank-you": "xmas-tree" },
-  mobile: { "new-burst": "merry", "night-shift": "xmas-tree" },
+  mobile: { "new-burst": "merry", coffee: "xmas-tree" },
 };
 
 const seasonal = new WeakMap<Layout, Layout>();

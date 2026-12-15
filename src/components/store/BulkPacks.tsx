@@ -47,7 +47,9 @@ export function BulkPacks() {
               </span>
               <span className="pack-price">
                 <b>{money(q.total, cur)}</b>
-                <small>{eachText(q.each, cur)} each</small>
+                <small>
+                  {cur.toUpperCase()} · {eachText(q.each, cur)} each
+                </small>
               </span>
               <span className="pack-go" aria-hidden="true">
                 <Arrow />

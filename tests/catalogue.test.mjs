@@ -38,3 +38,10 @@ test("every material a product offers can be ordered, with each of its finishes"
         assert.ok(checkLine(p, line(p, { material: m, finish, qty })), `${p.slug}: ${m} ${finish} refused`);
       }
 });
+
+test("every sample artwork carries its measured cut-line proportion (scripts/measure-label-art.mjs)", () => {
+  for (const p of PRODUCTS) {
+    const a = p.image.label.aspect;
+    assert.ok(Number.isFinite(a) && a > 0.2 && a < 5, `${p.slug}: no usable label aspect`);
+  }
+});

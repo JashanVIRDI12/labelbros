@@ -15,7 +15,7 @@ import { QuickContact } from "./QuickContact";
 
 /*
  * The shop's header: a line of promises, then the logo, Labels and Stickers (each a menu of
- * every product), Bulk & business, How it works, and on the right Track order, the cart and
+ * every product), Bulk & business, How it works, and on the right search, the cart and
  * "Shop labels". It sticks to the top, tucks away as you scroll down and returns as you scroll
  * up. Phones get the same menus in a full-screen panel. It also brings the "Get a quote" and
  * WhatsApp buttons that sit bottom right on every page (QuickContact).
@@ -158,12 +158,6 @@ export function Header({ current }: { current?: string }) {
 
           <div className="hdr-tools">
             <Search />
-            <Link href="/track" className="hdr-icon" aria-label="Track order" aria-current={current === "/track" ? "page" : undefined}>
-              <svg viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M3.5 7.5 12 3l8.5 4.5v9L12 21l-8.5-4.5z M3.5 7.5 12 12l8.5-4.5M12 12v9" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" />
-              </svg>
-              <span className="hdr-icon-text">Track order</span>
-            </Link>
             <CartDrawer />
             <Link href="/labels" className="btn btn-primary btn-sm hdr-cta">
               Shop labels
@@ -196,9 +190,6 @@ export function Header({ current }: { current?: string }) {
                   </li>
                   <li>
                     <Link href="/how-it-works">How it works</Link>
-                  </li>
-                  <li>
-                    <Link href="/track">Track my order</Link>
                   </li>
                   <li>
                     <Link href="/contact">Contact us</Link>

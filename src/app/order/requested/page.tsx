@@ -64,7 +64,7 @@ async function Body({ searchParams }: { searchParams: Search }) {
       </span>
       <h1 className="sent-title">Your order is in.</h1>
       <p className="sent-body">
-        Order <b>{valid}</b>. Keep this number to track it.
+        Order <b>{valid}</b>. Keep this number for your records.
       </p>
       <p className="sent-body">Nothing has been charged. Here is what happens next:</p>
       <ol className="ty-steps">
@@ -75,12 +75,12 @@ async function Body({ searchParams }: { searchParams: Search }) {
         <li>Approve the proof and pay the invoice online, and we print and ship.</li>
       </ol>
       <div className="mt-6 flex flex-wrap items-center gap-x-7 gap-y-3">
-        <Link href="/track" className="btn btn-primary">
-          Track your order
+        <Link href="/labels" className="btn btn-primary">
+          Keep shopping
           <Arrow />
         </Link>
-        <Link href="/labels" className="text-link">
-          Keep shopping
+        <Link href="/" className="text-link">
+          Back to the home page
         </Link>
       </div>
     </div>

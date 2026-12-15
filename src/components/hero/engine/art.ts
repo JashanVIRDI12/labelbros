@@ -1,7 +1,10 @@
 /*
- * Sticker artwork, drawn with Canvas 2D. Each design is sample customer art: the kind of
- * labels and stickers Label Bros prints (food, drink, candles, packaging, warning labels).
- * Brand colours here belong to the artwork, never to the site UI.
+ * Sticker artwork. Each design is sample customer art: the kind of labels and stickers Label Bros
+ * prints (food, drink, candles, packaging, warning labels), each on a different stock. Most are
+ * flat print files (public/stickers/table, generated 2026-12-09; product labels read YOUR BRAND)
+ * that the shader prints onto their stock and lights (shaders.ts, grain.ts); each keeps a simpler
+ * version drawn with Canvas 2D in case its image fails to load. Brand colours here belong to the
+ * artwork, never to the site UI.
  */
 
 export type Finish = "gloss" | "matte" | "holo" | "kraft" | "glitter";
@@ -21,10 +24,19 @@ export type StickerDesign = {
   /** Finished artwork (transparent WebP, die-cut border included), drawn at w × h logical px.
    * When it is missing or fails to load, `draw` paints the simpler vector version instead. */
   image?: { src: string; w: number; h: number };
+  /** The artwork's metallic-foil ink, as a hex colour: where the art uses it, the shader turns it
+   * to metal that catches the light. */
+  foil?: string;
   draw: (ctx: CanvasRenderingContext2D, f: Fonts) => void;
 };
 
 /* ---------------------------------------------------------------- helpers */
+
+/** Artwork for the table (public/stickers/table, generated 2026-12-09, see reference/IMAGES.md):
+ * `px` is the file's size, `w` the width it lies at on the table, in logical px. */
+export function tableArt(name: string, px: [number, number], w: number) {
+  return { src: `/stickers/table/${name}.webp`, w, h: Math.round((w * px[1]) / px[0]) };
+}
 
 export const TAU = Math.PI * 2;
 
@@ -204,14 +216,14 @@ const labelBros: StickerDesign = {
 };
 
 const fireEscape: StickerDesign = {
-  id: "fire-escape",
-  name: "Fire Escape Hot Sauce",
+  id: "hot-sauce",
+  name: "Your Brand hot sauce",
   spec: "Gloss vinyl, scalloped die-cut",
   finish: "gloss",
   w: 224,
   h: 224,
   border: 11,
-  image: { src: "/stickers/fire-escape.webp", w: 243, h: 249 },
+  image: tableArt("hot-sauce", [960, 957], 236),
   draw(ctx, f) {
     const c = 112;
     // bottle-cap edge
@@ -266,14 +278,15 @@ const fireEscape: StickerDesign = {
 };
 
 const nightShift: StickerDesign = {
-  id: "night-shift",
-  name: "Night Shift Coffee",
-  spec: "Matte paper, arch die-cut",
+  id: "coffee",
+  name: "Your Brand coffee label",
+  spec: "Matte paper with gold foil, arch",
   finish: "matte",
   w: 184,
   h: 240,
   border: 11,
-  image: { src: "/stickers/night-shift.webp", w: 179, h: 302 },
+  image: tableArt("coffee", [633, 960], 182),
+  foil: "#d9a94f",
   draw(ctx, f) {
     const { w, h } = this;
     const r = w / 2;
@@ -366,14 +379,14 @@ const hopScotch: StickerDesign = {
 };
 
 const beeline: StickerDesign = {
-  id: "beeline",
-  name: "Beeline Honey",
-  spec: "Gloss paper, hexagon die-cut",
+  id: "honey",
+  name: "Your Brand honey label",
+  spec: "Gloss paper, hexagon",
   finish: "gloss",
   w: 196,
   h: 226,
   border: 11,
-  image: { src: "/stickers/beeline.webp", w: 216, h: 251 },
+  image: tableArt("honey", [862, 960], 206),
   draw(ctx, f) {
     const { w, h } = this;
     const cx = w / 2;
@@ -455,7 +468,7 @@ const thankYou: StickerDesign = {
   w: 188,
   h: 188,
   border: 0,
-  image: { src: "/stickers/thank-you.webp", w: 186, h: 190 },
+  image: tableArt("thank-you", [960, 959], 192),
   draw(ctx, f) {
     const c = 94;
     ctx.save();
@@ -502,7 +515,7 @@ const fresh: StickerDesign = {
   w: 268,
   h: 132,
   border: 13,
-  image: { src: "/stickers/fresh.webp", w: 302, h: 154 },
+  image: tableArt("fresh", [960, 433], 300),
   draw(ctx, f) {
     const { w, h } = this;
     ctx.save();
@@ -527,7 +540,7 @@ const newBurst: StickerDesign = {
   w: 176,
   h: 176,
   border: 9,
-  image: { src: "/stickers/new-burst.webp", w: 192, h: 196 },
+  image: tableArt("new-burst", [960, 952], 196),
   draw(ctx, f) {
     const c = 88;
     ctx.lineJoin = "round";
@@ -551,14 +564,15 @@ const newBurst: StickerDesign = {
 };
 
 const emberOak: StickerDesign = {
-  id: "ember-oak",
-  name: "Ember & Oak candle label",
-  spec: "Matte paper, oval",
+  id: "candle",
+  name: "Your Brand candle label",
+  spec: "Matte paper with gold foil, oval",
   finish: "matte",
   w: 236,
   h: 150,
   border: 0,
-  image: { src: "/stickers/ember-oak.webp", w: 229, h: 155 },
+  image: tableArt("candle", [960, 620], 240),
+  foil: "#bb9a52",
   draw(ctx, f) {
     const { w, h } = this;
     const cx = w / 2;
@@ -602,7 +616,7 @@ const caution: StickerDesign = {
   w: 266,
   h: 120,
   border: 0,
-  image: { src: "/stickers/caution.webp", w: 270, h: 118 },
+  image: tableArt("caution", [960, 367], 276),
   draw(ctx, f) {
     const { w, h } = this;
     ctx.save();
@@ -653,7 +667,7 @@ const approved: StickerDesign = {
   w: 156,
   h: 156,
   border: 9,
-  image: { src: "/stickers/approved.webp", w: 172, h: 176 },
+  image: tableArt("approved", [960, 956], 176),
   draw(ctx, f) {
     const c = 78;
     ctx.beginPath();

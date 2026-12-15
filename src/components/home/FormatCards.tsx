@@ -24,7 +24,7 @@ export function FormatCards({ products }: { products: Product[] }) {
     <section className="shelf-sec fc-sec" aria-labelledby="by-format-title">
       <div className="sec-head">
         <h2 id="by-format-title" className="display sec-title" data-reveal>
-          Shop Labels by Format
+          Shop labels by format
         </h2>
         <p className="sec-lede">Use rolls for your packing line, sheets for batches you label by hand, and seals to finish off boxes and bags.</p>
       </div>

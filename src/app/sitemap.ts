@@ -24,10 +24,9 @@ const HELP: Page[] = [
   { path: "/how-it-works", priority: 0.6, updated: "2026-11-25" },
   { path: "/contact", priority: 0.5, updated: "2026-11-25" },
   { path: "/about", priority: 0.4, updated: "2026-11-25" },
-  { path: "/track", priority: 0.3, updated: "2026-11-12" },
-  { path: "/shipping", priority: 0.2, updated: "2026-11-25" },
+  { path: "/shipping", priority: 0.2, updated: "2026-12-08" },
   { path: "/reprints", priority: 0.2, updated: "2026-11-25" },
-  { path: "/privacy", priority: 0.2, updated: "2026-11-25" },
+  { path: "/privacy", priority: 0.2, updated: "2026-12-13" },
   { path: "/terms", priority: 0.2, updated: "2026-11-25" },
 ];
 

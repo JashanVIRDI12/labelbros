@@ -1,5 +1,17 @@
 # Generated product images
 
+## 2026-12-09: the hero's sticker table (Higgsfield)
+
+Thirteen flat print files for the homepage's sticker table, in `public/stickers/table/`: hot sauce,
+coffee, honey and candle labels (reading `YOUR BRAND`), the thank-you seal, "Proof approved",
+"NEW!", "Fresh!", the caution label, and the Christmas tree, seal, snowflake and gift tag.
+Generated with Higgsfield's GPT Image 2.6 (quality high, 2k, transparent background) as flat
+artwork with no light, shadow or texture: the table's shader adds the stock, foil, laminate, cut
+edge and shadow (`src/components/hero/engine/shaders.ts`, `grain.ts`). Exported as WebP, longest
+edge 960 px, 38 to 142 kB each. Exact prompts, finishes, foil colours and the clean-up steps are in
+[hero-table-prompts-2026-12-09.json](./hero-table-prompts-2026-12-09.json). The jam, olive oil,
+kombucha and face oil labels on the table are the shop's own label artwork (`public/products/labels/`).
+
 ## 2026-11-27 additions: seven products and their label artwork (Higgsfield)
 
 Generated with Higgsfield's GPT Image 2.6 (quality high). Every label reads `YOUR BRAND`.

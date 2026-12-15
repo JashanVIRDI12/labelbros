@@ -1,0 +1,33 @@
+{
+  "ledger_version": "1.0.0",
+  "title": "Label Bros SEO audit, 2026-12-09",
+  "steps": [
+    {
+      "id": "technical-and-commerce",
+      "path": "technical-and-commerce.md",
+      "title": "Technical, schema and commerce review",
+      "status": "completed",
+      "owner": "seo router",
+      "outcome": "Price parity fixed; currency decision documented",
+      "sha256": "556a8aa054ede6c92b9aa6b9bbdfcd84fdf1401f2102309d0b420aa6cffe3051"
+    },
+    {
+      "id": "content-and-architecture",
+      "path": "content-and-architecture.md",
+      "title": "Content, on-page and site structure review",
+      "status": "completed",
+      "owner": "seo router",
+      "outcome": "Headings verified; placeholders, copy gaps and duplicates listed",
+      "sha256": "68b3de6344525160835f71562aa998180390ab1c2277486e824b4fee48b47dba"
+    },
+    {
+      "id": "delivery-summary",
+      "path": "delivery-summary.md",
+      "title": "Delivery summary",
+      "status": "completed",
+      "owner": "seo router",
+      "outcome": "Prioritized findings, fixes and owner decisions",
+      "sha256": "d2b72a19ea726edf321f78b9c4e455c5460cae55255d49c7c01ecf3b6652d066"
+    }
+  ]
+}

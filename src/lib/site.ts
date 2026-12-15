@@ -24,12 +24,13 @@ export const BASE_URL = SITE_URL || "https://labelbros.ca";
 export const CHRISTMAS = true;
 
 /*
- * Google Tag Manager (SEO plan, phase 1, 2026-12-03): set NEXT_PUBLIC_GTM_ID (GTM-XXXXXXX) on the
- * host and redeploy. Public pages then load the container, Google Analytics 4 is set up inside it,
- * and the privacy page names Google Analytics and its cookies. Empty: no Google scripts, and the
- * privacy page says there are no tracking cookies.
+ * Google Tag Manager (SEO plan, phase 1, 2026-12-03; the client's container GTM-5X4PMP9G since
+ * 2026-12-13). Public pages load the container, Google Analytics 4 is set up inside it, and the
+ * privacy page names Google Analytics and its cookies. NEXT_PUBLIC_GTM_ID on the host overrides the
+ * ID; set it to "" to switch Google off (no Google scripts, and the privacy page says there are no
+ * tracking cookies).
  */
-const gtm = (process.env.NEXT_PUBLIC_GTM_ID ?? "").trim().toUpperCase();
+const gtm = (process.env.NEXT_PUBLIC_GTM_ID ?? "GTM-5X4PMP9G").trim().toUpperCase();
 export const GTM_ID = /^GTM-[A-Z0-9]{4,12}$/.test(gtm) ? gtm : "";
 export const ANALYTICS_ON = GTM_ID !== "";
 

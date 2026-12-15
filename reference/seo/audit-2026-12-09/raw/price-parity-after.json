@@ -1,0 +1,202 @@
+[
+ {
+  "p": "/shop/custom-labels",
+  "schema": 212,
+  "ssr": "212",
+  "live": "$212",
+  "cur": "cad",
+  "ok": true
+ },
+ {
+  "p": "/shop/roll-labels",
+  "schema": 313,
+  "ssr": "313",
+  "live": "$313",
+  "cur": "cad",
+  "ok": true
+ },
+ {
+  "p": "/shop/food-labels",
+  "schema": 212,
+  "ssr": "212",
+  "live": "$212",
+  "cur": "cad",
+  "ok": true
+ },
+ {
+  "p": "/shop/beverage-labels",
+  "schema": 435,
+  "ssr": "435",
+  "live": "$435",
+  "cur": "cad",
+  "ok": true
+ },
+ {
+  "p": "/shop/bottle-labels",
+  "schema": 364,
+  "ssr": "364",
+  "live": "$364",
+  "cur": "cad",
+  "ok": true
+ },
+ {
+  "p": "/shop/coffee-labels",
+  "schema": 371,
+  "ssr": "371",
+  "live": "$371",
+  "cur": "cad",
+  "ok": true
+ },
+ {
+  "p": "/shop/candle-labels",
+  "schema": 226,
+  "ssr": "226",
+  "live": "$226",
+  "cur": "cad",
+  "ok": true
+ },
+ {
+  "p": "/shop/cosmetic-labels",
+  "schema": 171,
+  "ssr": "171",
+  "live": "$171",
+  "cur": "cad",
+  "ok": true
+ },
+ {
+  "p": "/shop/wine-beer-labels",
+  "schema": 371,
+  "ssr": "371",
+  "live": "$371",
+  "cur": "cad",
+  "ok": true
+ },
+ {
+  "p": "/shop/supplement-labels",
+  "schema": 390,
+  "ssr": "390",
+  "live": "$390",
+  "cur": "cad",
+  "ok": true
+ },
+ {
+  "p": "/shop/bakery-labels",
+  "schema": 255,
+  "ssr": "255",
+  "live": "$255",
+  "cur": "cad",
+  "ok": true
+ },
+ {
+  "p": "/shop/logo-labels",
+  "schema": 204,
+  "ssr": "204",
+  "live": "$204",
+  "cur": "cad",
+  "ok": true
+ },
+ {
+  "p": "/shop/circle-labels",
+  "schema": 209,
+  "ssr": "209",
+  "live": "$209",
+  "cur": "cad",
+  "ok": true
+ },
+ {
+  "p": "/shop/sheet-labels",
+  "schema": 153,
+  "ssr": "153",
+  "live": "$153",
+  "cur": "cad",
+  "ok": true
+ },
+ {
+  "p": "/shop/vinyl-stickers",
+  "schema": 124,
+  "ssr": "124",
+  "live": "$124",
+  "cur": "cad",
+  "ok": true
+ },
+ {
+  "p": "/shop/clear-stickers",
+  "schema": 124,
+  "ssr": "124",
+  "live": "$124",
+  "cur": "cad",
+  "ok": true
+ },
+ {
+  "p": "/shop/holographic-stickers",
+  "schema": 140,
+  "ssr": "140",
+  "live": "$140",
+  "cur": "cad",
+  "ok": true
+ },
+ {
+  "p": "/shop/glitter-stickers",
+  "schema": 140,
+  "ssr": "140",
+  "live": "$140",
+  "cur": "cad",
+  "ok": true
+ },
+ {
+  "p": "/shop/kraft-stickers",
+  "schema": 83,
+  "ssr": "83",
+  "live": "$83",
+  "cur": "cad",
+  "ok": true
+ },
+ {
+  "p": "/shop/metallic-stickers",
+  "schema": 93,
+  "ssr": "93",
+  "live": "$93",
+  "cur": "cad",
+  "ok": true
+ },
+ {
+  "p": "/shop/sticker-sheets",
+  "schema": 83,
+  "ssr": "83",
+  "live": "$83",
+  "cur": "cad",
+  "ok": true
+ },
+ {
+  "p": "/shop/thank-you-stickers",
+  "schema": 83,
+  "ssr": "83",
+  "live": "$83",
+  "cur": "cad",
+  "ok": true
+ },
+ {
+  "p": "/shop/event-stickers",
+  "schema": 207,
+  "ssr": "207",
+  "live": "$207",
+  "cur": "cad",
+  "ok": true
+ },
+ {
+  "p": "/shop/50-3in-custom-stickers",
+  "schema": 40,
+  "ssr": "40",
+  "live": "$40",
+  "cur": "cad",
+  "ok": true
+ },
+ {
+  "p": "/shop/250-3in-vinyl-stickers",
+  "schema": 68,
+  "ssr": "68",
+  "live": "$68",
+  "cur": "cad",
+  "ok": true
+ }
+]

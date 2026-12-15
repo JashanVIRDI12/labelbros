@@ -739,7 +739,7 @@
   padding: 14px 20px;
   border-bottom: 1px solid var(--rule);
 }
-.drawer-head h2 {
+.drawer-title {
   font-size: 1.4rem;
   font-weight: 900;
   font-stretch: 112%;
@@ -1047,7 +1047,7 @@ body:has(.proof-grid) .qc {
 }
 .ftr-cta-title {
   max-width: 13ch;
-  font-size: clamp(2.6rem, 6.6vw, 6.4rem);
+  font-size: var(--h2);
 }
 .ftr-cta-lede {
   max-width: 56ch;
@@ -1256,7 +1256,7 @@ body:has(.proof-grid) .qc {
 }
 .sec-title {
   max-width: 18ch;
-  font-size: clamp(2.2rem, 4.8vw, 4.6rem);
+  font-size: var(--h2);
 }
 .sec-lede {
   max-width: 48ch;
@@ -1850,7 +1850,7 @@ body:has(.proof-grid) .qc {
 }
 .bulk-title {
   max-width: 13ch;
-  font-size: clamp(2.4rem, 5vw, 4.8rem);
+  font-size: var(--h2);
 }
 .bulk-lede {
   max-width: 50ch;
@@ -2300,7 +2300,7 @@ body:has(.proof-grid) .qc {
   .fq-card-q {
     overflow: clip;
     overflow-clip-margin: 0.1em;
-    font-size: clamp(1.9rem, 2.9vw, 2.9rem);
+    font-size: var(--h3);
     font-weight: 900;
     font-stretch: 112%;
     line-height: 0.95;
@@ -3581,7 +3581,7 @@ body:has(.proof-grid) .qc {
 }
 .show-title {
   max-width: 14ch;
-  font-size: clamp(2.6rem, 6.4vw, 6.4rem);
+  font-size: var(--h2);
 }
 .show-lede {
   color: var(--fg-soft);

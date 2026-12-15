@@ -43,7 +43,7 @@ export function CardPrice({ p }: { p: Product }) {
     return (
       <span className="cprice">
         <b>{eachText(at.each, cur)}</b>
-        <small> each at 1,000</small>
+        <small> {cur.toUpperCase()} each at 1,000</small>
       </span>
     );
   }

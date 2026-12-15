@@ -1,0 +1,9 @@
+User-Agent: *
+Allow: /
+Disallow: /admin
+Disallow: /api/
+Disallow: /order/
+Disallow: /cart
+Disallow: /proof/
+
+Sitemap: https://labelbros.ca/sitemap.xml

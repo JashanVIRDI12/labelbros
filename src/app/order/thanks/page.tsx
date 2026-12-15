@@ -131,8 +131,8 @@ async function Receipt({ searchParams }: { searchParams: Search }) {
         </p>
       )}
       <div className="mt-6 flex flex-wrap items-center gap-x-7 gap-y-3">
-        <Link href="/track" className="btn btn-primary">
-          Track your order
+        <Link href="/labels" className="btn btn-primary">
+          Keep shopping
           <Arrow />
         </Link>
         <Link href="/" className="text-link">

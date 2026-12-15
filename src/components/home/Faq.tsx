@@ -303,7 +303,7 @@ export function Faq({ title = "Questions, answered.", items, lede = ASK_US }: { 
         <h2 id="faq-title" className="display sec-title" data-reveal>
           {title}
         </h2>
-        <p className="fq-lede">{lede}</p>
+        {lede != null && <p className="fq-lede">{lede}</p>}
       </div>
       <FaqBoard items={items} />
       {data && <JsonLd data={data} />}

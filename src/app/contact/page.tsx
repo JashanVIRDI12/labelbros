@@ -6,10 +6,10 @@ import { PageHero } from "@/components/site/PageHero";
 import { Footer } from "@/components/site/Footer";
 import { Header } from "@/components/site/Header";
 import { pageMeta } from "@/lib/meta";
-import { CONTACT, PAY_ONLINE, SAMPLE_KIT_ON, contactOr } from "@/lib/site";
+import { BRAND, CONTACT, PAY_ONLINE, SAMPLE_KIT_ON, contactOr } from "@/lib/site";
 
 export const metadata: Metadata = pageMeta({
-  title: "Contact · Label Bros",
+  title: `Contact us about custom labels and stickers · ${BRAND}`,
   description:
     "Ask Label Bros about a file, a size, a finish or an order. Send a message and a person writes back by email, or call us. Address, phone, email and hours.",
   path: "/contact",

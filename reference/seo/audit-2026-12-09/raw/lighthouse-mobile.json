@@ -1,0 +1,51 @@
+{
+ "note": "Lighthouse mobile (default preset), production build on localhost:3110, 2026-12-09",
+ "runs": {
+  "home run 1": {
+   "scores": {
+    "performance": 85,
+    "accessibility": 100,
+    "best-practices": 100,
+    "seo": 100
+   },
+   "LCP": "1.4\u00a0s",
+   "CLS": "0",
+   "TBT": "560\u00a0ms",
+   "fetchTime": "2026-12-09T08:00:39.716Z",
+   "lighthouseVersion": "13.7.0"
+  },
+  "home run 2": {
+   "scores": {
+    "performance": 100
+   },
+   "LCP": "1.4\u00a0s",
+   "CLS": "0",
+   "TBT": "0\u00a0ms",
+   "fetchTime": "2026-12-09T08:01:08.127Z",
+   "lighthouseVersion": "13.7.0"
+  },
+  "home run 3": {
+   "scores": {
+    "performance": 100
+   },
+   "LCP": "1.4\u00a0s",
+   "CLS": "0",
+   "TBT": "0\u00a0ms",
+   "fetchTime": "2026-12-09T08:01:23.221Z",
+   "lighthouseVersion": "13.7.0"
+  },
+  "/shop/food-labels": {
+   "scores": {
+    "performance": 99,
+    "accessibility": 100,
+    "best-practices": 100,
+    "seo": 100
+   },
+   "LCP": "1.6\u00a0s",
+   "CLS": "0",
+   "TBT": "10\u00a0ms",
+   "fetchTime": "2026-12-09T08:00:50.887Z",
+   "lighthouseVersion": "13.7.0"
+  }
+ }
+}

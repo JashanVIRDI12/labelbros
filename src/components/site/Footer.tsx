@@ -43,7 +43,6 @@ const COLUMNS = [
     links: [
       { label: "How it works", href: "/how-it-works" },
       { label: "Questions", href: "/how-it-works#faq" },
-      { label: "Track my order", href: "/track" },
       { label: "Shipping", href: "/shipping" },
       { label: "Reprints and refunds", href: "/reprints" },
       { label: "Contact us", href: "/contact" },
@@ -60,7 +59,12 @@ const COLUMNS = [
 ];
 
 /** The last ask on a page, in that page's words (the client's content document, 2026-11-23). */
-export type FooterCta = { title: string; text: string };
+export type FooterCta = { title: string; text: string; links?: { href: string; label: string }[] };
+
+const CTA_LINKS = [
+  { href: "/labels", label: "Shop labels" },
+  { href: "/business", label: "Bulk pricing" },
+];
 
 export function Footer({ cta }: { cta?: FooterCta }) {
   return (
@@ -74,13 +78,12 @@ export function Footer({ cta }: { cta?: FooterCta }) {
           {cta ? cta.text : `Type your size, upload your artwork (or let us design it) and approve a free proof. Ordering ${BULK_FROM.toLocaleString("en-CA")} or more? Bulk prices are built in.`}
         </p>
         <div className="ftr-cta-btns">
-          <Link href="/labels" className="btn btn-primary">
-            Shop labels
-            <Arrow />
-          </Link>
-          <Link href="/business" className="btn btn-light">
-            Bulk pricing
-          </Link>
+          {(cta?.links ?? CTA_LINKS).map(({ href, label }, i) => (
+            <Link key={href} href={href} className={i === 0 ? "btn btn-primary" : "btn btn-light"}>
+              {label}
+              {(cta?.links || i === 0) && <Arrow />}
+            </Link>
+          ))}
         </div>
       </section>
 
@@ -100,8 +103,11 @@ export function Footer({ cta }: { cta?: FooterCta }) {
         <nav aria-label="Footer" className="ftr-nav">
           {COLUMNS.map((c) => (
             <div key={c.title}>
-              <h3 className="ftr-h">{c.title}</h3>
-              <ul>
+              {/* a column label, not a page heading: the outline stays the page's own */}
+              <p id={`ftr-${c.title.toLowerCase()}`} className="ftr-h">
+                {c.title}
+              </p>
+              <ul aria-labelledby={`ftr-${c.title.toLowerCase()}`}>
                 {c.links.map((l) => (
                   <li key={l.label}>
                     <Link href={l.href} className="ftr-link">

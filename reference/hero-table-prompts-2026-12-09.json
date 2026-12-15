@@ -1,0 +1,116 @@
+{
+  "generated": "2026-12-09",
+  "tool": "Higgsfield, GPT Image 2.6 (gpt_image_2_6), quality high, resolution 2k, background transparent, PNG",
+  "shared_prompt": "Flat print-ready artwork for a single {piece}, shown perfectly straight-on and centred, filling about 90% of the canvas. Transparent background everywhere outside the cut line. {cut} Design: {design} This is the printer's digital artwork file, not a photo or mockup: no table, no drop shadow, no lighting, no highlights, no reflections, no texture overlay, no 3D, no perspective, no curling, no wear. Solid flat ink colours with crisp edges, premium independent packaging design with confident, well-balanced typography. Spell every word exactly as given and add no other words, numbers or logos.",
+  "cleanup": "Each PNG was cleaned before export: alpha >= 240 made opaque; the outside found by flood fill from the canvas edge; the 2 px cut line keeps its own alpha; holes inside the cut (the model leaves some at partial alpha) are filled with the dominant colour of the opaque pixels around them (the gift tag keeps its punched hole); trimmed with a 6 px margin; longest edge 960 px; WebP quality 86, alpha quality 100.",
+  "pieces": [
+    {
+      "file": "public/stickers/table/hot-sauce.webp",
+      "aspect_ratio": "1:1",
+      "piece": "round scalloped badge sticker for a hot sauce",
+      "cut": "The design is die-cut with an even, thick pure white (#FFFFFF) vinyl border, about 4% of the width, following the outer silhouette.",
+      "design": "a deep tomato red (#D42A2A) scalloped badge with 20 soft bumps; a cream (#F6EBD6) inner ring carrying the words \"YOUR BRAND\" arched across the top and \"SMALL BATCH HOT SAUCE\" arched along the bottom in heavy condensed black slab-serif capitals. In the centre, a bold 1960s screen-print illustration of a single curved red chili pepper with a green stem, wrapped in stylised orange and yellow flames, outlined in black, with three tiny cream sparks. A small black ribbon banner across the lower centre reads \"EXTRA HOT\" in cream capitals.",
+      "finish": "gloss"
+    },
+    {
+      "file": "public/stickers/table/coffee.webp",
+      "aspect_ratio": "2:3",
+      "piece": "tall arch-topped (tombstone shape) coffee bag label",
+      "cut": "The label is cut flush to its shape, with no white border.",
+      "design": "deep midnight navy (#15203B) background. A fine engraved-line illustration in flat metallic-gold ink (#C9A24A): a crescent moon and two small stars above layered mountain ridges, with a coffee cherry branch beneath. A thin gold double keyline inset follows the arch. Below the illustration, \"YOUR BRAND\" in tall, bold condensed sans-serif capitals in warm cream (#F3EBDD), then \"SINGLE ORIGIN\" in small widely tracked gold capitals, and at the bottom \"COFFEE ROASTERS\" in small widely tracked cream capitals. Use only navy, gold and cream.",
+      "finish": "matte",
+      "foil": "#d9a94f"
+    },
+    {
+      "file": "public/stickers/table/honey.webp",
+      "aspect_ratio": "1:1",
+      "piece": "pointy-top hexagon honey jar label",
+      "cut": "The label is cut flush to its shape, with no white border.",
+      "design": "warm honey-gold (#F0B23A) background with a subtle tone-on-tone honeycomb pattern in slightly darker amber (#E09A22). In the upper half, a detailed engraved-style honeybee seen from above in black ink. Across the middle, a cream (#FFF4DC) ribbon banner with forked ends reading \"YOUR BRAND\" in a heavy black slab-serif. Under the banner, \"RAW WILDFLOWER HONEY\" in small widely tracked black capitals. A thin black hexagon keyline inset from the edge.",
+      "finish": "gloss"
+    },
+    {
+      "file": "public/stickers/table/candle.webp",
+      "aspect_ratio": "3:2",
+      "piece": "horizontal oval candle label",
+      "cut": "The label is cut flush to its shape, with no white border.",
+      "design": "warm cream (#F1E9D8) background with a thin flat metallic-gold (#C5A059) oval keyline inset from the edge. At the top centre, a small minimalist gold candle-flame icon. In the centre, \"Your Brand\" in an elegant flowing calligraphic script in deep charcoal (#2B2622). Beneath it, \"HAND POURED SOY CANDLE\" in small widely tracked charcoal serif capitals, then \"CEDAR · SMOKE · AMBER\" in even smaller gold serif capitals. Quiet, luxurious, generous space.",
+      "finish": "matte",
+      "foil": "#bb9a52"
+    },
+    {
+      "file": "public/stickers/table/thank-you.webp",
+      "aspect_ratio": "1:1",
+      "piece": "circular kraft-colour sticker",
+      "cut": "Cut flush to the circle, no white border.",
+      "design": "the whole disc is ONE perfectly even, solid, flat colour #C39A6B with absolutely no shading, no smudges, no vignette, no darker patches, no gradients and no paper texture. Printed on it in a single flat dark espresso-brown ink (#3A2415): in the centre, \"thank you\" in a lively hand-lettered brush script, with a small hand-drawn heart above it; \"FOR SUPPORTING SMALL BUSINESS\" in small widely tracked capitals curving along the bottom inside a thin dotted ring; a thin solid ring near the edge. Exactly two colours in the whole image: #C39A6B and #3A2415.",
+      "finish": "kraft"
+    },
+    {
+      "file": "public/stickers/table/approved.webp",
+      "aspect_ratio": "1:1",
+      "piece": "round badge sticker",
+      "cut": "The design is die-cut with an even, thick pure white (#FFFFFF) vinyl border, about 4% of the width, following the outer silhouette.",
+      "design": "a solid black (#111111) disc. A huge bold rounded check mark in label yellow (#FFD21F) in the centre. \"PROOF APPROVED\" arched across the top and \"PRINT READY\" arched along the bottom in heavy extended white sans-serif capitals, separated by two small white five-point stars at the left and right. A thin white inner ring.",
+      "finish": "gloss"
+    },
+    {
+      "file": "public/stickers/table/new-burst.webp",
+      "aspect_ratio": "1:1",
+      "piece": "starburst sticker with 16 sharp points",
+      "cut": "The design is die-cut with an even, thick pure white (#FFFFFF) vinyl border, about 4% of the width, following the outer silhouette.",
+      "design": "a solid hot magenta-pink (#E0187C) burst. In the centre, \"NEW!\" in huge heavy italic white capitals with a thick deep plum (#5B0B33) outline and an offset block shadow in plum, and beneath it \"FLAVOUR\" in small widely tracked white capitals. Two small white four-point sparkles.",
+      "finish": "glitter"
+    },
+    {
+      "file": "public/stickers/table/fresh.webp",
+      "aspect_ratio": "16:9",
+      "piece": "die-cut lettering sticker of the one word \"Fresh!\"",
+      "cut": "An even, thick pure white (#FFFFFF) vinyl border hugs the whole word as one connected silhouette with rounded contours.",
+      "design": "a chunky, bouncy 1970s retro script: tangerine orange (#FF6A13) letters with a cream (#FFF3E0) inline highlight stroke, a thick deep brick-red (#8E1B12) outline and an offset block shadow in brick red.",
+      "finish": "gloss"
+    },
+    {
+      "file": "public/stickers/table/caution.webp",
+      "aspect_ratio": "21:9",
+      "piece": "wide rectangular warning sticker with rounded corners",
+      "cut": "The design is die-cut with an even, thick pure white (#FFFFFF) vinyl border, about 4% of the width, following the outer silhouette.",
+      "design": "safety yellow (#FFD21F) background, a block of bold black diagonal hazard stripes at the left end, and to the right \"CAUTION\" in huge black heavy condensed capitals, beneath it \"CONTENTS EXTREMELY STICKY\" and then \"PEEL SLOWLY · KEEP DRY\" in smaller black condensed capitals. A thin black keyline inset from the edge.",
+      "finish": "gloss"
+    },
+    {
+      "file": "public/stickers/table/xmas-tree.webp",
+      "aspect_ratio": "3:4",
+      "piece": "die-cut Christmas tree sticker",
+      "cut": "The design is die-cut with an even, thick pure white (#FFFFFF) vinyl border, about 4% of the width, following the outer silhouette.",
+      "design": "a stylised three-tier Christmas tree in ONE perfectly even, solid, flat emerald green (#1E7A45) with soft rounded tiers, a cream (#FFF4DC) scalloped garland swooping across each tier, round red (#D3202E) and gold (#E2B33C) baubles, a five-point gold star on top and a small brown (#6B3F1F) trunk. Every area is one solid flat colour: no shading, no smudges, no darker patches, no gradients. No words.",
+      "finish": "glitter"
+    },
+    {
+      "file": "public/stickers/table/merry.webp",
+      "aspect_ratio": "1:1",
+      "piece": "round Christmas seal sticker",
+      "cut": "The design is die-cut with an even, thick pure white (#FFFFFF) vinyl border, about 4% of the width, following the outer silhouette.",
+      "design": "a deep cranberry red (#B3151E) disc with a thin flat metallic-gold (#C9A24A) ring inset near the edge. In the centre, \"Merry Christmas\" in a flowing cream (#FFF4DC) script on two lines, a small sprig of holly with two green leaves and three red berries above it, and \"FROM YOUR BRAND\" in small widely tracked gold capitals curving along the bottom.",
+      "finish": "gloss",
+      "foil": "#cea94b"
+    },
+    {
+      "file": "public/stickers/table/snowflake.webp",
+      "aspect_ratio": "1:1",
+      "piece": "die-cut snowflake sticker",
+      "cut": "Cut flush to the snowflake's silhouette (no separate white border); the arms are thick enough to cut.",
+      "design": "one large, intricate six-armed snowflake with branching crystal arms and a hexagon at the centre, filled in a pale pearl silver-white (#E7E9EF) with fine light grey-blue (#B8C2D6) engraved line details and a thin grey-blue outline. No words. (The shader turns its light, unsaturated areas holographic.)",
+      "finish": "holo"
+    },
+    {
+      "file": "public/stickers/table/gift-tag.webp",
+      "aspect_ratio": "3:2",
+      "piece": "horizontal kraft paper gift tag",
+      "cut": "The tag's left end is cut as a pointed shoulder (both left corners clipped at 45 degrees) with a round punched hole near the left end; the hole is transparent. Cut flush, no white border.",
+      "design": "flat kraft-brown (#C39A6B) printed in deep red (#A3161D) and forest green (#1F5A36). On two ruled lines: \"To\" in small red capitals followed by \"You\" in red handwritten script; below, \"From\" in small red capitals followed by \"Your Brand\" in red handwritten script. A small holly sprig (green leaves, red berries) in the top-right corner. A thin green dashed border inset from the edge.",
+      "finish": "kraft"
+    }
+  ],
+  "notes": "thank-you and xmas-tree were generated twice: the first versions had smudged, uneven fills; the prompts above are the second ones, which ask for perfectly even flat fills."
+}

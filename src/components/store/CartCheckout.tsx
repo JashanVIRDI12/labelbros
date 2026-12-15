@@ -481,7 +481,7 @@ function OrderPlaced({ placed, onBack }: { placed: Placed; onBack: () => void })
           <p className="sent-body">
             {ref ? (
               <>
-                Order <b>{ref}</b> is saved. Keep this number to track it.{" "}
+                Order <b>{ref}</b> is saved. Keep this number for your records.{" "}
               </>
             ) : received ? (
               "We have your order by email. "
@@ -543,12 +543,6 @@ function OrderPlaced({ placed, onBack }: { placed: Placed; onBack: () => void })
           </ol>
 
           <div className="placed-links">
-            {ref && (
-              <Link href="/track" className="text-link">
-                Track your order
-                <Arrow />
-              </Link>
-            )}
             {received ? (
               <Link href="/labels" className="text-link" onClick={forgetPlaced}>
                 Keep shopping

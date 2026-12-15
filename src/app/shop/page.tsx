@@ -23,10 +23,10 @@ export default function ShopPage() {
       <main id="main" className="store" data-motion-root>
         <Motion name="reveal" />
         <CategoryHero trail={[{ name: "Shop", href: "/shop" }]} title="Shop everything." lede="Every label and sticker we print. Pick one, type your size in inches, and the price follows." facts={[PROOF, SHIPS]} aside={<QuickPrice />} />
-        <ProductShowcase id="shop-labels" title="Labels." products={LABEL_PRODUCTS.filter((p) => p.group === "product")} />
+        <ProductShowcase id="shop-labels" title="Custom labels." products={LABEL_PRODUCTS.filter((p) => p.group === "product")} />
         <ProductGrid id="shop-formats" title="Label formats." products={LABEL_PRODUCTS.filter((p) => p.group === "format")} cols={4} />
-        <ProductGrid id="shop-stickers" title="Stickers." products={STICKER_PRODUCTS} cols={3} />
-        <ProductGrid id="shop-deals" title="Deals and samples." products={[...DEALS, ...(SAMPLE_PACK ? [SAMPLE_PACK] : [])]} cols={3} />
+        <ProductGrid id="shop-stickers" title="Custom stickers." products={STICKER_PRODUCTS} cols={3} />
+        <ProductGrid id="shop-deals" title="Sticker deals and samples." products={[...DEALS, ...(SAMPLE_PACK ? [SAMPLE_PACK] : [])]} cols={3} />
       </main>
       <Footer />
     </>

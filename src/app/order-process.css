@@ -107,7 +107,7 @@
   overflow: clip;
   overflow-clip-margin: 0.08em;
   max-width: 13ch;
-  font-size: clamp(2.1rem, 3.4vw, 3.15rem);
+  font-size: var(--h3);
   font-weight: 900;
   font-stretch: 112%;
   line-height: 0.98;
@@ -375,7 +375,7 @@
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   }
   .op-title {
-    font-size: 2.25rem;
+    font-size: var(--h3);
   }
   .op-story {
     padding: 28px;
@@ -421,7 +421,7 @@
   }
   .op-title {
     max-width: 15ch;
-    font-size: clamp(2rem, 8vw, 2.6rem);
+    font-size: var(--h3);
   }
   .op-body {
     margin-top: 18px;

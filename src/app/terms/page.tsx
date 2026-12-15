@@ -5,9 +5,9 @@ import { pageMeta } from "@/lib/meta";
 import { BRAND, PAY_ONLINE, contactOr } from "@/lib/site";
 
 export const metadata: Metadata = pageMeta({
-  title: `Terms of sale · ${BRAND}`,
+  title: `Terms of sale for custom labels and stickers · ${BRAND}`,
   description:
-    "The terms for ordering custom stickers and labels from Label Bros: proofs and approval, your artwork, prices in CAD or USD, payment, production, delivery and cancellations.",
+    "The terms for ordering custom labels and stickers from Label Bros: proofs, artwork, prices in CAD or USD, payment, production, delivery, cancellations.",
   path: "/terms",
 });
 

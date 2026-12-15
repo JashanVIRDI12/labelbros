@@ -1,0 +1,337 @@
+{
+ "ledger_version": "1.0.0",
+ "suite_version": "3.3.0",
+ "created_at": "2026-12-09T07:48:47Z",
+ "request": {
+  "summary": "Find and fix anything an SEO manager would flag on labelbros.ca (headings, on-page, content, technical, schema, commerce, images, links, sitemap/robots, CA/US targeting); verify today's heading/meta fixes; prioritized evidence-backed list",
+  "mode": "broad",
+  "authorized_boundary": "Read-only audit of the local build plus safe local fixes that keep the client's wording; no deploy, push, provider changes, orders or form submissions"
+ },
+ "overall_state": "blocked",
+ "skills": [
+  {
+   "skill": "ai-search-research",
+   "state": "not-applicable",
+   "reason": "No AI-search goal in the request and no engine observations to collect",
+   "evidence_refs": [],
+   "output_refs": [],
+   "blocker": null,
+   "owner_decision_ref": null
+  },
+  {
+   "skill": "seo-aeo",
+   "state": "not-applicable",
+   "reason": "No AI answer-engine goal in the request",
+   "evidence_refs": [],
+   "output_refs": [],
+   "blocker": null,
+   "owner_decision_ref": null
+  },
+  {
+   "skill": "seo-geo",
+   "state": "not-applicable",
+   "reason": "No generative-engine citation goal in the request",
+   "evidence_refs": [],
+   "output_refs": [],
+   "blocker": null,
+   "owner_decision_ref": null
+  },
+  {
+   "skill": "ai-visibility-monitor",
+   "state": "not-applicable",
+   "reason": "No AI visibility tracking requested",
+   "evidence_refs": [],
+   "output_refs": [],
+   "blocker": null,
+   "owner_decision_ref": null
+  },
+  {
+   "skill": "seo",
+   "state": "completed",
+   "reason": "Router screened all 27 lanes, ran the applicable ones and wrote one consolidated result",
+   "evidence_refs": [
+    "delivery-summary.md"
+   ],
+   "output_refs": [
+    "delivery-summary.md",
+    "technical-and-commerce.md",
+    "content-and-architecture.md"
+   ],
+   "blocker": null,
+   "owner_decision_ref": null
+  },
+  {
+   "skill": "seo-action-plan",
+   "state": "completed",
+   "reason": "Provisional action list with owners; no formal findings bundle was produced",
+   "evidence_refs": [
+    "delivery-summary.md#prioritized-findings"
+   ],
+   "output_refs": [
+    "delivery-summary.md"
+   ],
+   "blocker": null,
+   "owner_decision_ref": null
+  },
+  {
+   "skill": "seo-agentic",
+   "state": "not-applicable",
+   "reason": "No agent task-completion goal; forms and checkout were out of bounds",
+   "evidence_refs": [],
+   "output_refs": [],
+   "blocker": null,
+   "owner_decision_ref": null
+  },
+  {
+   "skill": "seo-architecture",
+   "state": "completed",
+   "reason": "Inbound internal links counted per page; no orphans; /shop and the deal pages are weakly linked",
+   "evidence_refs": [
+    "content-and-architecture.md#internal-links"
+   ],
+   "output_refs": [
+    "content-and-architecture.md"
+   ],
+   "blocker": null,
+   "owner_decision_ref": null
+  },
+  {
+   "skill": "seo-authority",
+   "state": "blocked",
+   "reason": "Backlink and mention review needs a link index",
+   "evidence_refs": [],
+   "output_refs": [],
+   "blocker": "No backlink data source available",
+   "owner_decision_ref": null
+  },
+  {
+   "skill": "seo-audit",
+   "state": "completed",
+   "reason": "Full-site crawl of the 37 sitemap URLs plus 5 extra routes across all applicable lanes",
+   "evidence_refs": [
+    "raw/sitemap.xml",
+    "raw/robots.txt"
+   ],
+   "output_refs": [
+    "delivery-summary.md"
+   ],
+   "blocker": null,
+   "owner_decision_ref": null
+  },
+  {
+   "skill": "seo-commerce",
+   "state": "completed",
+   "reason": "Price parity fixed (11 mismatches to 0); currency-by-location conflict with Google's per-currency URL guidance documented for the owner",
+   "evidence_refs": [
+    "raw/price-parity-before.json",
+    "raw/price-parity-after.json",
+    "raw/currency-us-render.json"
+   ],
+   "output_refs": [
+    "technical-and-commerce.md"
+   ],
+   "blocker": null,
+   "owner_decision_ref": null
+  },
+  {
+   "skill": "seo-competitor-pages",
+   "state": "not-applicable",
+   "reason": "No comparison or alternative pages planned",
+   "evidence_refs": [],
+   "output_refs": [],
+   "blocker": null,
+   "owner_decision_ref": null
+  },
+  {
+   "skill": "seo-content",
+   "state": "completed",
+   "reason": "Placeholders, near-duplicate product copy and copy gaps against target queries reviewed; client copy left unchanged",
+   "evidence_refs": [
+    "raw/placeholders.json"
+   ],
+   "output_refs": [
+    "content-and-architecture.md"
+   ],
+   "blocker": null,
+   "owner_decision_ref": null
+  },
+  {
+   "skill": "seo-hreflang",
+   "state": "completed",
+   "reason": "One URL set serves CA and US, so there is nothing to annotate; hreflang applies only with separate US URLs",
+   "evidence_refs": [
+    "technical-and-commerce.md#international-targeting"
+   ],
+   "output_refs": [
+    "technical-and-commerce.md"
+   ],
+   "blocker": null,
+   "owner_decision_ref": null
+  },
+  {
+   "skill": "seo-images",
+   "state": "completed",
+   "reason": "2,701 image tags checked for alt, dimensions, oversizing and lazy loading; OG image on every page",
+   "evidence_refs": [
+    "content-and-architecture.md#images"
+   ],
+   "output_refs": [
+    "content-and-architecture.md"
+   ],
+   "blocker": null,
+   "owner_decision_ref": null
+  },
+  {
+   "skill": "seo-local",
+   "state": "completed",
+   "reason": "Address, phone and locality consistent; Organization markup completed; Business Profile not checkable from here",
+   "evidence_refs": [
+    "content-and-architecture.md#local-and-name-address-and-phone"
+   ],
+   "output_refs": [
+    "content-and-architecture.md"
+   ],
+   "blocker": null,
+   "owner_decision_ref": null
+  },
+  {
+   "skill": "seo-news-discover",
+   "state": "not-applicable",
+   "reason": "Not a news or Discover publisher",
+   "evidence_refs": [],
+   "output_refs": [],
+   "blocker": null,
+   "owner_decision_ref": null
+  },
+  {
+   "skill": "seo-page",
+   "state": "completed",
+   "reason": "Titles, descriptions, H1s and heading order checked on all 37 pages at 1440 and 390 px; all pass",
+   "evidence_refs": [
+    "content-and-architecture.md#headings-and-meta-verified"
+   ],
+   "output_refs": [
+    "content-and-architecture.md"
+   ],
+   "blocker": null,
+   "owner_decision_ref": null
+  },
+  {
+   "skill": "seo-plan",
+   "state": "completed",
+   "reason": "Findings sequenced by impact and owner in the delivery summary",
+   "evidence_refs": [
+    "delivery-summary.md#prioritized-findings"
+   ],
+   "output_refs": [
+    "delivery-summary.md"
+   ],
+   "blocker": null,
+   "owner_decision_ref": null
+  },
+  {
+   "skill": "seo-programmatic",
+   "state": "completed",
+   "reason": "25 template-built product pages compared for shared text: median 19%, highest 65%",
+   "evidence_refs": [
+    "content-and-architecture.md#duplicate-and-thin-content"
+   ],
+   "output_refs": [
+    "content-and-architecture.md"
+   ],
+   "blocker": null,
+   "owner_decision_ref": null
+  },
+  {
+   "skill": "seo-research",
+   "state": "completed",
+   "reason": "69 tracker queries mapped to pages and checked against titles, H1s and body; no volumes invented",
+   "evidence_refs": [
+    "content-and-architecture.md#query-to-page-ownership"
+   ],
+   "output_refs": [
+    "content-and-architecture.md"
+   ],
+   "blocker": null,
+   "owner_decision_ref": null
+  },
+  {
+   "skill": "seo-performance",
+   "state": "blocked",
+   "reason": "Search Console and GA4 data are needed for real-visitor metrics and query positions",
+   "evidence_refs": [],
+   "output_refs": [],
+   "blocker": "No Search Console or GA4 access in this session",
+   "owner_decision_ref": null
+  },
+  {
+   "skill": "seo-schema",
+   "state": "completed",
+   "reason": "Product, Offer, BreadcrumbList, Organization and FAQPage reviewed; Organization address and phone fixed",
+   "evidence_refs": [
+    "technical-and-commerce.md#structured-data"
+   ],
+   "output_refs": [
+    "technical-and-commerce.md"
+   ],
+   "blocker": null,
+   "owner_decision_ref": null
+  },
+  {
+   "skill": "seo-sitemap",
+   "state": "completed",
+   "reason": "Sitemap lists the 37 indexable pages with lastmod and no private or noindex URLs",
+   "evidence_refs": [
+    "raw/sitemap.xml"
+   ],
+   "output_refs": [
+    "technical-and-commerce.md#robots-and-sitemap"
+   ],
+   "blocker": null,
+   "owner_decision_ref": null
+  },
+  {
+   "skill": "seo-technical",
+   "state": "completed",
+   "reason": "Status, canonicals, robots, noindex, redirects, 404, favicon and Lighthouse mobile checked",
+   "evidence_refs": [
+    "raw/lighthouse-mobile.json",
+    "raw/robots.txt"
+   ],
+   "output_refs": [
+    "technical-and-commerce.md"
+   ],
+   "blocker": null,
+   "owner_decision_ref": null
+  },
+  {
+   "skill": "seo-video",
+   "state": "not-applicable",
+   "reason": "No video on the site",
+   "evidence_refs": [],
+   "output_refs": [],
+   "blocker": null,
+   "owner_decision_ref": null
+  },
+  {
+   "skill": "optimise-seo",
+   "state": "completed",
+   "reason": "Two safe local fixes inside the authorized boundary (price parity, Organization markup); verified, not deployed",
+   "evidence_refs": [
+    "raw/price-parity-after.json"
+   ],
+   "output_refs": [
+    "delivery-summary.md#fixed-locally-uncommitted-not-deployed"
+   ],
+   "blocker": null,
+   "owner_decision_ref": null
+  }
+ ],
+ "coverage_summary": "27 screened: 17 completed, 2 blocked (seo-performance, seo-authority: no Search Console, GA4 or backlink access), 8 not applicable",
+ "limitations": [
+  "Audit of the local build, not the live site; the changes are not deployed",
+  "No Search Console, GA4, CrUX or backlink data",
+  "No keyword volumes for label queries; none invented",
+  "Action list is provisional; no formal findings bundle"
+ ]
+}

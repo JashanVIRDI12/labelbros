@@ -1,0 +1,49 @@
+{
+ "note": "Before the fix: Product JSON-LD price vs the visible default Order total after hydration (CAD), crawl of 2026-12-09T07:51Z",
+ "mismatches": {
+  "custom-labels": {
+   "schema": 208,
+   "visible": 212
+  },
+  "roll-labels": {
+   "schema": 307,
+   "visible": 313
+  },
+  "food-labels": {
+   "schema": 208,
+   "visible": 212
+  },
+  "beverage-labels": {
+   "schema": 445,
+   "visible": 435
+  },
+  "bottle-labels": {
+   "schema": 361,
+   "visible": 364
+  },
+  "coffee-labels": {
+   "schema": 366,
+   "visible": 371
+  },
+  "candle-labels": {
+   "schema": 223,
+   "visible": 226
+  },
+  "cosmetic-labels": {
+   "schema": 169,
+   "visible": 171
+  },
+  "supplement-labels": {
+   "schema": 385,
+   "visible": 390
+  },
+  "circle-labels": {
+   "schema": 205,
+   "visible": 209
+  },
+  "sheet-labels": {
+   "schema": 151,
+   "visible": 153
+  }
+ }
+}

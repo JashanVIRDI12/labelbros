@@ -1,0 +1,36 @@
+{
+ "placeholders": {
+  "/shipping": [
+   "[[CANADA CARRIERS, e.g. Canada Post, UPS or Purolator]]",
+   "[[CONFIRM: how long to report a lost parcel]]",
+   "[[CONFIRM: rush fee]]",
+   "[[CONFIRM: the tracking number]]",
+   "[[CONFIRM]]",
+   "[[DELIVERY TIMES BY REGION, e.g. 1\u20133 business days in your province, 3\u20137 elsewhere]]",
+   "[[DRAFT: have a lawyer review before launch]]",
+   "[[US AND WORLDWIDE DELIVERY TIMES]]"
+  ],
+  "/reprints": [
+   "[[CONFIRM: design fee kept if we already designed it]]",
+   "[[CONFIRM: refund when a reprint can't fix it]]",
+   "[[CONFIRM]]",
+   "[[DRAFT: have a lawyer review before launch]]",
+   "[[RESPONSE TIME, e.g. one business day]]"
+  ],
+  "/privacy": [
+   "[[ARTWORK RETENTION, e.g. 2 years]]",
+   "[[CANADA CARRIERS]]",
+   "[[DRAFT: have a lawyer review before launch]]",
+   "[[EMAIL PROVIDER]]",
+   "[[LEGAL BUSINESS NAME]]",
+   "[[MESSAGE RETENTION, e.g. 2 years]]",
+   "[[PRIVACY OFFICER NAME]]"
+  ],
+  "/terms": [
+   "[[CONFIRM: design fee kept if we already designed it]]",
+   "[[CONFIRM: who owns artwork our designers make]]",
+   "[[DRAFT: have a lawyer review before launch]]",
+   "[[LEGAL BUSINESS NAME]]"
+  ]
+ }
+}

@@ -20,7 +20,7 @@ const fraunces = Fraunces({ subsets: ["latin"], weight: ["600"], style: ["normal
 const yellowtail = Yellowtail({ subsets: ["latin"], weight: "400", variable: "--font-yellowtail", preload: false });
 
 const DESCRIPTION =
-  "Custom product labels on rolls and sheets for food, drinks, candles and cosmetics, with bulk pricing for business. Type your size, upload your artwork or let us design it, and approve a free proof before we print.";
+  "Custom product labels on rolls and sheets for food, drinks, candles and cosmetics, with bulk pricing from 500. Free proof before we print.";
 
 // the site-wide defaults; each page sets its own title, description and canonical (lib/meta.ts)
 export const metadata: Metadata = {

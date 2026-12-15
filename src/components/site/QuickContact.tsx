@@ -102,7 +102,9 @@ export function QuickContact() {
         <button type="button" className="drawer-backdrop" aria-label="Close the quote form" tabIndex={-1} onClick={() => setOpen(false)} />
         <div ref={panel} className="drawer-panel" role="dialog" aria-modal="true" aria-labelledby="qd-title" tabIndex={-1}>
           <header className="drawer-head">
-            <h2 id="qd-title">Get a quote</h2>
+            <p id="qd-title" className="drawer-title">
+              Get a quote
+            </p>
             <button type="button" className="drawer-close" onClick={() => setOpen(false)} aria-label="Close the quote form">
               <svg viewBox="0 0 24 24" aria-hidden="true">
                 <path d="M6 6l12 12M18 6 6 18" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />

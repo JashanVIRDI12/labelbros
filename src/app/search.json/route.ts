@@ -24,7 +24,6 @@ const PAGES: SearchEntry[] = [
   { kind: "page", title: "All stickers", sub: "Custom stickers by material and use", href: "/stickers", words: "stickers all vinyl die-cut" },
   { kind: "page", title: "Bulk & business", sub: "500 to 100,000 labels, pay by invoice, quotes", href: "/business", words: "bulk business wholesale invoice quote volume large order" },
   { kind: "page", title: "How it works", sub: "From your file to your shelf", href: "/how-it-works", words: "how order process steps proof artwork file" },
-  { kind: "page", title: "Track my order", sub: "Where your order is, and Order again", href: "/track", words: "track order status where reorder again repeat" },
   { kind: "page", title: "Shipping", sub: "Costs, times and duties", href: "/shipping", words: "shipping delivery cost time duties courier" },
   { kind: "page", title: "Reprints and refunds", sub: "Our reprint guarantee", href: "/reprints", words: "reprint refund guarantee wrong damaged misprint return" },
   { kind: "page", title: "Contact us", sub: "Ask about a file, a size or an order", href: "/contact", words: "contact phone email call help question" },

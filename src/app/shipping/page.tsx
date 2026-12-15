@@ -5,8 +5,8 @@ import { pageMeta } from "@/lib/meta";
 import { BRAND } from "@/lib/site";
 
 export const metadata: Metadata = pageMeta({
-  title: `Shipping · ${BRAND}`,
-  description: `When your stickers ship, how they travel and what it costs. ${SHIPPING}; US and worldwide by ${WORLD_CARRIERS}, with a note on duties.`,
+  title: `Shipping in Canada, the US and worldwide · ${BRAND}`,
+  description: `When your labels and stickers ship, how they travel and what it costs. Free shipping in Canada over $${FREE_SHIPPING}; US and worldwide by ${WORLD_CARRIERS}.`,
   path: "/shipping",
 });
 
@@ -45,7 +45,7 @@ const SECTIONS: PolicySection[] = [
   {
     id: "tracking",
     title: "Tracking",
-    blocks: ["When your order ships we email you [[CONFIRM: the tracking number]]. You can check your order's status any time on [Track my order](/track)."],
+    blocks: ["When your order ships we email you [[CONFIRM: the tracking number]]."],
   },
   {
     id: "address",

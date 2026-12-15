@@ -20,6 +20,9 @@ import { QuickPrice } from "@/components/store/QuickPrice";
 import { LABEL_PRODUCTS, STICKER_MATERIALS } from "@/lib/products";
 import { BASE_URL, BRAND, CONTACT } from "@/lib/site";
 
+// the footer's address, in parts: "12545 Coleraine Dr, Unit 9, Caledon, ON L7E 3B5"
+const addressParts = CONTACT.address.match(/^(.+), ([^,]+), ([A-Z]{2}) ([A-Z]\d[A-Z] ?\d[A-Z]\d)$/);
+
 // who we are, for search engines (only details the client has filled in)
 const ORGANIZATION = {
   "@context": "https://schema.org",
@@ -30,7 +33,20 @@ const ORGANIZATION = {
   description: "Custom product labels on rolls and sheets for food, drinks, candles and cosmetics, and custom stickers. Bulk pricing for business. Printed in Canada.",
   areaServed: ["CA", "US"],
   ...(CONTACT.email ? { email: CONTACT.email } : {}),
-  ...(CONTACT.phone ? { telephone: CONTACT.phone } : {}),
+  // international form, which search engines read without guessing the country
+  ...(CONTACT.whatsapp ? { telephone: CONTACT.whatsapp.trim().replace(/\s+/g, "-") } : CONTACT.phone ? { telephone: CONTACT.phone } : {}),
+  ...(addressParts
+    ? {
+        address: {
+          "@type": "PostalAddress",
+          streetAddress: addressParts[1],
+          addressLocality: addressParts[2],
+          addressRegion: addressParts[3],
+          postalCode: addressParts[4],
+          addressCountry: "CA",
+        },
+      }
+    : {}),
 };
 
 // nine cards fill three rows of three; "All labels" has the rest
@@ -59,7 +75,7 @@ export default function Home() {
         <section className="shelf-sec" aria-labelledby="by-product-title">
           <div className="sec-head">
             <h2 id="by-product-title" className="display sec-title" data-reveal>
-              We’ve Got a Variety of Labels for Your Product!
+              We’ve got a variety of labels for your product!
             </h2>
             <Link href="/labels" className="text-link">
               All labels

@@ -50,17 +50,23 @@
 }
 
 :root {
+  /* The heading scale (2026-12-08, after the client's SEO review): one size per level across the
+     site, and on every page and screen the H1 is larger than any H2, an H2 larger than any H3.
+     The homepage H1 uses --text-hero; the other pages' H1 is .cat-title (store.css). */
+  --h1-pdp: clamp(2.5rem, 4.4vw, 4rem); /* product pages, beside the photo */
+  --h2: clamp(2rem, 3.6vw, 3.25rem);
+  --h3: clamp(1.4rem, 2.2vw, 2rem);
   --gutter: clamp(16px, 3vw, 48px);
-  --sy: clamp(72px, 10svh, 132px);
-  --sy-sm: clamp(48px, 7svh, 88px);
+  --sy: clamp(52px, 7.5svh, 100px);
+  --sy-sm: clamp(36px, 5svh, 64px);
   --max: 1520px;
   --hdr: 68px;
   color-scheme: light;
 }
 @media (max-width: 767px) {
   :root {
-    --sy: 64px;
-    --sy-sm: 44px;
+    --sy: 48px;
+    --sy-sm: 34px;
     --hdr: 60px;
   }
 }
@@ -121,7 +127,7 @@ body {
   text-wrap: balance;
 }
 .section-title {
-  font-size: clamp(2.4rem, 5.4vw, 5.25rem);
+  font-size: var(--h2);
   font-weight: 900;
   font-stretch: 112%;
   line-height: 0.88;

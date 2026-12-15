@@ -10,7 +10,7 @@ import { DEALS, SAMPLE_PACK, STICKER_MATERIALS, STICKER_USES } from "@/lib/produ
 import { BRAND } from "@/lib/site";
 
 export const metadata = pageMeta({
-  title: `Custom stickers · ${BRAND}`,
+  title: `Custom stickers: vinyl, clear and holographic · ${BRAND}`,
   description: "Custom stickers by material: waterproof vinyl, clear, holographic, glitter, kraft paper, silver and gold. Any shape and size. Free proof before we print.",
   path: "/stickers",
 });
@@ -28,7 +28,7 @@ export default function StickersPage() {
           facts={["Free proof within 12 to 24 hours", "Ships within 2 to 4 business days after proof approval", "Order as few as 10 stickers"]}
         />
         <ProductGrid id="stk-all" title="Pick your material." lede="Clear, colourful, sparkly, or metallic. Find the backdrop for your artwork, then choose a classic shape or have your stickers cut around your design." products={STICKER_MATERIALS} />
-        <ProductGrid id="stk-uses" title="By use." lede="Sheets to hand out, thank-yous for every parcel, and giveaways for your next event." products={STICKER_USES} />
+        <ProductGrid id="stk-uses" title="Stickers by use." lede="Sheets to hand out, thank-yous for every parcel, and giveaways for your next event." products={STICKER_USES} />
         <ProductGrid id="stk-deals" title="Sticker deals." lede="Fixed packs at one price. Pick the finish and add your artwork." products={[...DEALS, ...(SAMPLE_PACK ? [SAMPLE_PACK] : [])]} />
         <Faq
           title="You got questions? We’ve got answers."

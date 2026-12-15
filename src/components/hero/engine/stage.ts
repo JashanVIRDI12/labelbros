@@ -11,12 +11,14 @@ import {
   Scene,
   ShaderMaterial,
   Vector2,
+  Vector4,
   WebGLRenderer,
   type Texture,
 } from "three";
 import { gsap } from "@/lib/gsap";
 import { DESIGNS as ART, renderSticker, yieldToMain, type RenderedSticker, type StickerDesign } from "./art";
 import { warmFonts } from "./fonts";
+import { makeGrain } from "./grain";
 import { pickLayout, type Layout, type Placement } from "./layout";
 import { TABLE_DESIGNS } from "./christmas";
 import { shadowFragment, shadowVertex, stickerFragment, stickerVertex } from "./shaders";
@@ -31,13 +33,22 @@ const SHADOW_MARGIN = 48; // px of room around a sticker for its blurred shadow
 const SHADOW_COLOR = new Color(0.02, 0.05, 0.22);
 const BACK_COLOR = new Color(0.94, 0.92, 0.87);
 
+// each finish: its special effect, how glossy its coat is, and its stock (shaders.ts):
+// [paper tooth, kraft fibre, gloss laminate, ink soaking into an uncoated stock]
 const FINISH = {
-  gloss: { holo: 0, gloss: 1, glitter: 0 },
-  matte: { holo: 0, gloss: 0.25, glitter: 0 },
-  kraft: { holo: 0, gloss: 0.1, glitter: 0 },
-  holo: { holo: 1, gloss: 0.8, glitter: 0 },
-  glitter: { holo: 0, gloss: 0.7, glitter: 1 },
+  gloss: { holo: 0, gloss: 1, glitter: 0, stock: [0, 0, 1, 0] },
+  matte: { holo: 0, gloss: 0.25, glitter: 0, stock: [0.75, 0, 0, 0.75] },
+  kraft: { holo: 0, gloss: 0.1, glitter: 0, stock: [1, 1, 0, 1] },
+  holo: { holo: 1, gloss: 0.8, glitter: 0, stock: [0, 0, 0.3, 0] },
+  glitter: { holo: 0, gloss: 0.7, glitter: 1, stock: [0.2, 0, 0.4, 0] },
 } as const;
+
+/** "#c9a24a" → the foil colour the shader looks for, or none. */
+function foilColor(hex?: string) {
+  if (!hex) return new Vector4(0, 0, 0, 0);
+  const n = parseInt(hex.slice(1), 16);
+  return new Vector4(((n >> 16) & 255) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255, 1);
+}
 
 type Rect = { x: number; y: number; w: number; h: number };
 
@@ -123,7 +134,8 @@ function avoid(home: { x: number; y: number; rot: number }, w: number, h: number
   home.y = Math.max(home.y, top * 0.55);
 }
 
-type Piece = { home: { x: number; y: number; rot: number }; w: number; h: number; full: boolean };
+/** `bleed`: how much of its width a piece may hang off the side of the screen (phones). */
+type Piece = { home: { x: number; y: number; rot: number }; w: number; h: number; full: boolean; bleed?: number };
 
 /**
  * Space the start positions out (client, 2026-11-11: "too much overlap"). Wherever two pieces
@@ -171,8 +183,9 @@ function spread(pieces: Piece[], W: number, H: number, band: { top: number; bott
     for (let i = 0; i < pieces.length; i++) {
       const p = pieces[i];
       const e = ext[i];
-      // on the table: every piece fully on screen (its art box, a little inside the edges)
-      const fullW = e.hw / 0.9 + 6;
+      // on the table: every piece on screen (its art box, a little inside the edges), apart from
+      // what a piece may hang off the side
+      const fullW = (e.hw / 0.9) * (1 - 2 * (p.bleed ?? 0)) + 6;
       p.home.x = clamp(p.home.x, fullW, W - fullW);
       const lo = band.top + e.hh * 0.95;
       const hi = p.full ? Math.max(lo, H - e.hh - 8) : Math.max(lo, band.bottom - e.hh * 0.55);
@@ -215,6 +228,7 @@ export class StickerStage {
   private teaseCall?: gsap.core.Tween;
   private texScale = 2;
   private building = false;
+  private grain: Texture | null = null;
 
   constructor(o: StageOptions) {
     this.o = o;
@@ -234,6 +248,7 @@ export class StickerStage {
     }
     this.renderer.setClearColor(0x000000, 0);
     this.o.mount.appendChild(canvas);
+    this.grain = makeGrain();
 
     const rect = this.o.host.getBoundingClientRect();
     const layout = pickLayout(rect.width);
@@ -280,7 +295,7 @@ export class StickerStage {
       const k = base * (p.s ?? 1);
       const home = { x: p.x * W, y: this.homeY(p, H, band), rot: (p.rot * Math.PI) / 180 };
       avoid(home, art.width * k, art.height * k, keep, band.top);
-      placed.push({ home, w: art.width * k, h: art.height * k, full: p.zone === "full", canvas: art.canvas });
+      placed.push({ home, w: art.width * k, h: art.height * k, full: p.zone === "full", bleed: p.bleed, canvas: art.canvas });
     }
     spread(placed, W, H, band, keep);
     for (const { home, w, h, canvas: c } of placed) {
@@ -339,6 +354,10 @@ export class StickerStage {
       side: DoubleSide,
       uniforms: {
         map: { value: tex },
+        uGrain: { value: this.grain },
+        uSize: { value: new Vector2(art.width, art.height) },
+        uStock: { value: new Vector4(...f.stock) },
+        uFoil: { value: foilColor(design.foil) },
         uDir: { value: new Vector2(-1, 0) },
         uSupport: { value: 0 },
         uPeel: { value: 0 },
@@ -371,6 +390,9 @@ export class StickerStage {
         uLod: { value: 1 },
         uOpacity: { value: 0.4 },
         uColor: { value: SHADOW_COLOR },
+        uContact: { value: new Vector2(0, 0) },
+        uContactLod: { value: 1 },
+        uContactAmt: { value: 0 },
       },
     });
     const shadow = new Mesh(new PlaneGeometry(sw, sh), smat);
@@ -517,7 +539,7 @@ export class StickerStage {
       const w = (s.art.width - 8) * this.k(s);
       const h = (s.art.height - 8) * this.k(s);
       avoid(s.home, w, h, keep, band.top);
-      pieces.push({ home: s.home, w, h, full: p.zone === "full" });
+      pieces.push({ home: s.home, w, h, full: p.zone === "full", bleed: p.bleed });
     }
     spread(pieces, W, H, band, keep);
 
@@ -1052,6 +1074,14 @@ export class StickerStage {
       (su.uSpread.value as Vector2).set(blur / sw, blur / sh);
       su.uLod.value = Math.log2(Math.max(1, blur * s.texScale * rest * 0.5));
       su.uOpacity.value = (0.55 + L * 0.12) * st.opacity * (1 - Math.min(1, st.peel / 400));
+      // contact shadow: the sticker's own outline, a hair down and right of it, fading as it lifts
+      const cx = offX - 1.1;
+      const cy = offY - 1.8;
+      const cr = Math.cos(st.rot);
+      const sr = Math.sin(st.rot);
+      (su.uContact.value as Vector2).set((cx * cr + cy * sr) / (s.art.width * rest), (cx * sr - cy * cr) / (s.art.height * rest));
+      su.uContactLod.value = Math.log2(Math.max(1, 1.4 * s.texScale));
+      su.uContactAmt.value = 0.62 * Math.max(0, 1 - L * 1.6) * st.opacity * (1 - Math.min(1, st.peel / 90));
 
       // keyboard stand-in follows with a transform only (its size is set in layout)
       const pw = s.art.width * rest;
@@ -1088,6 +1118,8 @@ export class StickerStage {
       s.shadow.material.dispose();
       s.proxy.remove();
     }
+    this.grain?.dispose();
+    this.grain = null;
     this.flat.forEach((c) => c.remove());
     this.renderer?.dispose();
     this.renderer?.domElement.remove();

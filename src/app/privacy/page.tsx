@@ -4,9 +4,9 @@ import { pageMeta } from "@/lib/meta";
 import { ANALYTICS_ON, BRAND, PAY_ONLINE, contactOr } from "@/lib/site";
 
 export const metadata: Metadata = pageMeta({
-  title: `Privacy policy · ${BRAND}`,
+  title: `Privacy policy for label and sticker orders · ${BRAND}`,
   description:
-    "What Label Bros collects when you order or write to us, why, who helps us handle it, how long we keep it, and how to see, fix or delete it. Written for Canadian privacy law (PIPEDA).",
+    "What Label Bros collects when you order or write to us, why, who helps us, how long we keep it, and how to see, fix or delete it, under Canadian law.",
   path: "/privacy",
 });
 

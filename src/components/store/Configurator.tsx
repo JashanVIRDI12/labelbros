@@ -211,19 +211,23 @@ export function Configurator({ p, head, media }: { p: Product; head: ReactNode; 
   const oneSize = equal || dieCut;
   const previewArt = artwork === "upload" ? fileUrl : null;
   const artSource = previewArt ?? p.image.label.src;
-  const aspect = artAspect?.src === artSource ? artAspect.aspect : p.image.label.w / p.image.label.h;
+  // The sample artwork's cut line is measured ahead of time (products.ts), so the page opens on the
+  // same size and price the server rendered and search engines read; an upload is measured here.
+  const sample = p.image.label;
+  const measured = artSource === sample.src ? sample.aspect : artAspect?.src === artSource ? artAspect.aspect : null;
+  const aspect = measured ?? sample.aspect;
   const dimensions = dieCut ? artworkSize(w, aspect) : { w, h: equal ? w : h };
-  const artworkPending = !isDeal && dieCut && artAspect?.src !== artSource;
+  const artworkPending = !isDeal && dieCut && measured === null;
   useEffect(() => {
-    if (isDeal) return;
+    if (isDeal || artSource === sample.src) return;
     let cancelled = false;
     prepareArtwork(artSource).then(({ cutline, img }) => {
       if (!cancelled) setArtAspect({ src: artSource, aspect: cutline?.aspect ?? img.naturalWidth / img.naturalHeight });
     }).catch(() => {
-      if (!cancelled) setArtAspect({ src: artSource, aspect: p.image.label.w / p.image.label.h });
+      if (!cancelled) setArtAspect({ src: artSource, aspect: sample.aspect });
     });
     return () => { cancelled = true; };
-  }, [artSource, isDeal, p.image.label.w, p.image.label.h]);
+  }, [artSource, isDeal, sample.src, sample.aspect]);
   const mat = MATERIALS[material];
   const tiers = bulk ? QTY_TIERS.bulk : QTY_TIERS[p.range];
   const presets: [number, number][] = [...new Set(p.presets.map(([pw, ph]) => Math.max(pw, ph)))].map((side) => [side, side]);
