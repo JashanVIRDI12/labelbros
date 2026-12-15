@@ -25,54 +25,55 @@ const SHIPPING = { href: "/shipping", link: "Shipping" };
 
 export const HOME_FAQ: FaqItem[] = [
   {
-    q: "How can I tell if a label will fit my packaging?",
-    a: "Cut a piece of paper to the size you’re considering and tape it onto your container. Check that it sits flat and leaves enough room around curves, seams, and lids. Enter the final width and height in inches when you order.",
+    q: "1. How do I measure my packaging for a label?",
+    a: "Measure the area where the label will sit, then cut a piece of paper to that size and test it on your packaging. Check curves, seams, and lids before entering the final width and height in inches.",
     ...SIZE,
   },
   {
-    q: "Should I order roll labels or sheet labels?",
-    a: "Sheets are handy for small batches you label by hand. Rolls work well when you’re labelling larger batches or using an applicator. If you use a machine, check its roll specifications and unwind direction before ordering.",
+    q: "2. Should I order roll labels or sheet labels?",
+    a: "Sheets are convenient for small batches you label by hand. Rolls suit larger packing runs, dispensers and compatible applicators. If you use a machine, confirm its core size, roll diameter and unwind requirements before ordering.",
     ...ROLLS,
   },
   {
-    q: "What label material works best for my product?",
-    a: "White paper is a good fit for dry goods and boxes. Choose waterproof white BOPP for bottles or jars that get splashed, or clear BOPP when you want the packaging or product to show through. Kraft gives packaging a natural brown finish.",
+    q: "3. Which material should I choose?",
+    a: "Paper works well for dry packaging. White and clear BOPP suit packaging exposed to moisture or splashes. Kraft provides a natural brown surface, while metallic materials add a reflective finish. Tell us about your packaging if you need help choosing.",
     ...MATERIAL,
   },
   {
-    q: "Can I order labels in a custom shape or size?",
-    a: "Yes. Choose your shape and enter the dimensions you need. Custom sizes range from 0.75 to 12 inches.",
+    q: "4. Can I order a custom shape or size?",
+    a: "Yes. Choose your shape and enter the dimensions you need. Label sizes range from 0.75 to 12 inches. Your proof will show the dimensions and cut line for you to review before printing.",
     ...SIZE,
   },
   {
-    q: "What file should I upload for printing?",
-    a: "A PDF or vector file is a good choice, especially for logos and small text. We accept PDF, AI, EPS, SVG, PNG, JPG, TIF, and PSD. If your artwork isn’t ready yet, you can send it after placing your order.",
-    ...HOW,
-  },
-  {
-    q: "Can you design my label for me?",
-    a: "Yes. Select “Design it for me” and tell us what you have in mind. If you have a logo, brand colours, or examples you like, share them along with the wording you want on the label.",
+    q: "5. What artwork files do you accept, and can you help with design?",
+    a: "We accept PDF, AI, EPS, SVG, PNG, JPG, TIF, and PSD files. Send the original artwork or the highest-quality version available. If you need help creating custom labels for business, select “Design it for me” and share your logo, wording, and ideas.",
     ...DESIGN,
   },
   {
-    q: "Can I see my label before you print it?",
-    a: "Yes. Our team checks your artwork and sends a free proof within 12 to 24 hours. You can request changes before approving it. We start printing once you give us the go-ahead.",
+    q: "6. Will I receive a proof before printing?",
+    a: "Yes. We check your artwork and send a free digital proof within 12–24 hours. Review spelling, product information, dimensions, and layout before approving. A digital proof shows the design and cut line; printed colours and special finishes can look different from your screen.",
     ...HOW,
   },
   {
-    q: "How much will my labels cost?",
-    a: "Your price updates as you enter your label specs and quantity. Bulk pricing starts at 500 labels, and the price per label drops as your quantity increases. There are no setup fees or plate charges.",
+    q: "7. How much will my order cost?",
+    a: "Your price depends on the size, material, finish, format and quantity. It updates on the product page as you choose your options. Bulk pricing starts at 500 labels, with no setup fees or plate charges.",
     ...PRICES,
   },
   {
-    q: "Can I pay for a bulk order by invoice?",
-    a: "Yes. Invoice payment is available for orders over $500.",
+    q: "8. Can I pay by invoice?",
+    a: "Business orders over $500 can select “Pay by invoice” at checkout. Enter your billing details and a PO number if needed. Printing begins once payment is received and your proof is approved.",
     ...INVOICE,
   },
   {
-    q: "How soon will my order ship?",
-    a: "We print and ship your order within 2 to 4 business days after you approve the proof. Next-day production is also available. Shipping is free within Canada on orders over $100.",
-    ...HOW,
+    q: "9. Custom labels Canada: Where are orders printed, and when do they ship?",
+    a: "We provide custom label printing Canada businesses can order online, with production in Bolton, Ontario. Orders typically ship within 2–4 business days after proof approval and payment. Canadian shipping is free on orders over $100, and transit time is additional.",
+    ...SHIPPING,
+  },
+  {
+    q: "10. Custom labels USA: Can US businesses place an order?",
+    a: "Yes. US businesses can order through our website. Contact us before ordering if you need delivery details, have a firm deadline, or want a quote for a larger order.",
+    href: "/contact",
+    link: "Contact us",
   },
 ];
 

@@ -1,58 +1,13 @@
-import Link from "next/link";
-import type { ReactNode } from "react";
-import { Faq } from "@/components/home/Faq";
 import type { FaqItem } from "@/components/home/FaqBoard";
 import type { Step } from "@/components/home/Steps";
-import { Arrow } from "@/components/site/Arrow";
+import { CopyLink, CopySection, LabelFormats, type LabelPageCopy } from "./label-page-copy";
 
-export const COFFEE_SLUG = "coffee-labels";
-export const COFFEE_BULK_PANEL = "bulk-calculator";
-export const COFFEE_CTA_LINKS = [
-  { href: "#customize-order", label: "Order coffee labels" },
-  { href: "/business#quote", label: "Get a quote" },
-];
-
-function CopyLink({ href, children }: { href: string; children: ReactNode }) {
+function CoffeeDetails() {
   return (
-    <Link href={href} className="text-link">
-      {children}
-      <Arrow />
-    </Link>
-  );
-}
-
-export function CoffeeIntro({ paragraphs }: { paragraphs: string[] }) {
-  return (
-    <div className="pdp-coffee-intro">
-      {paragraphs.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
-      <ul>
-        <li>Custom sizes from 0.75 to 12 inches</li>
-        <li>Six material options</li>
-        <li>Rolls or sheets</li>
-      </ul>
-      <div className="pdp-coffee-links">
-        <CopyLink href="#customize-order">Start your order</CopyLink>
-        <CopyLink href="/contact">Get design help</CopyLink>
-      </div>
-    </div>
-  );
-}
-
-function CopySection({ headingId, title, children }: { headingId: string; title: string; children: ReactNode }) {
-  return (
-    <section className="pdp-coffee-section" aria-labelledby={headingId}>
-      <h2 id={headingId} className="display sec-title" data-reveal>{title}</h2>
-      <div className="pdp-story-copy">{children}</div>
-    </section>
-  );
-}
-
-export function CoffeeDetails() {
-  return (
-    <div id="product-details" className="pdp-story pdp-coffee-details">
+    <div id="product-details" className="pdp-story pdp-label-details">
       <CopySection headingId="about-title" title="LABELS FOR YOUR BAGS, TINS & POUCHES.">
         <p>Keep your branding consistent across whole beans, ground coffee, samples and gift packs. Your <strong>coffee packaging labels</strong> can share a common layout while using different colours or details to distinguish each roast.</p>
-        <div className="pdp-coffee-grid">
+        <div className="pdp-label-grid">
           <div>
             <h3>Coffee bags</h3>
             <p>Create <strong>custom coffee bag labels</strong> sized for the usable front or back panel. Keep the design clear of folds, seams, closures and any degassing valve.</p>
@@ -74,7 +29,7 @@ export function CoffeeDetails() {
 
       <CopySection headingId="coffee-stickers-title" title="COFFEE STICKERS FOR PACKAGING & PROMOTIONS.">
         <p>Use <strong>custom coffee stickers</strong> to showcase your logo across takeaway packaging, sample packs and gift boxes. They can carry a short message, seasonal artwork or a design customers can keep.</p>
-        <div className="pdp-coffee-grid">
+        <div className="pdp-label-grid">
           <div>
             <h3>Bag and box details</h3>
             <p>Add <strong>coffee bag stickers</strong> for flavour identifiers, promotional messages or finishing touches. Decorative stickers should not replace the packaging’s primary closure.</p>
@@ -92,7 +47,7 @@ export function CoffeeDetails() {
 
       <CopySection headingId="tea-labels-title" title="CUSTOM TEA LABELS FOR EVERY BLEND">
         <p>Give loose-leaf teas, herbal blends and gift selections a consistent look. Leave room for the blend name, ingredients, brewing temperature and steeping time supplied in your artwork.</p>
-        <div className="pdp-coffee-grid">
+        <div className="pdp-label-grid">
           <div>
             <h3>Bags and refill pouches</h3>
             <p>Create <strong>tea bag labels</strong> for outer retail bags, refill packs and individual sachet wrappers. These adhesive options are intended for packaging, not string-and-tag components or direct contact with tea.</p>
@@ -110,7 +65,7 @@ export function CoffeeDetails() {
 
       <CopySection headingId="coffee-materials-title" title="CHOOSE A MATERIAL THAT SUITS YOUR PACKAGING">
         <p>Consider the surface, storage conditions and appearance you want. <strong>Coffee bag labels</strong> for dry shelves have different needs from stickers applied to chilled takeaway packaging.</p>
-        <div className="pdp-coffee-grid">
+        <div className="pdp-label-grid">
           <p><strong>White BOPP:</strong> An opaque, waterproof film that provides a solid background for artwork and product details</p>
           <p><strong>Clear BOPP:</strong> A transparent, waterproof film that leaves the packaging visible through unprinted areas</p>
           <p><strong>White paper:</strong> A bright surface for dry bags, boxes and tins; choose uncoated for handwritten information</p>
@@ -118,7 +73,7 @@ export function CoffeeDetails() {
           <p><strong>Metallic silver:</strong> A reflective silver background for special releases and gift collections</p>
           <p><strong>Metallic gold:</strong> A warm metallic background for decorative details and speciality ranges</p>
         </div>
-        <div className="pdp-coffee-links">
+        <div className="pdp-label-links">
           <CopyLink href="/contact">Get help choosing</CopyLink>
         </div>
       </CopySection>
@@ -126,7 +81,7 @@ export function CoffeeDetails() {
       <CopySection headingId="coffee-sizes-title" title="GET THE FIT AND FINISH RIGHT">
         <p>Choose die-cut, circle or square shapes, with custom dimensions from 0.75 to 12 inches.</p>
         <p>Measure the usable panel and test a paper cutout on the filled package. Check that it clears folds, seams, zippers and valves. For tins and jars, keep it within a surface where it can sit flat.</p>
-        <div className="pdp-coffee-grid">
+        <div className="pdp-label-grid">
           <div>
             <h3>Gloss</h3>
             <p>A shiny finish that complements colourful artwork, illustrations and photography.</p>
@@ -143,38 +98,17 @@ export function CoffeeDetails() {
         <p>A clear <strong>coffee label design</strong> gives the product name priority and leaves enough room for smaller information to remain readable at the final size.</p>
       </CopySection>
 
-      <CopySection headingId="coffee-formats-title" title="CHOOSE ROLLS OR SHEETS FOR YOUR PACKING ROUTINE">
-        <div className="pdp-coffee-grid">
-          <div>
-            <h3>Roll labels</h3>
-            <p>Useful for repeated packing runs, hand dispensers and compatible applicators. If you use a machine, share its core size, maximum roll diameter and unwind requirements before ordering.</p>
-            <CopyLink href="/shop/roll-labels">Choose rolls</CopyLink>
-          </div>
-          <div>
-            <h3>Sheet labels</h3>
-            <p>Convenient for smaller batches, samples and products labelled by hand. Store sheets flat and peel off individual labels as you pack.</p>
-            <CopyLink href="/shop/sheet-labels">Choose sheets</CopyLink>
-          </div>
-        </div>
-      </CopySection>
+      <LabelFormats
+        headingId="coffee-formats-title"
+        title="CHOOSE ROLLS OR SHEETS FOR YOUR PACKING ROUTINE"
+        rollCopy="Useful for repeated packing runs, hand dispensers and compatible applicators. If you use a machine, share its core size, maximum roll diameter and unwind requirements before ordering."
+        sheetCopy="Convenient for smaller batches, samples and products labelled by hand. Store sheets flat and peel off individual labels as you pack."
+      />
     </div>
   );
 }
 
-export function CoffeeBulkCopy() {
-  return (
-    <>
-      <p className="bs-lede">Prepare for cafe restocks, subscription orders, market season or wholesale deliveries. Business orders over $500 can be paid by invoice.</p>
-      <p className="bs-lede">If you need several roast or blend designs, send the quantity required for each. We’ll confirm pricing for the separate versions.</p>
-      <div className="pdp-coffee-links">
-        <CopyLink href={"#" + COFFEE_BULK_PANEL}>Check bulk pricing</CopyLink>
-        <CopyLink href="/business#quote">Request a quote</CopyLink>
-      </div>
-    </>
-  );
-}
-
-export const COFFEE_STEPS: Step[] = [
+const COFFEE_STEPS: Step[] = [
   {
     icon: "size",
     title: "1. CHOOSE YOUR OPTIONS",
@@ -244,6 +178,14 @@ const COFFEE_FAQ: FaqItem[] = [
   },
 ];
 
-export function CoffeeFaq() {
-  return <Faq title="Frequently asked questions" items={COFFEE_FAQ} lede={null} />;
-}
+export const COFFEE_COPY: LabelPageCopy = {
+  Details: CoffeeDetails,
+  bulkParagraphs: [
+    "Prepare for cafe restocks, subscription orders, market season or wholesale deliveries. Business orders over $500 can be paid by invoice.",
+    "If you need several roast or blend designs, send the quantity required for each. We’ll confirm pricing for the separate versions.",
+  ],
+  stepsTitle: "ORDER IN FOUR STEPS.",
+  steps: COFFEE_STEPS,
+  faq: COFFEE_FAQ,
+  orderLabel: "Order coffee labels",
+};

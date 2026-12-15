@@ -17,7 +17,8 @@ import { Reviews } from "@/components/site/Reviews";
 import { TrustStrip } from "@/components/site/Trust";
 import { ProductCard } from "@/components/store/ProductCard";
 import { QuickPrice } from "@/components/store/QuickPrice";
-import { LABEL_PRODUCTS, STICKER_MATERIALS } from "@/lib/products";
+import { pageMeta } from "@/lib/meta";
+import { LABEL_PRODUCTS, STICKER_MATERIALS, productBySlug } from "@/lib/products";
 import { BASE_URL, BRAND, CONTACT } from "@/lib/site";
 
 // the footer's address, in parts: "12545 Coleraine Dr, Unit 9, Caledon, ON L7E 3B5"
@@ -49,13 +50,30 @@ const ORGANIZATION = {
     : {}),
 };
 
-// nine cards fill three rows of three; "All labels" has the rest
-const byProduct = LABEL_PRODUCTS.filter((p) => p.group === "product").slice(0, 9);
+const PRODUCT_CARDS = [
+  { slug: "food-labels", name: "Custom food labels", tagline: "Labels for jars, pouches, boxes and other food packaging, with paper and film options." },
+  { slug: "beverage-labels", name: "Beverage labels", tagline: "Printed product labels for cold brew, juice and other drinks, sized to suit your containers." },
+  { slug: "bottle-labels", name: "Bottle labels", tagline: "Waterproof product labels for bottles exposed to splashes, condensation and everyday handling." },
+  { slug: "coffee-labels", name: "Coffee & tea labels", tagline: "Product packaging labels for coffee bags, tea pouches and tins, with space for blends, origins and brewing details." },
+  { slug: "candle-labels", name: "Custom candle labels", tagline: "Give your jars, tins and candle boxes a consistent look across scents and collections." },
+  { slug: "cosmetic-labels", name: "Custom cosmetic labels", tagline: "Labels for skincare jars, bottles and tubes, with materials and finishes to match your range." },
+  { slug: "wine-beer-labels", name: "Wine & beer labels", tagline: "Labels for wine, beer, cider and spirits, sized to suit your bottles and cans." },
+  { slug: "supplement-labels", name: "Supplement labels", tagline: "Labels for vitamin bottles, tubs and pouches, with space for product details and directions." },
+  { slug: "bakery-labels", name: "Bakery & sweets labels", tagline: "Labels for cake boxes, cookie bags and sweet treats, including branding and packaging seals." },
+];
+const byProduct = PRODUCT_CARDS.flatMap(({ slug, name, tagline }) => {
+  const p = productBySlug(slug);
+  return p ? [{ ...p, name, tagline }] : [];
+});
 const byFormat = LABEL_PRODUCTS.filter((p) => p.group === "format");
 
 // the home page is the canonical "/" (the layout sets none, so pages kept out of search don't point here)
 export const metadata: Metadata = {
-  alternates: { canonical: "/" },
+  ...pageMeta({
+    title: "Custom Labels Canada & USA | Label Bros",
+    description: "Order custom printed labels for products and packaging. Choose your size, shape and material, see pricing online, and approve a free digital proof.",
+    path: "/",
+  }),
   verification: { google: "ddCdJKbnJlrUMT53CsF7w6FS560kbRNjUfB7tENLmnE" },
 };
 
@@ -74,11 +92,15 @@ export default function Home() {
 
         <section className="shelf-sec" aria-labelledby="by-product-title">
           <div className="sec-head">
-            <h2 id="by-product-title" className="display sec-title" data-reveal>
-              We’ve got a variety of labels for your product!
-            </h2>
+            <div className="grid gap-3">
+              <h2 id="by-product-title" className="display sec-title" data-reveal>
+                FIND THE RIGHT LABEL FOR YOUR PRODUCT
+              </h2>
+              <p className="sec-lede">Explore <strong>product labels</strong> for food, drinks, candles, cosmetics and more. Our <strong>custom product labels</strong> give you room for your branding, product details and finishing touches, with materials suited to your packaging.</p>
+              <p className="sec-lede">Choose a category to start creating your <strong>custom printed labels</strong>.</p>
+            </div>
             <Link href="/labels" className="text-link">
-              All labels
+              View all labels
               <Arrow />
             </Link>
           </div>
@@ -94,7 +116,22 @@ export default function Home() {
         <FormatCards products={byFormat} />
 
         <MaterialLab />
-        <BulkSlider />
+        <BulkSlider
+          title="MORE LABELS. LOWER COST PER LABEL."
+          lede="Order bulk custom labels for your next production run or packaging restock. Bulk pricing starts at 500, with quantities up to 100,000 available online."
+        >
+          <p className="bs-lede">Our <strong>custom label printing services</strong> include upfront pricing with no setup fees or plate charges. Business orders over $500 can be paid by invoice. For larger quantities, multiple designs, or specialist materials, request a quote.</p>
+          <div className="mt-3 flex flex-wrap gap-x-5">
+            <Link href="/business" className="text-link">
+              See bulk pricing
+              <Arrow />
+            </Link>
+            <Link href="/business#quote" className="text-link">
+              Request a quote
+              <Arrow />
+            </Link>
+          </div>
+        </BulkSlider>
         <ProcessSteps />
         <StickerCards products={STICKER_MATERIALS} />
 
@@ -104,8 +141,12 @@ export default function Home() {
       </main>
       <Footer
         cta={{
-          title: "Let’s put your brand on it",
-          text: "Choose your label size and upload your artwork, or let us design it for you. You’ll get a free proof to approve before we print. Bulk pricing applies to orders of 500 labels or more.",
+          title: "LET’S PUT YOUR BRAND ON IT",
+          text: "Create custom labels in the size, shape and material your packaging needs. See your price online, send your artwork and approve your free proof before we print.",
+          links: [
+            { href: "/labels", label: "Shop labels" },
+            { href: "/business#quote", label: "Get a quote" },
+          ],
         }}
       />
       <JsonLd data={ORGANIZATION} />

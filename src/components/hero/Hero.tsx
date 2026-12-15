@@ -1,7 +1,6 @@
 import Link from "next/link";
 import type { CSSProperties } from "react";
 import { Arrow } from "@/components/site/Arrow";
-import { BULK_FROM } from "@/lib/options";
 import { StickerControls } from "./StickerControls";
 import { StickerTable } from "./StickerTable";
 
@@ -18,35 +17,37 @@ export function Hero() {
         <h1 id="hero-title" className="hero-title">
           <span className="title-line">
             <span data-keepout style={{ "--i": 0 } as CSSProperties}>
-              Print your brand.
+              CUSTOM LABELS FOR YOUR
             </span>
           </span>{" "}
           <span className="title-line">
             <span data-keepout style={{ "--i": 1 } as CSSProperties}>
-              Make it stick.
+              PRODUCTS &amp; PACKAGING
             </span>
           </span>
         </h1>
 
-        <div className="mt-[clamp(18px,3.2svh,36px)] flex flex-col gap-5 lg:flex-row lg:flex-wrap lg:items-end lg:gap-x-[clamp(24px,3vw,56px)] xl:flex-nowrap">
-          <p data-keepout="hard" className="max-w-[40ch] text-16 leading-[1.45] md:text-18 lg:flex-[1_1_34ch]">
-            Print custom labels and stickers for bottles, boxes, bags, and more. Choose your size, shape, and format, then upload your artwork or let us design it for you. You’ll get a free proof to approve before we print.
-          </p>
+        <div data-qc-avoid className="mt-[clamp(18px,3.2svh,36px)] flex flex-col gap-5 lg:flex-row lg:flex-wrap lg:items-end lg:gap-x-[clamp(24px,3vw,56px)] xl:flex-nowrap">
+          <div data-keepout="hard" className="grid max-w-[52ch] gap-3 lg:flex-[1_1_44ch]">
+            <p className="text-16 leading-[1.45] md:text-18">
+              Label Bros provides <strong>custom label printing</strong> for businesses in Canada and the USA. Create <strong>custom labels</strong> for bottles, jars, boxes and bags, with your choice of size, shape and material. Upload your artwork or get help with the design, then approve a free digital proof before printing.
+            </p>
+            <ul className="hero-trust">
+              <li>Free digital proof within 12-24 hours</li>
+              <li>Printed in Canada</li>
+              <li>Small batches and bulk orders</li>
+            </ul>
+          </div>
           <div data-keepout="hard" className="hero-fade flex flex-col gap-3 sm:flex-row" style={{ "--i": 1 } as CSSProperties}>
             <Link href="/labels" className="btn btn-primary">
               Shop labels
               <Arrow />
             </Link>
-            <Link href="/business" className="btn btn-ghost">
-              Bulk pricing from {BULK_FROM}
+            <Link href="/business#quote" className="btn btn-ghost">
+              Get a quote
+              <Arrow />
             </Link>
           </div>
-          {/* phones: the three reasons to trust the order, right under the buttons */}
-          <ul data-keepout className="hero-fade hero-trust md:hidden" style={{ "--i": 2 } as CSSProperties}>
-            <li>Free proof</li>
-            <li>Bulk from {BULK_FROM}</li>
-            <li>Ships in 2–4 business days</li>
-          </ul>
           <StickerControls />
         </div>
       </div>

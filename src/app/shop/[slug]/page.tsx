@@ -4,6 +4,7 @@ import "../../order-process.css";
 import { notFound } from "next/navigation";
 import { BulkSlider } from "@/components/fx/BulkSlider";
 import { LabelGallery } from "@/components/fx/LabelGallery";
+import { Faq } from "@/components/home/Faq";
 import { STICKER_STEPS, labelSteps } from "@/components/home/Steps";
 import { StepStack } from "@/components/home/StepStack";
 import { TapeMarquee } from "@/components/home/TapeMarquee";
@@ -23,7 +24,10 @@ import { FINISHES, FORMATS, MATERIALS, SHAPES, SIZE_LIMITS, inch } from "@/lib/o
 import { priceIn } from "@/lib/pricing";
 import { PRODUCTS, type Product, formatsOf, materialsOf, productBySlug, shapesOf, unitPriceUsd } from "@/lib/products";
 import { BASE_URL, BRAND } from "@/lib/site";
-import { COFFEE_BULK_PANEL, COFFEE_CTA_LINKS, COFFEE_SLUG, COFFEE_STEPS, CoffeeBulkCopy, CoffeeDetails, CoffeeFaq, CoffeeIntro } from "./coffee-labels";
+import { CANDLE_COPY } from "./candle-labels";
+import { COFFEE_COPY } from "./coffee-labels";
+import { COSMETIC_COPY } from "./cosmetic-labels";
+import { LABEL_BULK_PANEL, LabelBulkCopy, LabelIntro, type LabelPageCopy } from "./label-page-copy";
 
 /*
  * A product page, rebuilt 2026-11-12. The stage fits the photograph's proportions and stays
@@ -36,6 +40,12 @@ import { COFFEE_BULK_PANEL, COFFEE_CTA_LINKS, COFFEE_SLUG, COFFEE_STEPS, CoffeeB
 
 type Params = Promise<{ slug: string }>;
 
+const LABEL_COPY: Partial<Record<string, LabelPageCopy>> = {
+  "coffee-labels": COFFEE_COPY,
+  "candle-labels": CANDLE_COPY,
+  "cosmetic-labels": COSMETIC_COPY,
+};
+
 export function generateStaticParams() {
   return PRODUCTS.map((p) => ({ slug: p.slug }));
 }
@@ -46,7 +56,7 @@ export const instant = false;
 export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
   const p = productBySlug((await params).slug);
   if (!p) return {};
-  const title = p.slug === COFFEE_SLUG ? p.seo.title : `${p.seo.title} · ${BRAND}`;
+  const title = LABEL_COPY[p.slug] ? p.seo.title : `${p.seo.title} · ${BRAND}`;
   return pageMeta({ title, description: p.seo.description, path: `/shop/${p.slug}`, image: p.image.src, noindex: p.group === "test" });
 }
 
@@ -65,18 +75,26 @@ function shownChoice(p: Product) {
 export default async function ProductPage({ params }: { params: Params }) {
   const p = productBySlug((await params).slug);
   if (!p) notFound();
+  const copy = LABEL_COPY[p.slug];
+  const cta = copy ? {
+    ...p.cta,
+    links: [
+      { href: "#customize-order", label: copy.orderLabel },
+      { href: "/business#quote", label: "Get a quote" },
+    ],
+  } : p.cta;
   return (
     <>
       <Header />
-      <Product p={p} />
-      <Footer cta={p.slug === COFFEE_SLUG ? { ...p.cta, links: COFFEE_CTA_LINKS } : p.cta} />
+      <Product p={p} copy={copy} />
+      <Footer cta={cta} />
     </>
   );
 }
 
-function Product({ p }: { p: Product }) {
-  const isCoffee = p.slug === COFFEE_SLUG;
-  const title = isCoffee ? p.aboutTitle : p.name;
+function Product({ p, copy }: { p: Product; copy?: LabelPageCopy }) {
+  const title = copy ? p.aboutTitle : p.name;
+  const Details = copy?.Details;
   const section = p.range === "labels" ? { name: "Labels", href: "/labels" } : { name: "Stickers", href: "/stickers" };
   const more = PRODUCTS.filter((x) => x.slug !== p.slug && x.range === p.range && x.kind === "custom");
   const lim = SIZE_LIMITS[p.range];
@@ -126,13 +144,13 @@ function Product({ p }: { p: Product }) {
                   </span>
                 </h1>
                 <RatingLine />
-                {isCoffee ? <CoffeeIntro paragraphs={p.about} /> : <p className="pdp-tagline">{p.tagline}</p>}
+                {copy ? <LabelIntro paragraphs={p.about} /> : <p className="pdp-tagline">{p.tagline}</p>}
               </div>
             }
           />
         </section>
 
-        {isCoffee ? <CoffeeDetails /> : (
+        {Details ? <Details /> : (
           <>
             {on.length > 0 && <TapeMarquee a={p.uses} b={on} label={`${p.name} for ${p.uses.join(", ")}. ${on.join(", ")}.`} />}
             <section id="product-details" className="pdp-story" aria-labelledby="about-title">
@@ -167,20 +185,20 @@ function Product({ p }: { p: Product }) {
         )}
 
         {p.range === "labels" && p.kind === "custom" && (
-          <BulkSlider slug={p.slug} title={p.bulk?.title} lede={p.bulk?.text} headingId="pdp-bulk-title" panelId={isCoffee ? COFFEE_BULK_PANEL : undefined}>
-            {isCoffee && <CoffeeBulkCopy />}
+          <BulkSlider slug={p.slug} title={p.bulk?.title} lede={p.bulk?.text} headingId="pdp-bulk-title" panelId={copy ? LABEL_BULK_PANEL : undefined}>
+            {copy && <LabelBulkCopy paragraphs={copy.bulkParagraphs} />}
           </BulkSlider>
         )}
         <StepStack
-          title={isCoffee ? "ORDER IN FOUR STEPS." : p.noArtwork ? "Next, make it yours." : p.kind === "deal" ? `How to order your ${p.range}.` : `How to order ${p.name.toLowerCase()}.`}
-          steps={isCoffee ? COFFEE_STEPS : steps}
-          more={!isCoffee}
+          title={copy?.stepsTitle ?? (p.noArtwork ? "Next, make it yours." : p.kind === "deal" ? `How to order your ${p.range}.` : `How to order ${p.name.toLowerCase()}.`)}
+          steps={copy?.steps ?? steps}
+          more={!copy}
           orderHref={p.noArtwork ? "/shop/custom-labels" : "#customize-order"}
           orderLabel={p.noArtwork ? "Start a custom order" : "Back to your order"}
         />
-        {isCoffee ? <CoffeeFaq /> : <TrustStrip compact className="pdp-trust" />}
+        {copy ? <Faq title="Frequently asked questions" items={copy.faq} lede={null} /> : <TrustStrip compact className="pdp-trust" />}
 
-        {!isCoffee && more.length > 0 && (
+        {!copy && more.length > 0 && (
           <section className="lg-sec pdp-more" aria-labelledby="more-title">
             <div className="lg-head">
               <h2 id="more-title" className="display lg-title" data-reveal>

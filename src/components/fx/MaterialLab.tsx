@@ -14,19 +14,19 @@ import { whenReady } from "./when-ready";
  * and screen readers, and without WebGL a flat swatch stands in.
  */
 
-// `note`: what each material is for, in the client's words for the homepage (2026-11-23)
+// `note`: what each material is for, in the homepage copy.
 const LAB: { id: MaterialId; substrate: Substrate; line: string; href: string; note: string }[] = [
-  { id: "white-bopp", substrate: "white", line: "White gloss film", href: "/shop/custom-labels?material=white-bopp", note: "A waterproof white film that wipes clean when splashed with oil or water. Use it on food jars, drink bottles, and bath products." },
-  { id: "clear-bopp", substrate: "clear", line: "Clear film", href: "/shop/custom-labels?material=clear-bopp", note: "A transparent, waterproof film for glass and clear plastic. It gives your artwork a printed-on look while keeping what’s inside visible." },
-  { id: "paper", substrate: "paper", line: "White paper", href: "/shop/custom-labels?material=paper", note: "Bright white paper for dry goods packaging, from boxes and bags to jars. Choose uncoated if you need to write dates by hand." },
-  { id: "kraft", substrate: "kraft", line: "Kraft paper", href: "/shop/custom-labels?material=kraft", note: "Natural brown paper with an uncoated finish that gives packaging a handmade feel. Pair it with dark ink for crisp, easy-to-read labels on coffee bags, candle jars, and gift boxes." },
-  { id: "silver", substrate: "silver", line: "Brushed silver", href: "/shop/custom-labels?material=silver", note: "Brushed silver film that catches the light on cosmetic jars, spirits bottles, and gift boxes." },
-  { id: "gold", substrate: "gold", line: "Brushed gold", href: "/shop/custom-labels?material=gold", note: "Brushed gold film adds a warm sheen to candle jars, spirits bottles, and gift boxes. Choose gloss for extra shine or matte for a softer glow." },
-  { id: "holographic", substrate: "holo", line: "Holographic foil", href: "/shop/holographic-stickers", note: "Rainbow foil that changes colour as you tilt it. Use it to add a flash of colour to logo stickers, packaging, or giveaways." },
-  { id: "glitter", substrate: "glitter", line: "Glitter film", href: "/shop/glitter-stickers", note: "Your design is printed on glitter film that sparkles as it catches the light. Try it for logo stickers, party favours, or limited edition packaging." },
+  { id: "white-bopp", substrate: "white", line: "White gloss film", href: "/shop/custom-labels?material=white-bopp", note: "A waterproof white film for bottles, jars and packaging exposed to moisture or splashes. Choose gloss for shine or matte for a softer finish." },
+  { id: "clear-bopp", substrate: "clear", line: "Clear film", href: "/shop/custom-labels?material=clear-bopp", note: "A transparent, waterproof film that lets glass, clear plastic and the product inside show through unprinted areas." },
+  { id: "paper", substrate: "paper", line: "White paper", href: "/shop/custom-labels?material=paper", note: "A bright white surface for dry packaging, including boxes, bags and jars. Available uncoated, gloss or matte. Choose uncoated when you need to write dates or notes by hand." },
+  { id: "kraft", substrate: "kraft", line: "Kraft paper", href: "/shop/custom-labels?material=kraft", note: "Natural brown paper with an uncoated finish for dry packaging. Dark artwork works well against its brown background, making it a popular choice for coffee bags, candle packaging and gifts." },
+  { id: "silver", substrate: "silver", line: "Brushed silver", href: "/shop/custom-labels?material=silver", note: "A reflective silver film that adds shine to cosmetic packaging, spirits bottles and gift boxes. Available with gloss or matte finishes." },
+  { id: "gold", substrate: "gold", line: "Brushed gold", href: "/shop/custom-labels?material=gold", note: "A warm metallic surface for candle jars, bottles and gift packaging. Choose gloss for extra shine or matte for a more subdued finish." },
+  { id: "holographic", substrate: "holo", line: "Holographic foil", href: "/shop/holographic-stickers", note: "A rainbow effect that shifts as it catches the light. Use it for logo stickers, promotional designs and packaging details you want people to notice." },
+  { id: "glitter", substrate: "glitter", line: "Glitter film", href: "/shop/glitter-stickers", note: "A sparkling backdrop for logo stickers, party favours and special packaging. The effect catches the light as the sticker moves." },
 ];
 
-export function MaterialLab({ title = "The material makes the label.", headingId = "lab-title" }: { title?: string; headingId?: string }) {
+export function MaterialLab({ title = "THE MATERIAL MAKES THE LABEL.", headingId = "lab-title" }: { title?: string; headingId?: string }) {
   const stage = useRef<HTMLDivElement>(null);
   const card = useRef<MaterialSticker | null>(null);
   const [pick, setPick] = useState(0);
@@ -80,7 +80,7 @@ export function MaterialLab({ title = "The material makes the label.", headingId
         <h2 id={headingId} className="display sec-title" data-reveal>
           {title}
         </h2>
-        <p className="sec-lede">Choose a material that suits where your label will go, from a jar in the fridge to a box on the shelf. Pick a sample and tilt it to see how the finish catches the light.</p>
+        <p className="sec-lede">Choose a material that suits your packaging and how it will be handled. Compare paper, waterproof films and decorative finishes for your <strong>custom business labels</strong>.</p>
         <div className="lab-list" role="radiogroup" aria-label="Materials">
           {LAB.map((x, i) => (
             <button
@@ -104,6 +104,10 @@ export function MaterialLab({ title = "The material makes the label.", headingId
             </button>
           ))}
         </div>
+        <Link href="/labels#mats-title" className="text-link mt-3">
+          Explore materials
+          <Arrow />
+        </Link>
       </div>
 
       <div className="lab-stage-wrap">

@@ -1462,6 +1462,9 @@ body:has(.proof-grid) .qc {
   .pcard-spec {
     display: none;
   }
+  .home .pcard-line {
+    display: block;
+  }
   .pcard-go {
     width: 32px;
     height: 32px;
@@ -1498,7 +1501,7 @@ body:has(.proof-grid) .qc {
   }
 }
 .hero-title {
-  font-size: var(--text-hero);
+  font-size: min(var(--text-hero), 5.6vw, 15svh, 8rem);
   font-weight: 900;
   font-stretch: 112%;
   line-height: 0.84;
@@ -1507,10 +1510,11 @@ body:has(.proof-grid) .qc {
 }
 .hero-title .title-line {
   display: block;
+  text-wrap: balance;
 }
 @media (max-width: 639px) {
   .hero-title {
-    font-size: min(13.2vw, 8.6svh);
+    font-size: min(9.4vw, 8svh);
     font-stretch: 100%;
   }
 }
@@ -1582,7 +1586,6 @@ body:has(.proof-grid) .qc {
 .reset-btn:hover {
   background: var(--color-ink);
 }
-/* phones: the hero's trust line, under its buttons (wider screens show the hint instead) */
 @media (min-width: 1024px) {
   .table-controls p {
     white-space: nowrap;
@@ -1601,16 +1604,8 @@ body:has(.proof-grid) .qc {
   gap: 6px;
 }
 .hero-trust li::before {
-  content: "";
-  width: 8px;
-  height: 8px;
-  border-radius: 2px;
-  background: var(--color-signal);
-}
-@media (min-width: 768px) {
-  .hero-trust {
-    display: none;
-  }
+  content: "✓";
+  color: var(--color-signal);
 }
 @media (prefers-reduced-motion: reduce) {
   .reset-btn,

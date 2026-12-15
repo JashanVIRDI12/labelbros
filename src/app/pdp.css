@@ -608,48 +608,48 @@
   color: var(--fg-soft);
 }
 
-.pdp-coffee-intro {
+.pdp-label-intro {
   display: grid;
   gap: 12px;
   max-width: 60ch;
   color: var(--fg-soft);
 }
-.pdp-coffee-intro li::before {
+.pdp-label-intro li::before {
   content: "✓";
   margin-right: 8px;
   color: var(--color-signal);
 }
-.pdp-coffee-links {
+.pdp-label-links {
   display: flex;
   flex-wrap: wrap;
   gap: 0 20px;
   color: var(--fg);
 }
-.bs-copy .pdp-coffee-links {
+.bs-copy .pdp-label-links {
   margin-top: 10px;
 }
-.pdp-coffee-details {
+.pdp-label-details {
   display: grid;
   gap: clamp(36px, 6vw, 88px);
 }
-.pdp-coffee-section {
+.pdp-label-section {
   display: grid;
   gap: clamp(16px, 2vw, 28px);
 }
-.pdp-coffee-section + .pdp-coffee-section {
+.pdp-label-section + .pdp-label-section {
   border-top: 1px solid var(--rule);
   padding-top: clamp(24px, 4vw, 56px);
 }
-.pdp-coffee-section .sec-title {
+.pdp-label-section .sec-title {
   max-width: 24ch;
   font-size: clamp(1.8rem, 4vw, 3.75rem);
 }
-.pdp-coffee-grid {
+.pdp-label-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
   gap: 20px 32px;
 }
-.pdp-coffee-grid h3 {
+.pdp-label-grid h3 {
   margin-bottom: 6px;
   font-size: clamp(1.1rem, 1.5vw, 1.35rem);
   font-weight: 800;

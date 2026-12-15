@@ -30,12 +30,13 @@ export function StickerCards({ products }: { products: Product[] }) {
       <div className="sec-head">
         <div className="sm-head">
           <h2 id="sm-title" className="display sec-title" data-reveal>
-            Stickers, by material.
+            CUSTOM STICKERS FOR MERCH, EVENTS &amp; GIVEAWAYS.
           </h2>
-          <p className="sec-lede">Pick what it&apos;s printed on, then any shape and size.</p>
+          <p className="sec-lede">Turn your logo or artwork into stickers people can use, share, or keep. Explore vinyl, clear, holographic, glitter, kraft, silver and gold materials.</p>
+          <p className="sec-lede">Need <strong>custom sticker labels</strong> for packaging? Compare the available materials or ask our team which option suits your application.</p>
         </div>
         <Link href="/stickers" className="text-link">
-          All stickers
+          Shop stickers
           <Arrow />
         </Link>
       </div>

@@ -19,31 +19,31 @@ export const ICONS = {
 
 export type Step = { icon: keyof typeof ICONS; title: string; body: string; facts?: string[] };
 
-/** The homepage's order track ("Your labels, four steps away"). */
+/** The homepage's order track. */
 export const HOME_STEPS: Step[] = [
   {
     icon: "size",
-    title: "Choose your label",
-    body: "Pick a shape and material, then enter the width, height, and quantity you need.",
-    facts: ["Custom sizes from 0.75 to 12 inches", "6 label materials to choose from", "Pricing updates as you enter your specs"],
+    title: "1. CHOOSE YOUR LABEL",
+    body: "Select your shape, material and finish, then enter your width, height and quantity. Order custom labels online with pricing that updates as you choose.",
+    facts: ["Custom sizes from 0.75 to 12 inches", "Six label materials", "See your price before ordering"],
   },
   {
     icon: "upload",
-    title: "Add your artwork",
-    body: "Have a design ready? Upload it now or send it after you order. If you’d like us to create it, choose “Design it for me” and tell us what you have in mind.",
-    facts: ["Upload a PDF, AI, EPS, SVG, PNG, JPG, TIF, or PSD", "Request a custom design", "Place your order and send the file later"],
+    title: "2. ADD YOUR ARTWORK",
+    body: "Upload your design or choose “Design it for me” and share your logo, wording and ideas. You can also place your order and send the file later.",
+    facts: ["PDF, AI, EPS, SVG, PNG, JPG, TIF or PSD", "Design help available", "Upload now or send after ordering"],
   },
   {
     icon: "proof",
-    title: "Review your free proof",
-    body: "Our team checks your artwork before sending your proof. If your file needs changes, we’ll give you a call and talk through what needs fixing.",
-    facts: ["Free proof within 12 to 24 hours", "Request changes until you’re happy with it", "We print only after you approve"],
+    title: "3. REVIEW YOUR FREE PROOF",
+    body: "We check your artwork and send a digital proof within 12-24 hours. Review the wording, dimensions, layout, and cut line, then approve it or request changes.",
+    facts: ["Free digital proof", "Request changes before approval", "Nothing prints without your approval"],
   },
   {
     icon: "ship",
-    title: "We print and ship",
-    body: "Once you approve your proof, we print and ship your order within 2 to 4 business days.",
-    facts: ["Printed in Canada", "Free shipping within Canada on orders over $100", "Next-day production available"],
+    title: "4. WE PRINT AND SHIP",
+    body: "Once your proof is approved and payment is received, we print, pack and ship your order within 2-4 business days. Delivery time depends on your location.",
+    facts: ["Printed in Bolton, Canada", "Free Canadian shipping on orders over $100", "Ask about next-day production"],
   },
 ];
 

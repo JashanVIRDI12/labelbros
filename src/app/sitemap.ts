@@ -14,7 +14,7 @@ import { BASE_URL } from "@/lib/site";
 type Page = { path: string; priority: number; updated: string; lists?: Product[] };
 
 const PAGES: Page[] = [
-  { path: "/", priority: 1, updated: "2026-12-02", lists: [...LABEL_PRODUCTS, ...STICKER_MATERIALS] },
+  { path: "/", priority: 1, updated: "2026-12-15", lists: [...LABEL_PRODUCTS, ...STICKER_MATERIALS] },
   { path: "/labels", priority: 0.9, updated: "2026-11-25", lists: LABEL_PRODUCTS },
   { path: "/business", priority: 0.9, updated: "2026-11-25", lists: LABEL_PRODUCTS },
   { path: "/stickers", priority: 0.7, updated: "2026-12-02", lists: [...STICKER_PRODUCTS, ...DEALS] },
