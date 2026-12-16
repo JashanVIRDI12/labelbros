@@ -47,7 +47,7 @@ export const HOME_STEPS: Step[] = [
   },
 ];
 
-/** A label page's ordering guide. `what`: "label", or "food label" on the food labels page. */
+/** A label page's ordering guide (pages with their own copy in shop/[slug] bring their own steps). */
 export const labelSteps = (what = "label"): Step[] => [
   {
     icon: "size",

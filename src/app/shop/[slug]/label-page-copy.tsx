@@ -6,6 +6,10 @@ import { Arrow } from "@/components/site/Arrow";
 
 export type LabelPageCopy = {
   Details: () => ReactNode;
+  /** Sections the page's copy places after the bulk price slider. */
+  AfterBulk?: () => ReactNode;
+  /** The three ticks under the intro, when the page's copy names its own. */
+  introFacts?: string[];
   bulkParagraphs: string[];
   stepsTitle: string;
   steps: Step[];
@@ -24,14 +28,14 @@ export function CopyLink({ href, children }: { href: string; children: ReactNode
   );
 }
 
-export function LabelIntro({ paragraphs }: { paragraphs: string[] }) {
+const INTRO_FACTS = ["Custom sizes from 0.75 to 12 inches", "Six material options", "Rolls or sheets"];
+
+export function LabelIntro({ paragraphs, facts = INTRO_FACTS }: { paragraphs: string[]; facts?: string[] }) {
   return (
     <div className="pdp-label-intro">
       {paragraphs.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
       <ul>
-        <li>Custom sizes from 0.75 to 12 inches</li>
-        <li>Six material options</li>
-        <li>Rolls or sheets</li>
+        {facts.map((fact) => <li key={fact}>{fact}</li>)}
       </ul>
       <div className="pdp-label-links">
         <CopyLink href="#customize-order">Start your order</CopyLink>

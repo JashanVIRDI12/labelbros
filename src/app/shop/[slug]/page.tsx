@@ -27,6 +27,7 @@ import { BASE_URL, BRAND } from "@/lib/site";
 import { CANDLE_COPY } from "./candle-labels";
 import { COFFEE_COPY } from "./coffee-labels";
 import { COSMETIC_COPY } from "./cosmetic-labels";
+import { FOOD_COPY } from "./food-labels";
 import { LABEL_BULK_PANEL, LabelBulkCopy, LabelIntro, type LabelPageCopy } from "./label-page-copy";
 
 /*
@@ -44,6 +45,7 @@ const LABEL_COPY: Partial<Record<string, LabelPageCopy>> = {
   "coffee-labels": COFFEE_COPY,
   "candle-labels": CANDLE_COPY,
   "cosmetic-labels": COSMETIC_COPY,
+  "food-labels": FOOD_COPY,
 };
 
 export function generateStaticParams() {
@@ -95,6 +97,7 @@ export default async function ProductPage({ params }: { params: Params }) {
 function Product({ p, copy }: { p: Product; copy?: LabelPageCopy }) {
   const title = copy ? p.aboutTitle : p.name;
   const Details = copy?.Details;
+  const AfterBulk = copy?.AfterBulk;
   const section = p.range === "labels" ? { name: "Labels", href: "/labels" } : { name: "Stickers", href: "/stickers" };
   const more = PRODUCTS.filter((x) => x.slug !== p.slug && x.range === p.range && x.kind === "custom");
   const lim = SIZE_LIMITS[p.range];
@@ -123,7 +126,7 @@ function Product({ p, copy }: { p: Product; copy?: LabelPageCopy }) {
     : [...materialsOf(p).map((m) => MATERIALS[m].label), ...finishes.map((f) => FINISHES[f].label), ...(p.range === "labels" ? formatsOf(p).map((f) => FORMATS[f].label) : []), "Any size"];
   const [lead, ...rest] = p.about;
   // the ordering guide in the client's words: sticker pages (and the sample pack) have their own
-  const steps = p.range === "stickers" || p.noArtwork ? STICKER_STEPS : labelSteps(p.slug === "food-labels" ? "food label" : "label");
+  const steps = p.range === "stickers" || p.noArtwork ? STICKER_STEPS : labelSteps();
 
   return (
     <>
@@ -144,7 +147,7 @@ function Product({ p, copy }: { p: Product; copy?: LabelPageCopy }) {
                   </span>
                 </h1>
                 <RatingLine />
-                {copy ? <LabelIntro paragraphs={p.about} /> : <p className="pdp-tagline">{p.tagline}</p>}
+                {copy ? <LabelIntro paragraphs={p.about} facts={copy.introFacts} /> : <p className="pdp-tagline">{p.tagline}</p>}
               </div>
             }
           />
@@ -189,6 +192,7 @@ function Product({ p, copy }: { p: Product; copy?: LabelPageCopy }) {
             {copy && <LabelBulkCopy paragraphs={copy.bulkParagraphs} />}
           </BulkSlider>
         )}
+        {AfterBulk && <AfterBulk />}
         <StepStack
           title={copy?.stepsTitle ?? (p.noArtwork ? "Next, make it yours." : p.kind === "deal" ? `How to order your ${p.range}.` : `How to order ${p.name.toLowerCase()}.`)}
           steps={copy?.steps ?? steps}
