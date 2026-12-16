@@ -24,7 +24,10 @@ import { FINISHES, FORMATS, MATERIALS, SHAPES, SIZE_LIMITS, inch } from "@/lib/o
 import { priceIn } from "@/lib/pricing";
 import { PRODUCTS, type Product, formatsOf, materialsOf, productBySlug, shapesOf, unitPriceUsd } from "@/lib/products";
 import { BASE_URL, BRAND } from "@/lib/site";
+import { BEVERAGE_COPY } from "./beverage-labels";
+import { BOTTLE_COPY } from "./bottle-labels";
 import { CANDLE_COPY } from "./candle-labels";
+import { CIRCLE_COPY } from "./circle-labels";
 import { COFFEE_COPY } from "./coffee-labels";
 import { COSMETIC_COPY } from "./cosmetic-labels";
 import { FOOD_COPY } from "./food-labels";
@@ -46,6 +49,9 @@ const LABEL_COPY: Partial<Record<string, LabelPageCopy>> = {
   "candle-labels": CANDLE_COPY,
   "cosmetic-labels": COSMETIC_COPY,
   "food-labels": FOOD_COPY,
+  "beverage-labels": BEVERAGE_COPY,
+  "bottle-labels": BOTTLE_COPY,
+  "circle-labels": CIRCLE_COPY,
 };
 
 export function generateStaticParams() {
@@ -98,6 +104,7 @@ function Product({ p, copy }: { p: Product; copy?: LabelPageCopy }) {
   const title = copy ? p.aboutTitle : p.name;
   const Details = copy?.Details;
   const AfterBulk = copy?.AfterBulk;
+  const AfterFaq = copy?.AfterFaq;
   const section = p.range === "labels" ? { name: "Labels", href: "/labels" } : { name: "Stickers", href: "/stickers" };
   const more = PRODUCTS.filter((x) => x.slug !== p.slug && x.range === p.range && x.kind === "custom");
   const lim = SIZE_LIMITS[p.range];
@@ -201,6 +208,7 @@ function Product({ p, copy }: { p: Product; copy?: LabelPageCopy }) {
           orderLabel={p.noArtwork ? "Start a custom order" : "Back to your order"}
         />
         {copy ? <Faq title="Frequently asked questions" items={copy.faq} lede={null} /> : <TrustStrip compact className="pdp-trust" />}
+        {AfterFaq && <AfterFaq />}
 
         {!copy && more.length > 0 && (
           <section className="lg-sec pdp-more" aria-labelledby="more-title">

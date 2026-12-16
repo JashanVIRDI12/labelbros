@@ -8,6 +8,8 @@ export type LabelPageCopy = {
   Details: () => ReactNode;
   /** Sections the page's copy places after the bulk price slider. */
   AfterBulk?: () => ReactNode;
+  /** Sections the page's copy places after the questions, before the closing call. */
+  AfterFaq?: () => ReactNode;
   /** The three ticks under the intro, when the page's copy names its own. */
   introFacts?: string[];
   bulkParagraphs: string[];
