@@ -31,6 +31,7 @@ import { CIRCLE_COPY } from "./circle-labels";
 import { COFFEE_COPY } from "./coffee-labels";
 import { COSMETIC_COPY } from "./cosmetic-labels";
 import { FOOD_COPY } from "./food-labels";
+import { HOLOGRAPHIC_COPY } from "./holographic-stickers";
 import { LABEL_BULK_PANEL, LabelBulkCopy, LabelIntro, type LabelPageCopy } from "./label-page-copy";
 
 /*
@@ -52,6 +53,7 @@ const LABEL_COPY: Partial<Record<string, LabelPageCopy>> = {
   "beverage-labels": BEVERAGE_COPY,
   "bottle-labels": BOTTLE_COPY,
   "circle-labels": CIRCLE_COPY,
+  "holographic-stickers": HOLOGRAPHIC_COPY,
 };
 
 export function generateStaticParams() {
@@ -101,7 +103,8 @@ export default async function ProductPage({ params }: { params: Params }) {
 }
 
 function Product({ p, copy }: { p: Product; copy?: LabelPageCopy }) {
-  const title = copy ? p.aboutTitle : p.name;
+  const holographic = copy === HOLOGRAPHIC_COPY;
+  const title = holographic ? "Custom Holographic Stickers" : copy ? p.aboutTitle : p.name;
   const Details = copy?.Details;
   const AfterBulk = copy?.AfterBulk;
   const AfterFaq = copy?.AfterFaq;
@@ -210,7 +213,7 @@ function Product({ p, copy }: { p: Product; copy?: LabelPageCopy }) {
         {copy ? <Faq title="Frequently asked questions" items={copy.faq} lede={null} /> : <TrustStrip compact className="pdp-trust" />}
         {AfterFaq && <AfterFaq />}
 
-        {!copy && more.length > 0 && (
+        {(!copy || holographic) && more.length > 0 && (
           <section className="lg-sec pdp-more" aria-labelledby="more-title">
             <div className="lg-head">
               <h2 id="more-title" className="display lg-title" data-reveal>

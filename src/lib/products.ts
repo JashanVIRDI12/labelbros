@@ -624,7 +624,7 @@ const ALL: Product[] = [
   },
   {
     slug: "holographic-stickers",
-    updated: "2026-12-04",
+    updated: "2026-12-21",
     name: "Holographic stickers",
     plural: "holographic stickers",
     range: "stickers",
@@ -633,10 +633,9 @@ const ALL: Product[] = [
     tagline: "Rainbow foil that shifts as it moves.",
     aboutTitle: "Give your artwork the holographic treatment",
     about: [
-      "Give your logo or artwork a rainbow finish that shifts as it catches the light. Holographic stickers add colour and shine to merch, packaging, laptops, and giveaways.",
-      "Choose your size and shape, then send us your design or let us create it. You’ll receive a free digital proof to review the artwork and cut line before printing.",
+      "Give your logo or illustration a rainbow shine that changes as you tilt it. Our custom holographic stickers are printed on glossy holographic material for merch, packaging, laptops, and giveaways. Choose your shape, size, and quantity, then review a free digital proof before we print.",
     ],
-    cta: { title: "Give your design a holographic twist.", text: "Transform your logo or artwork into custom stickers with a shifting rainbow shine. Choose your size and shape, upload your design, and approve a free proof before we print." },
+    cta: { title: "Give your design a holographic twist.", text: "Have a logo, illustration or limited release ready to print? Set up your custom holographic stickers and see your price before checkout." },
     uses: ["Merch", "Limited drops", "Packaging", "Events"],
     image: { src: "/products/realistic/holographic-stickers.webp", w: 1024, h: 1280, alt: "Two 3 inch Your Brand holographic stickers with realistic rainbow foil", thumb: "/products/realistic/holographic-stickers-thumb.webp", label: { src: "/products/labels/sticker.webp", w: 716, h: 720, aspect: 0.9942 } },
     tone: "ink",
@@ -645,8 +644,8 @@ const ALL: Product[] = [
     shapes: ["die-cut", "circle", "square"],
     materials: ["holographic"],
     seo: {
-      title: "Custom holographic stickers",
-      description: "Custom holographic stickers in rainbow foil, in any shape and size. Free proof before we print, printed in Canada, free shipping in Canada over $100.",
+      title: "Custom Holographic Stickers | Rainbow Gloss | Label Bros",
+      description: "Print custom holographic stickers with a shifting rainbow shine. Choose die-cut, circle or square shapes in sizes from 1 to 24 inches. Free digital proof.",
     },
   },
   {
