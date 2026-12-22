@@ -136,7 +136,7 @@ const ALL: Product[] = [
   // ---------- labels, by product ----------
   {
     slug: "custom-labels",
-    updated: "2026-12-04",
+    updated: "2026-12-22",
     name: "Custom labels",
     plural: "custom labels",
     range: "labels",
@@ -145,11 +145,11 @@ const ALL: Product[] = [
     tagline: "Any shape, any size, on rolls or sheets.",
     aboutTitle: "Custom labels. Your size. Your style.",
     about: [
-      "Make your products and packaging your own with labels cut to your chosen shape and size. Pick a material and finish to suit your brand, then enter your dimensions and quantity to see your price.",
-      "Choose waterproof BOPP, white paper, kraft, or a metallic finish for bottles, jars, bags, and boxes. Upload your artwork or share your idea with our designers. We’ll check your file and send a free proof for you to approve before printing.",
+      "Print product labels that make your brand stand out, from sauce bottles and coffee pouches to skincare ranges. Our custom label printing service lets you choose the shape, size, material and finish, then order on rolls or sheets.",
+      "Upload artwork or ask for design help, see your price online and review a free digital proof before we print.",
     ],
-    bulk: { title: "Custom labels. More for your budget.", text: "Get a lower price per label when you order 500 or more. Choose your size, material, and quantity to see your price upfront, with no setup fees or plate charges. Orders over $500 can be paid by invoice." },
-    cta: { title: "Your brand. Your way. Your labels.", text: "Choose the size, shape, and finish that suit your packaging. Upload your artwork or let us design it, then approve your free proof before we print." },
+    bulk: { title: "Custom labels. More for your budget.", text: "Order bulk custom labels for your next production run, wholesale restock or seasonal collection. Bulk pricing starts at 500 individual labels. Compare the total and price per label as you change the quantity, with no setup or plate fees." },
+    cta: { title: "Your brand. Your way. Your labels.", text: "Have a package ready to label? Set your size, choose rolls or sheets and see your price. For several designs or a larger run, send us the details for a quote." },
     uses: ["Jars and bottles", "Boxes and bags", "Tins and cans", "Candles and soap", "Gift and retail"],
     image: { src: "/products/realistic/custom-labels.webp", w: 1024, h: 1280, alt: "Jar, kraft pouch and carton with wide rectangular Your Brand labels", thumb: "/products/realistic/custom-labels-thumb.webp", label: { src: "/products/labels/jam.webp", w: 720, h: 334, aspect: 2.0886 } },
     tone: "sky",
@@ -157,8 +157,8 @@ const ALL: Product[] = [
     presets: LABEL_PRESETS,
     badge: "Start here",
     seo: {
-      title: "Custom labels in any size",
-      description: "Custom product labels on rolls or sheets, in any shape and size. Waterproof BOPP, paper, kraft and metallic. Free proof, bulk pricing from 500.",
+      title: "Custom Labels on Rolls & Sheets | Label Bros Canada",
+      description: "Order custom printed labels for bottles, jars, bags and boxes. Choose your size, material and finish, see pricing online and approve a free proof.",
     },
   },
   {
@@ -677,7 +677,7 @@ const ALL: Product[] = [
   },
   {
     slug: "kraft-stickers",
-    updated: "2026-12-04",
+    updated: "2026-12-22",
     name: "Kraft paper stickers",
     plural: "kraft paper stickers",
     range: "stickers",
@@ -686,10 +686,10 @@ const ALL: Product[] = [
     tagline: "Natural brown paper with a handmade feel.",
     aboutTitle: "Kraft paper stickers for the finishing touch",
     about: [
-      "Finish your packaging with natural brown kraft stickers that give boxes, bags, and gifts a handmade feel. Use them for your logo, a thank-you message, or a finishing detail on products you pack by hand.",
-      "Choose your size and shape, then upload your artwork or let us design it. Best suited to dry, indoor use. You’ll receive a free proof to approve before printing.",
+      "Add your logo to a bakery bag, seal tissue inside a gift box or give a small batch its own name. Our kraft stickers are printed on natural brown, uncoated paper that gives everyday packaging a warm, handmade look.",
+      "Use them as kraft paper labels for dry packaging, or print a thank-you message for customer orders. Choose your shape, size and quantity, then upload your design or ask us to create it.",
     ],
-    cta: { title: "Packed with care. Finished with kraft.", text: "Add your name to the gift wrap, a thank-you to the bag, or your logo to every box. Custom kraft paper stickers make those small details feel like part of your brand." },
+    cta: { title: "Packed with care. Finished with kraft.", text: "Put your logo on the box or a thank-you inside every order. Choose your shape and size, then see what your run of kraft paper stickers will cost before checkout." },
     uses: ["Packaging seals", "Thank-you notes", "Gift wrap", "Bakeries"],
     image: { src: "/products/realistic/kraft-stickers.webp", w: 1024, h: 1280, alt: "Round 2 inch kraft Your Brand thank-you stickers on white tissue wrapping", thumb: "/products/realistic/kraft-stickers-thumb.webp", label: { src: "/products/labels/sticker.webp", w: 716, h: 720, aspect: 0.9942 } },
     tone: "sand",
@@ -698,8 +698,8 @@ const ALL: Product[] = [
     shapes: ["die-cut", "circle", "square"],
     materials: ["kraft"],
     seo: {
-      title: "Custom kraft paper stickers",
-      description: "Custom kraft paper stickers with a natural, handmade look, in any shape and size. Free proof before we print, printed in Canada, free shipping over $100.",
+      title: "Kraft Paper Stickers for Custom Packaging | Label Bros",
+      description: "Order custom kraft paper stickers for bags, boxes and gifts. Choose a die-cut, circle or square shape, see your price and approve a free digital proof.",
     },
   },
   {

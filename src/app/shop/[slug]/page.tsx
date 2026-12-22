@@ -31,6 +31,8 @@ import { CIRCLE_COPY } from "./circle-labels";
 import { COFFEE_COPY } from "./coffee-labels";
 import { COSMETIC_COPY } from "./cosmetic-labels";
 import { FOOD_COPY } from "./food-labels";
+import { CUSTOM_LABEL_COPY } from "./custom-labels";
+import { KRAFT_COPY } from "./kraft-stickers";
 import { HOLOGRAPHIC_COPY } from "./holographic-stickers";
 import { LABEL_BULK_PANEL, LabelBulkCopy, LabelIntro, type LabelPageCopy } from "./label-page-copy";
 
@@ -46,6 +48,8 @@ import { LABEL_BULK_PANEL, LabelBulkCopy, LabelIntro, type LabelPageCopy } from 
 type Params = Promise<{ slug: string }>;
 
 const LABEL_COPY: Partial<Record<string, LabelPageCopy>> = {
+  "custom-labels": CUSTOM_LABEL_COPY,
+  "kraft-stickers": KRAFT_COPY,
   "coffee-labels": COFFEE_COPY,
   "candle-labels": CANDLE_COPY,
   "cosmetic-labels": COSMETIC_COPY,
@@ -104,7 +108,8 @@ export default async function ProductPage({ params }: { params: Params }) {
 
 function Product({ p, copy }: { p: Product; copy?: LabelPageCopy }) {
   const holographic = copy === HOLOGRAPHIC_COPY;
-  const title = holographic ? "Custom Holographic Stickers" : copy ? p.aboutTitle : p.name;
+  const preserveProductHeading = copy === CUSTOM_LABEL_COPY || copy === KRAFT_COPY;
+  const title = holographic ? "Custom Holographic Stickers" : copy && !preserveProductHeading ? p.aboutTitle : p.name;
   const Details = copy?.Details;
   const AfterBulk = copy?.AfterBulk;
   const AfterFaq = copy?.AfterFaq;
@@ -213,7 +218,7 @@ function Product({ p, copy }: { p: Product; copy?: LabelPageCopy }) {
         {copy ? <Faq title="Frequently asked questions" items={copy.faq} lede={null} /> : <TrustStrip compact className="pdp-trust" />}
         {AfterFaq && <AfterFaq />}
 
-        {(!copy || holographic) && more.length > 0 && (
+        {(!copy || holographic || preserveProductHeading) && more.length > 0 && (
           <section className="lg-sec pdp-more" aria-labelledby="more-title">
             <div className="lg-head">
               <h2 id="more-title" className="display lg-title" data-reveal>
