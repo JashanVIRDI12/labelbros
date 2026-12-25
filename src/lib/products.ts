@@ -597,7 +597,7 @@ const ALL: Product[] = [
   },
   {
     slug: "clear-stickers",
-    updated: "2026-12-04",
+    updated: "2026-12-26",
     name: "Clear stickers",
     plural: "clear stickers",
     range: "stickers",
@@ -606,10 +606,11 @@ const ALL: Product[] = [
     tagline: "Transparent vinyl: only your design shows.",
     aboutTitle: "Clear stickers that make the surface part of the design",
     about: [
-      "Let glass, coloured bottles, and packaging become the backdrop to your design. Clear vinyl stays transparent in unprinted areas, giving logos, lettering, and illustrations a clean, integrated look.",
-      "Use clear stickers on windows, jars, bottles, or product boxes. Keep the colour of the surface in mind when choosing your artwork, as it will show through the clear areas and influence the finished look.",
+      "Put your artwork on glass, bottles and packaging while keeping the surface visible around it. Our custom clear stickers use transparent vinyl with a gloss finish, giving logos, lettering and illustrations a clean appearance without a solid background.",
+      "Choose your shape, size and quantity. Upload your artwork or ask us to design it, then approve a free digital proof before printing.",
     ],
-    cta: { title: "Make your brand clear.", text: "Put your logo on glass, your artwork on a bottle, or your name on every package. Custom clear stickers let the surface show through while making the design your own." },
+    cta: { title: "Make your brand clear.", text: "Create clear stickers that work with the packaging you’ve chosen. Set your shape and size, upload your artwork and approve your free proof before we print." },
+    moreTitle: "More custom stickers",
     uses: ["Windows and glass", "Bottles", "Packaging"],
     image: { src: "/products/realistic/clear-stickers.webp", w: 1024, h: 1280, alt: "Clear glass jar with a transparent 3 inch Your Brand vinyl sticker", thumb: "/products/realistic/clear-stickers-thumb.webp", label: { src: "/products/labels/sticker.webp", w: 716, h: 720, aspect: 0.9942 } },
     tone: "sky",
@@ -618,8 +619,8 @@ const ALL: Product[] = [
     shapes: ["die-cut", "circle", "square"],
     materials: ["clear-vinyl"],
     seo: {
-      title: "Custom clear stickers",
-      description: "Custom clear vinyl stickers for windows, glass and packaging, in any shape and size. Free proof before we print, printed in Canada, free shipping over $100.",
+      title: "Clear Stickers | Custom Transparent Vinyl | Label Bros",
+      description: "Create custom clear stickers for bottles, jars, windows and packaging. Choose your shape and size, see pricing online and approve a free digital proof.",
     },
   },
   {
@@ -650,7 +651,7 @@ const ALL: Product[] = [
   },
   {
     slug: "glitter-stickers",
-    updated: "2026-12-04",
+    updated: "2026-12-26",
     name: "Glitter stickers",
     plural: "glitter stickers",
     range: "stickers",
@@ -659,10 +660,10 @@ const ALL: Product[] = [
     tagline: "A glitter film that sparkles in every light.",
     aboutTitle: "Glitter stickers. Give your design some sparkle.",
     about: [
-      "Print your logo, lettering, or artwork on glitter film for a finish that sparkles as it catches the light. Add them to party favours, gift packaging, merch, or sticker collections for a playful finishing touch.",
-      "Choose a simple design to let the glitter shine, or use bold artwork to make it part of the look.",
+      "Give your logo, lettering or illustration a sparkling finish. Our custom glitter stickers are printed on glitter film with a gloss finish for merch, gift packaging, event giveaways and personal collections.",
+      "Choose your shape, size and quantity, then upload your artwork or ask us to create the design. You’ll receive a free digital proof before printing.",
     ],
-    cta: { title: "Make your next sticker a glitter one.", text: "Planning a merch drop, party, or special release? Give people a little sparkle to take home with custom glitter stickers made with your artwork." },
+    cta: { title: "Make your next sticker a glitter one.", text: "Planning a merch drop, party or special release? Turn your artwork into glitter stickers people can take home. Choose your size and shape, upload your design and approve your free proof." },
     uses: ["Merch", "Gifts", "Events"],
     image: { src: "/products/realistic/glitter-stickers.webp", w: 1024, h: 1280, alt: "Pink and gold 3 inch Your Brand stickers showing fine glitter film", thumb: "/products/realistic/glitter-stickers-thumb.webp", label: { src: "/products/labels/sticker.webp", w: 716, h: 720, aspect: 0.9942 } },
     tone: "ink",
@@ -671,8 +672,8 @@ const ALL: Product[] = [
     shapes: ["die-cut", "circle", "square"],
     materials: ["glitter"],
     seo: {
-      title: "Custom glitter stickers",
-      description: "Custom glitter stickers that sparkle in every light, in any shape and size. Free proof before we print, printed in Canada, free shipping over $100.",
+      title: "Glitter Stickers | Custom Shapes & Printing | Label Bros",
+      description: "Create custom glitter stickers for merch, gifts and packaging. Choose your shape and size, see pricing online, and approve a free digital proof before printing.",
     },
   },
   {

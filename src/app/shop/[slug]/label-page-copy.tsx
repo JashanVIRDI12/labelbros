@@ -10,8 +10,14 @@ export type LabelPageCopy = {
   AfterBulk?: () => ReactNode;
   /** Sections the page's copy places after the questions, before the closing call. */
   AfterFaq?: () => ReactNode;
+  /** What the page's copy says under "More custom stickers"; that section then comes before the questions. */
+  More?: () => ReactNode;
   /** The three ticks under the intro, when the page's copy names its own. */
   introFacts?: string[];
+  /** The intro's link to the order sheet, when the page's copy names it. */
+  introOrderLabel?: string;
+  /** The words under the order sheet's heading ("Customize your stickers"). */
+  customize?: string[];
   bulkParagraphs: string[];
   stepsTitle: string;
   steps: Step[];
@@ -32,7 +38,7 @@ export function CopyLink({ href, children }: { href: string; children: ReactNode
 
 const INTRO_FACTS = ["Custom sizes from 0.75 to 12 inches", "Six material options", "Rolls or sheets"];
 
-export function LabelIntro({ paragraphs, facts = INTRO_FACTS }: { paragraphs: string[]; facts?: string[] }) {
+export function LabelIntro({ paragraphs, facts = INTRO_FACTS, orderLabel = "Start your order" }: { paragraphs: string[]; facts?: string[]; orderLabel?: string }) {
   return (
     <div className="pdp-label-intro">
       {paragraphs.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
@@ -40,7 +46,7 @@ export function LabelIntro({ paragraphs, facts = INTRO_FACTS }: { paragraphs: st
         {facts.map((fact) => <li key={fact}>{fact}</li>)}
       </ul>
       <div className="pdp-label-links">
-        <CopyLink href="#customize-order">Start your order</CopyLink>
+        <CopyLink href="#customize-order">{orderLabel}</CopyLink>
         <CopyLink href="/contact">Get design help</CopyLink>
       </div>
     </div>
@@ -53,6 +59,24 @@ export function CopySection({ headingId, title, children }: { headingId: string;
       <h2 id={headingId} className="display sec-title" data-reveal>{title}</h2>
       <div className="pdp-story-copy">{children}</div>
     </section>
+  );
+}
+
+/** Other products in the page's own words, under the shelf. */
+export function MoreCards({ items, children }: { items: { name: string; text: string; href: string }[]; children?: ReactNode }) {
+  return (
+    <div className="pdp-more-cards pdp-story-copy">
+      <div className="pdp-label-grid">
+        {items.map((item) => (
+          <div key={item.href}>
+            <h3>{item.name}</h3>
+            <p>{item.text}</p>
+            <CopyLink href={item.href}>Shop {item.name}</CopyLink>
+          </div>
+        ))}
+      </div>
+      {children && <div className="pdp-label-links">{children}</div>}
+    </div>
   );
 }
 

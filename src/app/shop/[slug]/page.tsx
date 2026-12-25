@@ -28,9 +28,11 @@ import { BEVERAGE_COPY } from "./beverage-labels";
 import { BOTTLE_COPY } from "./bottle-labels";
 import { CANDLE_COPY } from "./candle-labels";
 import { CIRCLE_COPY } from "./circle-labels";
+import { CLEAR_COPY } from "./clear-stickers";
 import { COFFEE_COPY } from "./coffee-labels";
 import { COSMETIC_COPY } from "./cosmetic-labels";
 import { FOOD_COPY } from "./food-labels";
+import { GLITTER_COPY } from "./glitter-stickers";
 import { CUSTOM_LABEL_COPY } from "./custom-labels";
 import { KRAFT_COPY } from "./kraft-stickers";
 import { HOLOGRAPHIC_COPY } from "./holographic-stickers";
@@ -58,6 +60,8 @@ const LABEL_COPY: Partial<Record<string, LabelPageCopy>> = {
   "bottle-labels": BOTTLE_COPY,
   "circle-labels": CIRCLE_COPY,
   "holographic-stickers": HOLOGRAPHIC_COPY,
+  "clear-stickers": CLEAR_COPY,
+  "glitter-stickers": GLITTER_COPY,
 };
 
 export function generateStaticParams() {
@@ -108,11 +112,12 @@ export default async function ProductPage({ params }: { params: Params }) {
 
 function Product({ p, copy }: { p: Product; copy?: LabelPageCopy }) {
   const holographic = copy === HOLOGRAPHIC_COPY;
-  const preserveProductHeading = copy === CUSTOM_LABEL_COPY || copy === KRAFT_COPY;
+  const preserveProductHeading = copy === CUSTOM_LABEL_COPY || copy === KRAFT_COPY || copy === CLEAR_COPY || copy === GLITTER_COPY;
   const title = holographic ? "Custom Holographic Stickers" : copy && !preserveProductHeading ? p.aboutTitle : p.name;
   const Details = copy?.Details;
   const AfterBulk = copy?.AfterBulk;
   const AfterFaq = copy?.AfterFaq;
+  const More = copy?.More;
   const section = p.range === "labels" ? { name: "Labels", href: "/labels" } : { name: "Stickers", href: "/stickers" };
   const more = PRODUCTS.filter((x) => x.slug !== p.slug && x.range === p.range && x.kind === "custom");
   const lim = SIZE_LIMITS[p.range];
@@ -142,6 +147,24 @@ function Product({ p, copy }: { p: Product; copy?: LabelPageCopy }) {
   const [lead, ...rest] = p.about;
   // the ordering guide in the client's words: sticker pages (and the sample pack) have their own
   const steps = p.range === "stickers" || p.noArtwork ? STICKER_STEPS : labelSteps();
+  const moreSection = (!copy || holographic || preserveProductHeading) && more.length > 0 && (
+    <section className="lg-sec pdp-more" aria-labelledby="more-title">
+      <div className="lg-head">
+        <h2 id="more-title" className="display lg-title" data-reveal>
+          {p.moreTitle ?? `More custom ${p.range}.`}
+        </h2>
+        <div className="lg-head-side">
+          <p className="sec-lede">Drag the shelf, or pick one.</p>
+          <Link href={section.href} className="text-link">
+            All {p.range}
+            <Arrow />
+          </Link>
+        </div>
+      </div>
+      <LabelGallery products={more} />
+      {More && <More />}
+    </section>
+  );
 
   return (
     <>
@@ -151,6 +174,7 @@ function Product({ p, copy }: { p: Product; copy?: LabelPageCopy }) {
         <section className="pdp-top" aria-labelledby="pdp-title">
           <Configurator
             p={p}
+            words={copy?.customize}
             media={<ProductPhoto p={p} priority sizes="(min-width: 1600px) 600px, (min-width: 1024px) 45vw, (min-width: 768px) 600px, 94vw" />}
             head={
               <div className="pdp-head">
@@ -162,7 +186,7 @@ function Product({ p, copy }: { p: Product; copy?: LabelPageCopy }) {
                   </span>
                 </h1>
                 <RatingLine />
-                {copy ? <LabelIntro paragraphs={p.about} facts={copy.introFacts} /> : <p className="pdp-tagline">{p.tagline}</p>}
+                {copy ? <LabelIntro paragraphs={p.about} facts={copy.introFacts} orderLabel={copy.introOrderLabel} /> : <p className="pdp-tagline">{p.tagline}</p>}
               </div>
             }
           />
@@ -215,26 +239,11 @@ function Product({ p, copy }: { p: Product; copy?: LabelPageCopy }) {
           orderHref={p.noArtwork ? "/shop/custom-labels" : "#customize-order"}
           orderLabel={p.noArtwork ? "Start a custom order" : "Back to your order"}
         />
+        {More && moreSection}
         {copy ? <Faq title="Frequently asked questions" items={copy.faq} lede={null} /> : <TrustStrip compact className="pdp-trust" />}
         {AfterFaq && <AfterFaq />}
 
-        {(!copy || holographic || preserveProductHeading) && more.length > 0 && (
-          <section className="lg-sec pdp-more" aria-labelledby="more-title">
-            <div className="lg-head">
-              <h2 id="more-title" className="display lg-title" data-reveal>
-                {p.moreTitle ?? `More custom ${p.range}.`}
-              </h2>
-              <div className="lg-head-side">
-                <p className="sec-lede">Drag the shelf, or pick one.</p>
-                <Link href={section.href} className="text-link">
-                  All {p.range}
-                  <Arrow />
-                </Link>
-              </div>
-            </div>
-            <LabelGallery products={more} />
-          </section>
-        )}
+        {!More && moreSection}
       </main>
       <JsonLd
         data={{

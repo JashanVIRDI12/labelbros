@@ -159,7 +159,7 @@ function flyToCart(from: Element | null, src?: string) {
  * above the choices; `media`: its photo. The stage beside them shows the photo, or the label as you
  * build it in 3D, and switches to the label the first time a choice changes (until you pick a view).
  */
-export function Configurator({ p, head, media }: { p: Product; head: ReactNode; media: ReactNode }) {
+export function Configurator({ p, head, media, words }: { p: Product; head: ReactNode; media: ReactNode; /** the page's words under the order sheet's heading */ words?: string[] }) {
   const router = useRouter();
   const cur = useCurrency();
   const uid = useId();
@@ -526,6 +526,13 @@ export function Configurator({ p, head, media }: { p: Product; head: ReactNode; 
           <h2>{p.noArtwork ? "Choose your packs" : isDeal ? "Make this pack yours" : `Customize your ${p.range}`}</h2>
           <Link href="/contact">Need a hand?</Link>
         </div>
+        {words && (
+          <div className="cfg-intro">
+            {words.map((t) => (
+              <p key={t}>{t}</p>
+            ))}
+          </div>
+        )}
       {!isDeal && (
         <>
           {shapesOf(p).length > 1 && (
