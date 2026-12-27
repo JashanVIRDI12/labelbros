@@ -13,13 +13,16 @@ import {
   Vector2,
   Vector4,
   WebGLRenderer,
+  type Object3D,
   type Texture,
 } from "three";
 import { gsap } from "@/lib/gsap";
-import { DESIGNS as ART, renderSticker, yieldToMain, type RenderedSticker, type StickerDesign } from "./art";
+import { pace } from "@/lib/pace";
+import { arrange, type Place, type Spot } from "./arrange";
+import { DESIGNS as ART, renderSticker, stickerSize, yieldToMain, type RenderedSticker, type StickerDesign } from "./art";
 import { warmFonts } from "./fonts";
 import { makeGrain } from "./grain";
-import { pickLayout, type Layout, type Placement } from "./layout";
+import { pickLayout, type Layout } from "./layout";
 import { TABLE_DESIGNS } from "./christmas";
 import { shadowFragment, shadowVertex, stickerFragment, stickerVertex } from "./shaders";
 
@@ -67,7 +70,7 @@ type State = {
   opacity: number;
 };
 
-type Sticker = {
+export type Sticker = {
   design: StickerDesign;
   art: RenderedSticker;
   texScale: number;
@@ -94,6 +97,34 @@ type Drag = {
   sway: number;
   samples: { t: number; x: number; y: number }[];
 };
+
+/** The table as it stands this frame, for a layer that lies on it. */
+export type TableFrame = {
+  stickers: readonly Sticker[];
+  W: number;
+  H: number;
+  /** the table's corner in the window */
+  left: number;
+  top: number;
+  /** the layout's scale: a sticker is drawn at base * itemScale * state.scale */
+  base: number;
+  /** how far the camera stands from the table */
+  eye: number;
+  /** goes up when the layout moves the stickers itself */
+  epoch: number;
+};
+
+/** Something that lies on the stickers and moves with them (snowcaps.ts). */
+export interface SnowLayer {
+  group: Object3D;
+  /** true when it has to be drawn again */
+  step(f: TableFrame, dt: number): boolean;
+  /** after the stickers are in place, before the render */
+  place(): void;
+  /** it has melted and can be taken off */
+  readonly gone: boolean;
+  dispose(): void;
+}
 
 export type StageOptions = {
   host: HTMLElement;
@@ -135,15 +166,15 @@ function avoid(home: { x: number; y: number; rot: number }, w: number, h: number
 }
 
 /** `bleed`: how much of its width a piece may hang off the side of the screen (phones). */
-type Piece = { home: { x: number; y: number; rot: number }; w: number; h: number; full: boolean; bleed?: number };
+type Piece = { home: Spot; w: number; h: number; bleed?: number };
 
 /**
- * Space the start positions out (client, 2026-11-11: "too much overlap"). Wherever two pieces
+ * Phones: space the start positions out (client, 2026-11-11: "too much overlap"). Wherever two pieces
  * overlap by more than a sliver, push them apart the shorter way out (sideways when it's close,
  * since the table is wide), keep each on the table and off the words, and repeat until they sit
  * clear. A little overlap is kept: it's a table of labels, not a grid.
  */
-function spread(pieces: Piece[], W: number, H: number, band: { top: number; bottom: number }, keep: Rect[]) {
+function spread(pieces: Piece[], W: number, band: { top: number; bottom: number }, keep: Rect[]) {
   const ext = pieces.map((p) => {
     const e = extents(p.w, p.h, p.home.rot);
     return { hw: e.hw * 0.9, hh: e.hh * 0.9 };
@@ -188,7 +219,7 @@ function spread(pieces: Piece[], W: number, H: number, band: { top: number; bott
       const fullW = (e.hw / 0.9) * (1 - 2 * (p.bleed ?? 0)) + 6;
       p.home.x = clamp(p.home.x, fullW, W - fullW);
       const lo = band.top + e.hh * 0.95;
-      const hi = p.full ? Math.max(lo, H - e.hh - 8) : Math.max(lo, band.bottom - e.hh * 0.55);
+      const hi = Math.max(lo, band.bottom - e.hh * 0.55);
       p.home.y = clamp(p.home.y, lo, hi);
       avoid(p.home, p.w, p.h, keep, band.top);
     }
@@ -226,9 +257,13 @@ export class StickerStage {
   private ro?: ResizeObserver;
   private io?: IntersectionObserver;
   private teaseCall?: gsap.core.Tween;
+  private offPace?: () => void;
   private texScale = 2;
   private building = false;
   private grain: Texture | null = null;
+  private snow: SnowLayer | null = null;
+  private nextSnow: SnowLayer | null = null; // its shader is still being compiled
+  private epoch = 0;
 
   constructor(o: StageOptions) {
     this.o = o;
@@ -247,6 +282,8 @@ export class StickerStage {
       return false;
     }
     this.renderer.setClearColor(0x000000, 0);
+    // asking whether a shader compiled holds the page until it has: only while developing
+    this.renderer.debug.checkShaderErrors = process.env.NODE_ENV !== "production";
     this.o.mount.appendChild(canvas);
     this.grain = makeGrain();
 
@@ -255,13 +292,15 @@ export class StickerStage {
     const band = this.band(rect.height);
     const base = layout.scale(rect.width, rect.height, band.bottom - band.top);
     const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
-    this.texScale = clamp(dpr * Math.max(base * 1.15, 0.8) * 1.15, 1.5, 2.8);
+    // only the stickers this screen shows; others are made if the layout ever needs them
+    const spots = this.plan(rect.width, rect.height, layout);
+    const size = base * Math.max(1, ...[...spots.values()].map((p) => p.grow));
+    this.texScale = clamp(dpr * Math.max(size * 1.15, 0.8) * 1.15, 1.5, 2.8);
 
     // the finished artwork is images; fonts only matter if one falls back to the drawn version
     if (DESIGNS.some((d) => !d.image)) void warmFonts();
 
-    // only the stickers this screen shows; others are made if the layout ever needs them
-    await this.ensure(this.neededIds(rect.width, layout));
+    await this.ensure([...spots.keys()]);
     if (this.destroyed) return false;
     await this.renderer.compileAsync(this.scene, this.camera).catch(() => undefined);
     if (this.destroyed) return false;
@@ -283,21 +322,18 @@ export class StickerStage {
     const H = rect.height;
     const def = pickLayout(W);
     const band = this.band(H);
-    const keep = this.keepouts();
     const base = def.scale(W, H, band.bottom - band.top);
-    const placed: (Piece & { canvas: HTMLCanvasElement })[] = [];
+    const spots = this.plan(W, H, def);
+    const placed: { home: Spot; w: number; h: number; canvas: HTMLCanvasElement }[] = [];
     for (const p of def.items) {
-      if (!this.fits(p, W, band.bottom - band.top)) continue;
+      const spot = spots.get(p.id);
       const design = DESIGNS.find((d) => d.id === p.id);
-      if (!design) continue;
+      if (!spot || !design) continue;
       const art = await renderSticker(design, Math.min(window.devicePixelRatio || 1, 2));
       if (this.destroyed) return;
-      const k = base * (p.s ?? 1);
-      const home = { x: p.x * W, y: this.homeY(p, H, band), rot: (p.rot * Math.PI) / 180 };
-      avoid(home, art.width * k, art.height * k, keep, band.top);
-      placed.push({ home, w: art.width * k, h: art.height * k, full: p.zone === "full", bleed: p.bleed, canvas: art.canvas });
+      const k = base * (p.s ?? 1) * spot.grow;
+      placed.push({ home: spot.home, w: art.width * k, h: art.height * k, canvas: art.canvas });
     }
-    spread(placed, W, H, band, keep);
     for (const { home, w, h, canvas: c } of placed) {
       c.setAttribute("aria-hidden", "true");
       c.style.cssText = `position:absolute;left:0;top:0;width:${w}px;height:${h}px;transform:translate(${home.x - w / 2}px,${home.y - h / 2}px) rotate(${home.rot}rad)`;
@@ -306,13 +342,39 @@ export class StickerStage {
     }
   }
 
-  private fits(it: Placement, W: number, bandH: number) {
-    return W >= (it.minWidth ?? 0) && bandH >= (it.minBand ?? 0);
+  /** Where every piece this screen has room for starts. */
+  private plan(W: number, H: number, def: Layout): Map<string, Place> {
+    const band = this.band(H);
+    const room = band.bottom - band.top;
+    const keep = this.keepouts();
+    const base = def.scale(W, H, room);
+    const boxes = def.items.flatMap((p) => {
+      const design = DESIGNS.find((d) => d.id === p.id);
+      if (!design || room < (p.minBand ?? 0)) return [];
+      const size = stickerSize(design);
+      const k = base * (p.s ?? 1);
+      return [{ ...p, w: (size.width - 8) * k, h: (size.height - 8) * k }];
+    });
+    if (def.name === "table") {
+      const { gutter, pocketX } = this.edges(W);
+      return arrange(boxes, { W, H, band, keep, gutter, pocketX });
+    }
+    const pieces = boxes.map((p) => {
+      const home = { x: (p.x ?? 0.5) * W, y: band.top + (p.y ?? 0.5) * room, rot: (p.rot * Math.PI) / 180 };
+      avoid(home, p.w, p.h, keep, band.top);
+      return { id: p.id, home, w: p.w, h: p.h, bleed: p.bleed };
+    });
+    spread(pieces, W, band, keep);
+    return new Map(pieces.map((p) => [p.id, { home: p.home, grow: 1 }]));
   }
 
-  private neededIds(W: number, def: Layout) {
-    const band = this.band(this.o.host.offsetHeight);
-    return def.items.filter((it) => this.fits(it, W, band.bottom - band.top)).map((it) => it.id);
+  /** The page's side margin, and where the buttons end (the pocket for pieces beside them). */
+  private edges(W: number) {
+    const side = this.o.host.querySelector<HTMLElement>("[data-table-side]");
+    let x = side ? side.offsetWidth : W;
+    for (let n: HTMLElement | null = side; n && n !== this.o.host; n = n.offsetParent as HTMLElement | null) x += n.offsetLeft;
+    const inner = this.o.host.firstElementChild;
+    return { gutter: inner ? parseFloat(getComputedStyle(inner).paddingLeft) || 0 : 0, pocketX: x };
   }
 
   /** Build any missing stickers, one short task at a time. */
@@ -479,16 +541,45 @@ export class StickerStage {
     this.restack();
   }
 
+  /** Lays snow on the table, or takes it off (null). */
+  setSnow(layer: SnowLayer | null) {
+    if (this.snow) {
+      this.scene.remove(this.snow.group);
+      this.snow.dispose();
+      this.snow = null;
+      this.dirty = true;
+    }
+    this.nextSnow = this.destroyed ? null : layer;
+    if (!layer || !this.renderer) return;
+    // its shader is made ready in the background first: compiling on the first draw stalls the page
+    void this.renderer
+      .compileAsync(layer.group, this.camera, this.scene)
+      .catch(() => undefined)
+      .then(() => {
+        if (this.nextSnow !== layer) return layer.dispose();
+        this.nextSnow = null;
+        this.snow = layer;
+        this.scene.add(layer.group);
+      });
+  }
+
+  private snowfall(dt: number) {
+    if (!this.snow) return false;
+    const rect = (this.rect ??= this.o.host.getBoundingClientRect());
+    const busy = this.snow.step(
+      { stickers: this.stickers, W: this.W, H: this.H, left: rect.left, top: rect.top, base: this.base, eye: this.camera.position.z, epoch: this.epoch },
+      dt,
+    );
+    if (this.snow.gone) this.setSnow(null);
+    return busy;
+  }
+
   /** Resting scale of a sticker on screen. */
   private k(s: Sticker) {
     return this.base * s.itemScale;
   }
 
   /* ------------------------------------------------------------ layout */
-
-  private homeY(p: Placement, H: number, band: { top: number; bottom: number }) {
-    return p.zone === "full" ? p.y * H : band.top + p.y * (band.bottom - band.top);
-  }
 
   private layout(initial: boolean) {
     const r = this.renderer;
@@ -501,11 +592,7 @@ export class StickerStage {
     const prevH = this.H;
     this.W = W;
     this.H = H;
-    // cap the backing store on very large retina screens
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    const pr = W * H * dpr * dpr > 6e6 ? Math.min(dpr, 1.5) : dpr;
-    if (r.getPixelRatio() !== pr) r.setPixelRatio(pr);
-    r.setSize(W, H, false);
+    this.sharpness();
     this.camera.aspect = W / H;
     this.camera.position.set(0, 0, H / 2 / Math.tan((FOV * Math.PI) / 360));
     this.camera.near = 10;
@@ -515,7 +602,8 @@ export class StickerStage {
     const def = pickLayout(W);
     const changed = def !== this.layoutDef;
     this.layoutDef = def;
-    const needed = this.neededIds(W, def);
+    const spots = this.plan(W, H, def);
+    const needed = [...spots.keys()];
     if (!initial && !this.building && needed.some((id) => !this.stickers.some((s) => s.design.id === id))) {
       this.building = true;
       void this.ensure(needed).then(() => {
@@ -524,24 +612,17 @@ export class StickerStage {
       });
     }
     const band = this.band(H);
-    const keep = this.keepouts();
     this.base = def.scale(W, H, band.bottom - band.top);
 
-    const pieces: Piece[] = [];
     for (const s of this.stickers) {
-      const p = def.items.find((it) => it.id === s.design.id && this.fits(it, W, band.bottom - band.top));
-      s.active = !!p;
+      const spot = spots.get(s.design.id);
+      s.active = !!spot;
       s.mesh.visible = s.shadow.visible = s.active;
       s.proxy.hidden = !s.active;
-      if (!p) continue;
-      s.itemScale = p.s ?? 1;
-      s.home = { x: p.x * W, y: this.homeY(p, H, band), rot: (p.rot * Math.PI) / 180 };
-      const w = (s.art.width - 8) * this.k(s);
-      const h = (s.art.height - 8) * this.k(s);
-      avoid(s.home, w, h, keep, band.top);
-      pieces.push({ home: s.home, w, h, full: p.zone === "full", bleed: p.bleed });
+      if (!spot) continue;
+      s.itemScale = (def.items.find((it) => it.id === s.design.id)?.s ?? 1) * spot.grow;
+      s.home = spot.home;
     }
-    spread(pieces, W, H, band, keep);
 
     for (const s of this.stickers) {
       if (!s.active) continue;
@@ -561,8 +642,20 @@ export class StickerStage {
       s.proxy.style.height = `${s.art.height * this.k(s)}px`;
     }
     if (changed && !initial) this.emitMoved();
+    this.epoch++;
     this.dirty = true;
   }
+
+  /** The drawing's resolution: capped on very large retina screens, and lower where frames come late. */
+  private sharpness = () => {
+    const { renderer: r, W, H } = this;
+    if (!r) return;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const pr = (W * H * dpr * dpr > 6e6 ? Math.min(dpr, 1.5) : dpr) * pace.quality;
+    if (r.getPixelRatio() !== pr) r.setPixelRatio(pr);
+    r.setSize(W, H, false);
+    this.dirty = true;
+  };
 
   /** Elements stickers must keep off. `hard` ones (paragraph, buttons) also can't be landed on. */
   private keepouts(hardOnly = false): Rect[] {
@@ -676,6 +769,7 @@ export class StickerStage {
       if (!this.destroyed) this.layout(false);
     });
     this.ro.observe(h);
+    this.offPace = pace.onChange(this.sharpness);
     this.io = new IntersectionObserver(([e]) => {
       this.inView = e.isIntersecting;
       this.dirty = true;
@@ -1028,7 +1122,9 @@ export class StickerStage {
       }
       if (!busy && gsap.isTweening(s.state)) busy = true;
     }
+    if (this.snowfall(clamp(deltaMs / 1000, 0.004, 0.1))) busy = true;
     if (!busy) return;
+    pace.drew();
     this.time += dt;
     this.sync();
     r.render(this.scene, this.camera);
@@ -1088,11 +1184,13 @@ export class StickerStage {
       const ph = s.art.height * rest;
       s.proxy.style.transform = `translate3d(${st.x - pw / 2}px, ${st.y - ph / 2}px, 0) rotate(${st.rot}rad) scale(${st.scale})`;
     }
+    this.snow?.place();
   }
 
   /* ------------------------------------------------------------ teardown */
 
   destroy() {
+    this.setSnow(null);
     this.destroyed = true;
     gsap.ticker.remove(this.tick);
     this.teaseCall?.kill();
@@ -1108,6 +1206,7 @@ export class StickerStage {
     delete h.dataset.cursor;
     this.ro?.disconnect();
     this.io?.disconnect();
+    this.offPace?.();
     for (const s of this.stickers) {
       gsap.killTweensOf(s.state);
       s.landing?.kill();

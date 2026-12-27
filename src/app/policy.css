@@ -487,6 +487,15 @@
   line-height: 1.5;
   color: var(--color-liner-soft);
 }
+.rv-intro {
+  display: grid;
+  gap: 8px;
+}
+/* the stand-in reviews say so (lib/reviews.ts SAMPLE_REVIEWS) */
+.rv-note {
+  font-size: var(--text-14);
+  font-weight: 650;
+}
 .rv-sum b {
   color: var(--color-liner);
   font-size: var(--text-20);
@@ -550,17 +559,6 @@
   .rv-card:hover {
     transform: rotate(0deg) translateY(-4px);
   }
-}
-/* stand-in reviews say so (lib/reviews.ts SAMPLE_REVIEWS) */
-.rv-sample {
-  align-self: flex-start;
-  margin-bottom: 2px;
-  padding: 3px 8px 2px;
-  border: 1.5px dashed currentColor;
-  border-radius: 6px 6px 2px 6px;
-  font-size: 12px;
-  font-weight: 750;
-  color: var(--color-ink-soft);
 }
 .rv-stars {
   display: inline-flex;

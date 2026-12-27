@@ -162,7 +162,7 @@ export function CartDrawer() {
             </div>
           ) : (
             <>
-              <div className="drawer-body" data-lenis-prevent>
+              <div className="drawer-body">
                 <FreeShip subtotal={subtotal} cur={cur} />
                 <CartLines lines={lines} compact />
               </div>

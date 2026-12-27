@@ -26,6 +26,7 @@ import {
   type WebGLProgramParametersWithUniforms,
 } from "three";
 import { gsap } from "@/lib/gsap";
+import { pace } from "@/lib/pace";
 import { SURFACE_COLOUR } from "./material-surface";
 import { blur, brushRows, contactTexture, labelStudio, patchFoil, patchRelief, reliefTexture } from "./label-studio";
 import type { FinishId, ShapeId } from "@/lib/options";
@@ -520,6 +521,7 @@ export class Label3D {
 
   constructor(private host: HTMLElement) {
     this.renderer = new WebGLRenderer({ antialias: true, alpha: true, powerPreference: "high-performance" });
+    this.renderer.debug.checkShaderErrors = process.env.NODE_ENV !== "production"; // asking holds the page up
     this.renderer.setClearColor(0x000000, 0);
     this.renderer.toneMapping = NeutralToneMapping;
     this.renderer.toneMappingExposure = 1;
@@ -848,7 +850,7 @@ export class Label3D {
     const r = this.host.getBoundingClientRect();
     const w = Math.max(1, r.width);
     const h = Math.max(1, r.height);
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2) * pace.quality);
     this.renderer.setSize(w, h, false);
     this.camera.aspect = w / h;
     this.camera.updateProjectionMatrix();
@@ -1001,7 +1003,7 @@ export class Label3D {
     on("pointercancel", up);
     const ro = new ResizeObserver(() => this.resize());
     ro.observe(el);
-    this.cleanup.push(() => ro.disconnect());
+    this.cleanup.push(() => ro.disconnect(), pace.onChange(() => this.resize()));
     const io = new IntersectionObserver(([en]) => {
       this.visible = en.isIntersecting;
       if (this.visible) this.bump();
@@ -1027,6 +1029,7 @@ export class Label3D {
   private tick = () => {
     if (!this.visible || !this.dirty) return;
     this.dirty = false;
+    pace.drew();
     this.renderer.render(this.scene, this.camera);
   };
 

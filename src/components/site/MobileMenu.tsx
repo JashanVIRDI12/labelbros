@@ -40,7 +40,6 @@ export function MobileMenu({ children }: { children: ReactNode }) {
         ref={panel}
         id="mob-panel"
         className="mob-panel"
-        data-lenis-prevent
         data-open={open || undefined}
         inert={!open}
         role="dialog"

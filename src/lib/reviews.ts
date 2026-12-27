@@ -25,8 +25,8 @@ export const REVIEWS: Review[] = [];
 /**
  * Stand-ins so the section can be seen designed until real reviews arrive (client, 2026-11-12:
  * "add some for now, I will add real ones later"; reworded by the client 2026-11-23). They are not
- * from real customers, so the page marks each one "Sample review", and they never reach the star
- * average or search engines.
+ * from real customers, so the section's intro says they are samples (site/Reviews.tsx; keep that line
+ * for as long as these show), and they never reach the star average or search engines.
  * They disappear as soon as REVIEWS has anything in it.
  */
 export const SAMPLE_REVIEWS: Review[] = [

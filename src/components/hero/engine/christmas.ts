@@ -374,8 +374,7 @@ export const XMAS_DESIGNS: StickerDesign[] = [tree, merry, snowflake, giftTag];
 // Which accent sticker each Christmas one stands in for. It keeps that sticker's place, size and
 // screen-width rules, so the table stays as spaced out as it was.
 const SWAP: Record<Layout["name"], Record<string, string>> = {
-  desktop: { "new-burst": "merry", "thank-you": "xmas-tree", caution: "gift-tag", fresh: "snowflake" },
-  laptop: { "new-burst": "merry", "thank-you": "xmas-tree" },
+  table: { "new-burst": "merry", "thank-you": "xmas-tree", caution: "gift-tag", fresh: "snowflake" },
   mobile: { "new-burst": "merry", coffee: "xmas-tree" },
 };
 

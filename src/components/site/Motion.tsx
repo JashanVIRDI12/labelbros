@@ -15,6 +15,7 @@ const LOADERS = {
   bulk: () => import("@/components/motion/bulk-motion") as Promise<Module>,
   steps: () => import("@/components/motion/steps-motion") as Promise<Module>,
   footer: () => import("@/components/motion/footer-motion") as Promise<Module>,
+  seam: () => import("@/components/motion/seam-motion") as Promise<Module>,
 };
 
 export type MotionName = keyof typeof LOADERS;

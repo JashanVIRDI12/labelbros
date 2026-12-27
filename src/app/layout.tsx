@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Anton, Archivo, Fraunces, Yellowtail } from "next/font/google";
-import { SmoothScroll } from "@/components/fx/SmoothScroll";
+import { FpsMeter } from "@/components/site/FpsMeter";
 import { TagManager } from "@/components/site/TagManager";
 import { BASE_URL, BRAND } from "@/lib/site";
 import "./globals.css";
@@ -41,13 +41,16 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
     <html
       lang="en"
       className={`${archivo.variable} ${anton.variable} ${fraunces.variable} ${yellowtail.variable}`}
+      // named here, or React leaves the page itself out of a page change (transitions.css)
+      style={{ viewTransitionName: "root" }}
+      data-scroll-behavior="smooth" // links within a page glide; Next turns it off while pages change
     >
       <body>
         <a href="#main" className="skip-link">
           Skip to content
         </a>
         {children}
-        <SmoothScroll />
+        <FpsMeter />
         <TagManager />
       </body>
     </html>

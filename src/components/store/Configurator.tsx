@@ -406,9 +406,7 @@ export function Configurator({ p, head, media, words }: { p: Product; head: Reac
       }
       const el = grid.current;
       if (!el) return;
-      const lenis = (window as unknown as { __lenis?: { scrollTo: (t: HTMLElement, o: { offset: number }) => void } }).__lenis;
-      if (lenis) lenis.scrollTo(el, { offset: -90 });
-      else el.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
+      el.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
     };
     window.addEventListener(CONFIGURE, on);
     return () => window.removeEventListener(CONFIGURE, on);

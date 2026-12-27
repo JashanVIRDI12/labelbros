@@ -1,7 +1,9 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { afterFilm } from "@/lib/pace";
 import type { StickerStage } from "./engine/stage";
+import { liveTable } from "./live-table";
 import { STICKER_EVENT, STICKER_RESET } from "./StickerControls";
 
 /**
@@ -23,7 +25,8 @@ export function StickerTable() {
     document.addEventListener(STICKER_RESET, onReset);
 
     const start = async () => {
-      const { StickerStage } = await import("./engine/stage");
+      // arriving from another page: the change plays out first
+      const [{ StickerStage }] = await Promise.all([import("./engine/stage"), afterFilm()]);
       if (cancelled) return;
       st = new StickerStage({
         host,
@@ -37,6 +40,7 @@ export function StickerTable() {
         onReady: () => {
           status.ready = true;
           emit();
+          liveTable.set(st);
         },
       });
       const ok = await st.init();
@@ -52,6 +56,7 @@ export function StickerTable() {
       if (window.cancelIdleCallback) window.cancelIdleCallback(idle);
       else window.clearTimeout(idle);
       document.removeEventListener(STICKER_RESET, onReset);
+      liveTable.set(null);
       st?.destroy();
     };
   }, []);

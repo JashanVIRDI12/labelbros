@@ -20,6 +20,7 @@ import { Configurator } from "@/components/store/Configurator";
 import { ProductPhoto } from "@/components/store/ProductMedia";
 import { artworkSize } from "@/lib/artwork-outline";
 import { pageMeta } from "@/lib/meta";
+import { STAGE_PHOTO } from "@/lib/page-film";
 import { FINISHES, FORMATS, MATERIALS, SHAPES, SIZE_LIMITS, inch } from "@/lib/options";
 import { priceIn } from "@/lib/pricing";
 import { PRODUCTS, type Product, formatsOf, materialsOf, productBySlug, shapesOf, unitPriceUsd } from "@/lib/products";
@@ -175,7 +176,7 @@ function Product({ p, copy }: { p: Product; copy?: LabelPageCopy }) {
           <Configurator
             p={p}
             words={copy?.customize}
-            media={<ProductPhoto p={p} priority sizes="(min-width: 1600px) 600px, (min-width: 1024px) 45vw, (min-width: 768px) 600px, 94vw" />}
+            media={<ProductPhoto p={p} priority sizes={STAGE_PHOTO.sizes} />}
             head={
               <div className="pdp-head">
                 <Crumbs baseUrl={BASE_URL} trail={[section, { name: p.name, href: `/shop/${p.slug}` }]} />

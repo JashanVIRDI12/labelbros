@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { SnowToggle } from "@/components/home/Snow";
+import { CHRISTMAS } from "@/lib/site";
 
 export const STICKER_EVENT = "lb:stickers";
 export const STICKER_RESET = "lb:stickers-reset";
@@ -19,7 +21,7 @@ export function StickerControls() {
     <div
       data-keepout
       data-ready={state.ready}
-      className="table-controls flex min-h-[44px] items-center justify-between gap-4 sm:justify-start lg:self-end"
+      className="table-controls"
     >
       <p className="text-14 text-liner-soft" aria-live="polite">
         {state.moved ? (
@@ -34,6 +36,7 @@ export function StickerControls() {
           </>
         )}
       </p>
+      {CHRISTMAS && <SnowToggle />}
       <button
         type="button"
         className="reset-btn"

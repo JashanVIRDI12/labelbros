@@ -1,8 +1,9 @@
 import {
-  BackSide, BoxGeometry, CanvasTexture, Color, DoubleSide, Mesh, MeshBasicMaterial,
-  PlaneGeometry, PMREMGenerator, Scene, Vector2,
-  type MeshPhysicalMaterial, type Texture, type WebGLProgramParametersWithUniforms, type WebGLRenderer,
+  BackSide, BoxGeometry, CanvasTexture, Color, DoubleSide, Group, Mesh, MeshBasicMaterial,
+  PerspectiveCamera, PlaneGeometry, PMREMGenerator, Scene, Vector2,
+  type Material, type MeshPhysicalMaterial, type WebGLCubeRenderTarget, type Texture, type WebGLProgramParametersWithUniforms, type WebGLRenderer,
 } from "three";
+import { cnv } from "./material-print";
 
 export type EffectSurface = "silver" | "gold" | "holo" | "glitter";
 export const SURFACE_COLOUR = {
@@ -12,12 +13,52 @@ export const SURFACE_COLOUR = {
   glitter: [199, 192, 215],
 } satisfies Record<EffectSurface, [number, number, number]>;
 
+// What three's PMREMGenerator keeps to itself. If a later version changes it, readyStudio does nothing.
+type Inside = Partial<{
+  _setSize(size: number): void;
+  _allocateTarget(): WebGLCubeRenderTarget;
+  _getSourceTarget(depth: boolean): WebGLCubeRenderTarget;
+  _renderCube: (() => void) | undefined;
+  _blur(target: WebGLCubeRenderTarget, sigma: number): void;
+  _applyPMREM(target: WebGLCubeRenderTarget): void;
+  _blurMaterial: Material | null;
+  _ggxMaterial: Material | null;
+  _integrationMaterial: Material | null;
+}>;
+
+/**
+ * Compiles everything the studio is made with, and waits until the graphics chip has it. Using a
+ * shader before that stops the whole screen, whichever thread asks for it.
+ */
+async function readyStudio(renderer: WebGLRenderer, pmrem: PMREMGenerator, room: Scene, size: number, sigma: number) {
+  const p = pmrem as unknown as Inside;
+  if (!p._setSize || !p._allocateTarget || !p._getSourceTarget || !p._blur || !p._applyPMREM || !p._renderCube) return;
+  p._setSize(size);
+  const target = p._allocateTarget();
+  const source = p._getSourceTarget(true);
+  // a run without drawing, for it to make its materials
+  p._renderCube = () => {};
+  p._blur(target, sigma);
+  p._applyPMREM(target);
+  delete p._renderCube;
+  target.dispose();
+  const box = new BoxGeometry();
+  const passes = new Group();
+  for (const m of [p._blurMaterial, p._ggxMaterial, p._integrationMaterial]) if (m) passes.add(new Mesh(box, m));
+  const camera = new PerspectiveCamera();
+  // compiled for the kind of picture they will draw into
+  renderer.setRenderTarget(source, 0);
+  const all = [renderer.compileAsync(room, camera), renderer.compileAsync(passes, camera)];
+  renderer.setRenderTarget(null);
+  await Promise.all(all).catch(() => undefined);
+  box.dispose();
+}
+
 /** Neutral photographic softboxes with feathered edges and grey bounce cards. */
-export function materialStudio(renderer: WebGLRenderer) {
+export async function materialStudio(renderer: WebGLRenderer) {
   const room = new Scene();
   room.add(new Mesh(new BoxGeometry(30, 30, 30), new MeshBasicMaterial({ color: new Color(0.19, 0.20, 0.22), side: BackSide })));
-  const canvas = document.createElement("canvas");
-  canvas.width = canvas.height = 128;
+  const canvas = cnv(128, 128);
   const g = canvas.getContext("2d")!;
   const gradient = g.createRadialGradient(64, 64, 18, 64, 64, 64);
   gradient.addColorStop(0, "rgba(255,255,255,1)");
@@ -38,6 +79,7 @@ export function materialStudio(renderer: WebGLRenderer) {
   card(12, 6, 0.8, [0, -6, 7]);
   card(10, 5, 1.2, [1, 10, 3]);
   const pmrem = new PMREMGenerator(renderer);
+  await readyStudio(renderer, pmrem, room, 256, 0.04);
   const target = pmrem.fromScene(room, 0.04, 0.1, 100, { size: 256 });
   pmrem.dispose();
   softbox.dispose();

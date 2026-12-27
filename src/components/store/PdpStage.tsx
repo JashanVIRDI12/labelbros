@@ -1,10 +1,11 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useRef, useState, type CSSProperties, type ReactNode, type RefObject } from "react";
+import { ViewTransition, useEffect, useRef, useState, type CSSProperties, type ReactNode, type RefObject } from "react";
 import type { Label3D, LabelSpec } from "@/components/fx/label-3d";
 import { whenReady } from "@/components/fx/when-ready";
 import { FINISHES, MATERIALS, sizeText, type FinishId, type MaterialId, type ShapeId } from "@/lib/options";
+import { MATCH_CUT, photoName } from "@/lib/page-film";
 import type { Product } from "@/lib/products";
 import { LabelPreview } from "./LabelPreview";
 
@@ -118,37 +119,39 @@ export function PdpStage({
 
   return (
     <div className="pdp-media">
-      <div className="stage" data-view={view} data-tone={p.tone} data-live={live || undefined} style={{ "--stage-ar": `${p.image.w} / ${p.image.h}` } as CSSProperties}>
-        <div ref={photo} className="stage-photo" hidden={view !== "photo"}>
-          {media}
-        </div>
-
-        {spec && mat && (
-          <div className="stage-label" hidden={view !== "label"}>
-            <div ref={host} className="stage-3d" />
-            {!live && view === "label" && (
-              <div className="stage-flat">
-                <LabelPreview shape={spec.shape} w={spec.w} h={spec.h} material={spec.material} finish={spec.finish} art={art} sample={p.image.label.src} />
-              </div>
-            )}
-            <p className="stage-tag">
-              <b>{sizeText(spec.shape, spec.w, spec.h)}</b>
-              <span>
-                {mat.label}
-                {mat.finishes.length > 1 ? `, ${FINISHES[spec.finish].label.toLowerCase()}` : ""}
-              </span>
-            </p>
-            {live && (
-              <p className="stage-cap">
-                <span>
-                  Each square is {grid(spec.w, spec.h)}. {art ? "Your artwork" : "Sample artwork"}.
-                </span>
-                <span className="stage-hint">{fine ? "Hover a corner, drag to peel" : "Tap the label to peel it"}</span>
-              </p>
-            )}
+      <ViewTransition name={photoName(p.slug)} share={{ [MATCH_CUT]: "match-cut", default: "none" }} default="none">
+        <div className="stage" data-view={view} data-tone={p.tone} data-live={live || undefined} style={{ "--stage-ar": `${p.image.w} / ${p.image.h}` } as CSSProperties}>
+          <div ref={photo} className="stage-photo" hidden={view !== "photo"}>
+            {media}
           </div>
-        )}
-      </div>
+
+          {spec && mat && (
+            <div className="stage-label" hidden={view !== "label"}>
+              <div ref={host} className="stage-3d" />
+              {!live && view === "label" && (
+                <div className="stage-flat">
+                  <LabelPreview shape={spec.shape} w={spec.w} h={spec.h} material={spec.material} finish={spec.finish} art={art} sample={p.image.label.src} />
+                </div>
+              )}
+              <p className="stage-tag">
+                <b>{sizeText(spec.shape, spec.w, spec.h)}</b>
+                <span>
+                  {mat.label}
+                  {mat.finishes.length > 1 ? `, ${FINISHES[spec.finish].label.toLowerCase()}` : ""}
+                </span>
+              </p>
+              {live && (
+                <p className="stage-cap">
+                  <span>
+                    Each square is {grid(spec.w, spec.h)}. {art ? "Your artwork" : "Sample artwork"}.
+                  </span>
+                  <span className="stage-hint">{fine ? "Hover a corner, drag to peel" : "Tap the label to peel it"}</span>
+                </p>
+              )}
+            </div>
+          )}
+        </div>
+      </ViewTransition>
       {spec && (
         <div className="stage-views" role="group" aria-label="Show">
           <button type="button" aria-pressed={view === "photo"} onClick={() => onView("photo")}>

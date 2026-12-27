@@ -8,8 +8,9 @@ import { BASE_URL, BRAND } from "@/lib/site";
 /*
  * "The labels behind the brands": what customers say, each review a cream label slapped on the table at its own
  * angle. Fed by REVIEWS (lib/reviews.ts). Until it has real ones, the SAMPLE_REVIEWS stand in,
- * each marked "Sample review" on the page, with no average and no structured data; with real
- * reviews it adds the average and Review/AggregateRating data for search engines.
+ * with one line in the section's intro saying so (it replaced a tag on every card, client,
+ * 2026-12-27), no average and no structured data; with real reviews that line goes and it adds the
+ * average and Review/AggregateRating data for search engines.
  */
 
 const TILT = [-2.2, 1.6, -1.1, 2, -1.6, 1.2];
@@ -43,10 +44,9 @@ export function RatingLine() {
   );
 }
 
-function Card({ r, i, sample = false }: { r: Review; i: number; sample?: boolean }) {
+function Card({ r, i }: { r: Review; i: number }) {
   return (
     <li className="rv-card" style={{ "--tilt": `${TILT[i % TILT.length]}deg` } as CSSProperties}>
-      {sample && <p className="rv-sample">Sample review</p>}
       <Stars n={r.rating} label={`${r.rating} out of 5 stars`} />
       <blockquote className="rv-text">
         <p>“{r.text}”</p>
@@ -95,14 +95,17 @@ export function Reviews() {
             </span>
           </p>
         ) : (
-          <p className="rv-sum">See how businesses use Labelbros for their first batch, their packing line, and their next big reorder.</p>
+          <div className="rv-intro">
+            <p className="rv-sum">See how businesses use Labelbros for their first batch, their packing line, and their next big reorder.</p>
+            {SAMPLE_REVIEWS.length > 0 && <p className="rv-note">These are sample reviews, until our customers’ own are in.</p>}
+          </div>
         )}
       </div>
       <ul className="rv-list">
         {REVIEWS.length > 0
           ? REVIEWS.slice(0, 6).map((r, i) => <Card key={`${r.name}-${r.date}`} r={r} i={i} />)
           : SAMPLE_REVIEWS.length > 0
-            ? SAMPLE_REVIEWS.map((r, i) => <Card key={`${r.business}-${r.date}`} r={r} i={i} sample />)
+            ? SAMPLE_REVIEWS.map((r, i) => <Card key={`${r.business}-${r.date}`} r={r} i={i} />)
             : [0, 1, 2].map((i) => <Placeholder key={i} i={i} />)}
       </ul>
       {REVIEWS.length > 0 && (

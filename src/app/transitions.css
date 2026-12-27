@@ -1,0 +1,160 @@
+/*
+ * Page changes (client, 2026-12-27: like a film, and the pages must slide in and out). The set stays
+ * and the scene changes: the blue ground, the promise bar, the header and the quote buttons hold still
+ * while the pages slide past behind them. From a product card it is a match cut: the photo itself
+ * travels to its place on the product page.
+ *
+ * It runs on the browser's own view transitions, started by the header changing hands between pages
+ * (<ViewTransition> in site/Header.tsx), on snapshots, off the main thread. The new page is up from
+ * the first moments and can be clicked at once. Which way it slides, and Back and Forward, are in lib/page-way.ts.
+ * Browsers without view transitions just change page.
+ */
+
+.announce {
+  view-transition-name: promises;
+}
+/* scrolled out of sight on the old page: it has no place there to hold */
+.announce:has(+ .hdr[data-scrolled]) {
+  view-transition-name: none;
+}
+.qc {
+  view-transition-name: quote-buttons;
+}
+/* a view with a drawer over it is one picture: nothing may be lifted out and shown on top of it */
+html:has(.drawer[data-open], .srch[open], .mob-panel[data-open]) .qc {
+  view-transition-name: none;
+}
+
+::view-transition {
+  background: var(--color-field);
+  pointer-events: none;
+}
+
+/*
+ * The page: one strip of film. The new page comes in from the right and pushes the old one out to the
+ * left; going back, the strip runs back. Only transforms, so the graphics chip does all of it.
+ */
+:root {
+  --slide-time: 0.72s;
+  --slide: cubic-bezier(0.56, 0, 0.12, 1);
+  --slide-way: 1;
+  --slide-far: 104vw; /* a sliver of blue between the frames */
+}
+@media (max-width: 767px) {
+  :root {
+    --slide-time: 0.56s;
+    --slide-far: 108vw;
+  }
+}
+html[data-way="back"] {
+  --slide-way: -1;
+}
+::view-transition-image-pair(root) {
+  isolation: auto;
+}
+::view-transition-old(root),
+::view-transition-new(root) {
+  mix-blend-mode: normal;
+}
+::view-transition-old(root) {
+  animation: var(--slide-time) var(--slide) both slide-out;
+}
+::view-transition-new(root) {
+  animation: var(--slide-time) var(--slide) both slide-in;
+}
+@keyframes slide-out {
+  to {
+    transform: translate3d(calc(var(--slide-far) * var(--slide-way) * -1), 0, 0);
+  }
+}
+@keyframes slide-in {
+  from {
+    transform: translate3d(calc(var(--slide-far) * var(--slide-way)), 0, 0);
+  }
+}
+
+/* what holds still, in front of everything that moves */
+::view-transition-group(.still),
+::view-transition-group(promises),
+::view-transition-group(quote-buttons) {
+  z-index: 1;
+  animation-duration: 0.36s;
+  animation-timing-function: var(--ease-out);
+}
+/* the new one settles over the old, which only then lets go, so neither ever looks faded */
+::view-transition-old(.still),
+::view-transition-old(promises),
+::view-transition-old(quote-buttons) {
+  mix-blend-mode: normal;
+  animation: 0.2s ease 0.1s both film-leave;
+}
+::view-transition-new(.still),
+::view-transition-new(promises),
+::view-transition-new(quote-buttons) {
+  mix-blend-mode: normal;
+  animation: 0.16s ease both film-arrive;
+}
+@keyframes film-leave {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes film-arrive {
+  from {
+    opacity: 0;
+  }
+}
+/* the page was scrolled: the bar and, if it was tucked away, the header come down from the top */
+::view-transition-new(promises):only-child,
+::view-transition-new(.still):only-child {
+  animation: 0.36s var(--ease-out) both film-drop;
+}
+@keyframes film-drop {
+  from {
+    transform: translateY(calc(-100% - 36px));
+  }
+}
+
+/* the match cut: the photo crosses the strip to its place on the new page */
+::view-transition-group(.match-cut) {
+  z-index: 0;
+  animation-duration: var(--slide-time);
+  animation-timing-function: var(--slide);
+}
+::view-transition-image-pair(.match-cut) {
+  isolation: auto;
+}
+::view-transition-old(.match-cut),
+::view-transition-new(.match-cut) {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  overflow: clip;
+  border-radius: 24px 24px 6px 24px;
+  mix-blend-mode: normal;
+}
+/* the card's photo stays solid underneath while the large one comes up over it */
+::view-transition-old(.match-cut) {
+  animation: none;
+}
+::view-transition-new(.match-cut) {
+  animation: 0.3s ease 0.14s both film-arrive;
+}
+/* the photo is in sight on one of the two pages only: it leaves, or comes, with that page */
+::view-transition-old(.match-cut):only-child {
+  animation: var(--slide-time) var(--slide) both slide-out;
+}
+::view-transition-new(.match-cut):only-child {
+  animation: var(--slide-time) var(--slide) both slide-in;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+  ::view-transition-old(*) {
+    display: none;
+  }
+}

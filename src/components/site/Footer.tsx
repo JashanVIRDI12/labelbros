@@ -74,16 +74,18 @@ export function Footer({ cta }: { cta?: FooterCta }) {
         <h2 id="ftr-cta-title" className="display ftr-cta-title">
           {cta ? cta.title : "Your labels, ready for the shelf."}
         </h2>
-        <p className="ftr-cta-lede">
-          {cta ? cta.text : `Type your size, upload your artwork (or let us design it) and approve a free proof. Ordering ${BULK_FROM.toLocaleString("en-CA")} or more? Bulk prices are built in.`}
-        </p>
-        <div className="ftr-cta-btns">
-          {(cta?.links ?? CTA_LINKS).map(({ href, label }, i) => (
-            <Link key={href} href={href} className={i === 0 ? "btn btn-primary" : "btn btn-light"}>
-              {label}
-              {(cta?.links || i === 0) && <Arrow />}
-            </Link>
-          ))}
+        <div className="ftr-cta-side">
+          <p className="ftr-cta-lede">
+            {cta ? cta.text : `Type your size, upload your artwork (or let us design it) and approve a free proof. Ordering ${BULK_FROM.toLocaleString("en-CA")} or more? Bulk prices are built in.`}
+          </p>
+          <div className="ftr-cta-btns">
+            {(cta?.links ?? CTA_LINKS).map(({ href, label }, i) => (
+              <Link key={href} href={href} className={i === 0 ? "btn btn-primary" : "btn btn-light"}>
+                {label}
+                {(cta?.links || i === 0) && <Arrow />}
+              </Link>
+            ))}
+          </div>
         </div>
       </section>
 

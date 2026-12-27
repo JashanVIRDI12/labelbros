@@ -4,7 +4,8 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { Arrow } from "@/components/site/Arrow";
 import { FINISHES, MATERIALS, type MaterialId } from "@/lib/options";
-import type { MaterialSticker, Substrate } from "./material-sticker";
+import type { MaterialStage } from "./material-stage";
+import type { Substrate } from "./material-sticker";
 import { whenReady } from "./when-ready";
 
 /*
@@ -28,7 +29,7 @@ const LAB: { id: MaterialId; substrate: Substrate; line: string; href: string; n
 
 export function MaterialLab({ title = "THE MATERIAL MAKES THE LABEL.", headingId = "lab-title" }: { title?: string; headingId?: string }) {
   const stage = useRef<HTMLDivElement>(null);
-  const card = useRef<MaterialSticker | null>(null);
+  const card = useRef<MaterialStage | null>(null);
   const [pick, setPick] = useState(0);
   const pickRef = useRef(0);
   const [live, setLive] = useState(false);
@@ -44,22 +45,20 @@ export function MaterialLab({ title = "THE MATERIAL MAKES THE LABEL.", headingId
     if (!el) return;
     let gone = false;
     const cancel = whenReady(el, async () => {
-      const { MaterialSticker } = await import("./material-sticker");
+      const { MaterialStage } = await import("./material-stage");
       if (gone) return;
-      try {
-        const c = new MaterialSticker(el);
-        card.current = c;
-        await c.init(LAB[pickRef.current].substrate, LAB[pickRef.current].line);
-        if (gone) c.destroy();
-        else {
-          setLive(true);
-          // the other materials are made and compiled while the page is idle
-          void c.warm(LAB.map((x) => ({ k: x.substrate, line: x.line })));
-        }
-      } catch {
-        /* no WebGL: the flat swatch stays */
-      }
-    });
+      const of = (x: (typeof LAB)[number]) => ({ k: x.substrate, line: x.line });
+      const first = pickRef.current;
+      const c = await MaterialStage.create(el, of(LAB[first]));
+      if (!c) return; // no WebGL: the flat swatch stays
+      if (gone) return c.destroy();
+      card.current = c;
+      // picked another while this one was being made
+      if (pickRef.current !== first) void c.show(of(LAB[pickRef.current]));
+      setLive(true);
+      void c.warm(LAB.map(of));
+      // early: the first quiet moment, not the moment it is needed. None of it runs on the page
+    }, "700% 0px");
     return () => {
       gone = true;
       cancel();
@@ -71,7 +70,7 @@ export function MaterialLab({ title = "THE MATERIAL MAKES THE LABEL.", headingId
   const choose = (i: number) => {
     setPick(i);
     pickRef.current = i;
-    card.current?.show(LAB[i].substrate, LAB[i].line);
+    void card.current?.show({ k: LAB[i].substrate, line: LAB[i].line });
   };
 
   return (

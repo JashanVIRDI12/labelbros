@@ -111,7 +111,7 @@ export function QuickContact() {
               </svg>
             </button>
           </header>
-          <div className="drawer-body" data-lenis-prevent onClick={closeOnLink}>
+          <div className="drawer-body" onClick={closeOnLink}>
             <p className="qd-lede">Tell us about your labels and a person writes back by email with a price. Every design gets a free proof before print.</p>
             {used && <QuoteForm idPrefix="gq" />}
             {wa && (

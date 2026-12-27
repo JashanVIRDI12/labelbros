@@ -28,17 +28,17 @@ export function StickerCards({ products }: { products: Product[] }) {
     <section className="shelf-sec sm-sec" aria-labelledby="sm-title" data-motion-root>
       <Motion name="stickers" />
       <div className="sec-head">
-        <div className="sm-head">
-          <h2 id="sm-title" className="display sec-title" data-reveal>
-            CUSTOM STICKERS FOR MERCH, EVENTS &amp; GIVEAWAYS.
-          </h2>
+        <h2 id="sm-title" className="display sec-title" data-reveal>
+          CUSTOM STICKERS FOR MERCH, EVENTS &amp; GIVEAWAYS.
+        </h2>
+        <div className="sec-side">
           <p className="sec-lede">Turn your logo or artwork into stickers people can use, share, or keep. Explore vinyl, clear, holographic, glitter, kraft, silver and gold materials.</p>
           <p className="sec-lede">Need <strong>custom sticker labels</strong> for packaging? Compare the available materials or ask our team which option suits your application.</p>
+          <Link href="/stickers" className="text-link">
+            Shop stickers
+            <Arrow />
+          </Link>
         </div>
-        <Link href="/stickers" className="text-link">
-          Shop stickers
-          <Arrow />
-        </Link>
       </div>
       <ul className="grid-cards grid-cards-3 sm-grid">
         {items.map((p) => {

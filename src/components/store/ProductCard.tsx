@@ -1,6 +1,8 @@
 import Link from "next/link";
+import { ViewTransition } from "react";
 import { Arrow } from "@/components/site/Arrow";
 import { MATERIALS, MIN_QTY, minQty } from "@/lib/options";
+import { MATCH_CUT, photoName } from "@/lib/page-film";
 import type { Product } from "@/lib/products";
 import { CardPrice } from "./Price";
 import { ProductPhoto } from "./ProductMedia";
@@ -39,11 +41,13 @@ export function ProductCard({ p, priority = false }: { p: Product; priority?: bo
   const href = `/shop/${p.slug}`;
   return (
     <article className="pcard" data-tone={p.tone}>
-      <Link href={href} className="pcard-link">
-        <span className="pcard-media">
-          <ProductPhoto p={p} priority={priority} />
-          {p.badge && <span className="pcard-badge">{p.badge}</span>}
-        </span>
+      <Link href={href} className="pcard-link" transitionTypes={[MATCH_CUT]} data-photo={p.image.src}>
+        <ViewTransition name={photoName(p.slug)} share={{ [MATCH_CUT]: "match-cut", default: "none" }} default="none">
+          <span className="pcard-media">
+            <ProductPhoto p={p} priority={priority} />
+            {p.badge && <span className="pcard-badge">{p.badge}</span>}
+          </span>
+        </ViewTransition>
         <Body p={p} />
       </Link>
     </article>

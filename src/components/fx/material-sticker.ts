@@ -1,5 +1,3 @@
-"use client";
-
 import {
   CanvasTexture,
   DirectionalLight,
@@ -8,6 +6,7 @@ import {
   Matrix4,
   Mesh,
   MeshBasicMaterial,
+  MeshDepthMaterial,
   MeshPhysicalMaterial,
   NeutralToneMapping,
   PCFShadowMap,
@@ -21,10 +20,12 @@ import {
   Vector2,
   Vector3,
   WebGLRenderer,
+  WebGLRenderTarget,
   type Texture,
   type WebGLProgramParametersWithUniforms,
 } from "three";
-import { gsap } from "@/lib/gsap";
+import { gsap } from "@/lib/gsap-core";
+import { cnv, H, IH, IW, PAD, rr, W, type InkSheet } from "./material-print";
 import { configureSurface, materialStudio, patchSurface, SURFACE_COLOUR } from "./material-surface";
 
 /*
@@ -38,34 +39,28 @@ import { configureSurface, materialStudio, patchSurface, SURFACE_COLOUR } from "
  * lights it (metal needs something to reflect), and the studio turns with the pointer (slowly on
  * its own otherwise), so the highlights sweep across. Hover lifts the corner further; drag it to
  * peel; let go and it slaps back. A new material is laid down like a fresh sticker.
+ *
+ * It runs in a worker (material.worker.ts), so nothing it does can hold up the page: making its
+ * textures and compiling its shaders used to stop the scroll for a third of a second. It knows
+ * nothing of the page: material-stage.ts brings it the canvas, the pointer and the printed text
+ * (fonts only exist on the page). Browsers that can't draw 3D in a worker run it on the page.
  */
+
+/** The pointer over the stage: x, y from -1 to 1 (right and down), px and py in screen px. */
+export type Touch = { kind: "move" | "leave" | "down" | "up" | "cancel"; id: number; mouse: boolean; x: number; y: number; px: number; py: number };
+export type Setup = { width: number; height: number; ratio: number; reduce: boolean };
 
 export type Substrate = "white" | "clear" | "paper" | "kraft" | "silver" | "gold" | "holo" | "glitter";
 
-const W = 3.4; // the sticker, in inches
-const H = 2.1;
 const R = 0.22;
-const PAD = 0.42; // the backing paper round it
 const SX = 100;
 const SY = 62;
 const CURL = 0.1; // radius the peeled film turns round
 const TURN = 2.75; // how far it turns before running straight
 const REST = 0.52; // how far the corner is lifted when nobody touches it
-const IW = 1536; // the print's resolution
-const IH = Math.round((IW * H) / W);
 const TILT = 0.66; // the camera's angle from overhead
 
 const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
-function cnv(w: number, h: number) {
-  const c = document.createElement("canvas");
-  c.width = w;
-  c.height = h;
-  return c;
-}
-function rr(g: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number) {
-  g.beginPath();
-  g.roundRect(x, y, w, h, r);
-}
 
 /* ---------------------------------------------------------------- surface relief */
 
@@ -155,30 +150,10 @@ const BASE: Record<Substrate, [number, number, number]> = {
 };
 const METAL = new Set<Substrate>(["silver", "gold", "holo", "glitter"]);
 
-/** The artwork: YOUR BRAND, a yellow rule and the material's name, in ink. */
-function inkCanvas(line: string) {
-  const c = cnv(IW, IH);
-  const g = c.getContext("2d")!;
-  const ink = "#121110";
-  const sans = getComputedStyle(document.documentElement).getPropertyValue("--font-archivo").trim() || "Arial";
-  g.strokeStyle = ink;
-  g.lineWidth = 9;
-  rr(g, 70, 70, IW - 140, IH - 140, 92);
-  g.stroke();
-  g.lineWidth = 3.5;
-  rr(g, 98, 98, IW - 196, IH - 196, 70);
-  g.stroke();
-  g.fillStyle = ink;
-  g.textAlign = "center";
-  g.font = `900 ${Math.round(IH * 0.25)}px ${sans}, Arial, sans-serif`;
-  if ("fontStretch" in g) (g as CanvasRenderingContext2D & { fontStretch: string }).fontStretch = "expanded";
-  g.fillText("YOUR BRAND", IW / 2, IH * 0.55, IW * 0.78);
-  g.fillStyle = "#ffd21f";
-  g.fillRect(IW / 2 - 110, IH * 0.62, 220, 16);
-  g.fillStyle = ink;
-  g.font = `700 ${Math.round(IH * 0.058)}px ${sans}, Arial, sans-serif`;
-  if ("letterSpacing" in g) (g as CanvasRenderingContext2D & { letterSpacing: string }).letterSpacing = "10px";
-  g.fillText(line.toUpperCase(), IW / 2, IH * 0.77);
+/** The print's pixels. */
+function inkPixels(sheet: InkSheet) {
+  const g = cnv(IW, IH).getContext("2d", { willReadFrequently: true })!;
+  g.drawImage(sheet, 0, 0);
   return g.getImageData(0, 0, IW, IH).data;
 }
 
@@ -186,12 +161,13 @@ function inkCanvas(line: string) {
 /** Gives the browser a turn (input, the next frame) before carrying on. */
 const breathe = () => new Promise<void>((done) => setTimeout(done, 0));
 
-async function printMaps(look: Substrate, ink: Uint8ClampedArray, fibre: Float32Array, fn: number) {
+async function printMaps(look: Substrate, sheet: InkSheet, fibre: Float32Array, fn: number) {
   const shape = cnv(IW, IH).getContext("2d", { willReadFrequently: true })!;
   shape.fillStyle = "#fff";
   rr(shape, 0, 0, IW, IH, (R / W) * IW);
   shape.fill();
   const sa = shape.getImageData(0, 0, IW, IH).data;
+  const ink = inkPixels(sheet);
   const col = new ImageData(IW, IH);
   const msk = new ImageData(IW, IH);
   const c = col.data;
@@ -272,30 +248,6 @@ function holoThickness() {
   return t;
 }
 
-/** The backing paper: glossy release liner with its maker's name printed faintly across it. */
-function linerTexture() {
-  const w = 1600;
-  const h = Math.round((w * (H + PAD * 2)) / (W + PAD * 2));
-  const c = cnv(w, h);
-  const g = c.getContext("2d")!;
-  g.fillStyle = "#f3f0e9";
-  rr(g, 0, 0, w, h, 34);
-  g.fill();
-  const sans = getComputedStyle(document.documentElement).getPropertyValue("--font-archivo").trim() || "Arial";
-  g.save();
-  g.translate(w / 2, h / 2);
-  g.rotate(-0.42);
-  g.fillStyle = "rgba(30,63,216,0.13)";
-  g.font = `900 34px ${sans}, Arial, sans-serif`;
-  if ("letterSpacing" in g) (g as CanvasRenderingContext2D & { letterSpacing: string }).letterSpacing = "6px";
-  for (let y = -h * 1.4; y < h * 1.4; y += 74) for (let x = -w * 1.4 + ((y / 74) % 2) * 160; x < w * 1.4; x += 330) g.fillText("LABEL BROS", x, y);
-  g.restore();
-  const t = new CanvasTexture(c);
-  t.colorSpace = SRGBColorSpace;
-  t.anisotropy = 8;
-  return t;
-}
-
 /** A soft shadow for the backing to lie on. */
 function shadowTexture() {
   const c = cnv(256, 256);
@@ -312,7 +264,6 @@ function shadowTexture() {
 /* ---------------------------------------------------------------- the scene */
 
 type Look = { mat: MeshPhysicalMaterial; tex: Texture[] };
-const idle = () => new Promise<void>((done) => (typeof window.requestIdleCallback === "function" ? window.requestIdleCallback(() => done(), { timeout: 1500 }) : setTimeout(done, 200)));
 
 export class MaterialSticker {
   private renderer: WebGLRenderer;
@@ -320,7 +271,7 @@ export class MaterialSticker {
   private camera = new PerspectiveCamera(26, 1, 0.1, 60);
   private board = new Group();
   private key = new DirectionalLight(0xfafcff, 1.1);
-  private environmentTarget: ReturnType<typeof materialStudio>;
+  private environmentTarget: Awaited<ReturnType<typeof materialStudio>> | null = null;
   private sticker: Mesh<PlaneGeometry, MeshPhysicalMaterial>;
   private flat: Float32Array;
   private liner: Mesh<PlaneGeometry, MeshPhysicalMaterial>;
@@ -341,17 +292,25 @@ export class MaterialSticker {
   private s = { tiltX: 0, tiltY: 0, env: 0, sweep: 0 };
   private hovering = false;
   private drag: { id: number; start: Vector3; peel: number; touch: boolean; moved: boolean; x: number; y: number } | null = null;
+  private sheets = new Map<Substrate, InkSheet>();
   private visible = false;
   private dirty = true;
   private t0 = performance.now();
-  private cleanup: (() => void)[] = [];
   private ray = new Raycaster();
   private inv = new Matrix4();
-  private reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  private reduce: boolean;
   current: Substrate = "white";
 
-  constructor(private host: HTMLElement) {
-    this.renderer = new WebGLRenderer({ antialias: true, alpha: true, powerPreference: "high-performance" });
+  constructor(
+    canvas: HTMLCanvasElement | OffscreenCanvas,
+    private setup: Setup,
+    liner: InkSheet,
+    /** the corner is held, or let go */
+    private held: (on: boolean) => void,
+  ) {
+    this.reduce = setup.reduce;
+    this.renderer = new WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: "high-performance" });
+    this.renderer.debug.checkShaderErrors = process.env.NODE_ENV !== "production";
     this.renderer.setClearColor(0x000000, 0);
     this.renderer.toneMapping = NeutralToneMapping;
     this.renderer.toneMappingExposure = 1;
@@ -359,13 +318,6 @@ export class MaterialSticker {
     this.renderer.shadowMap.type = PCFShadowMap;
     // the shadow is redrawn only when the sticker or the light moves (tick), not every frame
     this.renderer.shadowMap.autoUpdate = false;
-    this.renderer.domElement.className = "ml-canvas";
-    this.renderer.domElement.setAttribute("aria-hidden", "true");
-    host.appendChild(this.renderer.domElement);
-
-    this.environmentTarget = materialStudio(this.renderer);
-    this.scene.environment = this.environmentTarget.texture;
-    this.scene.environmentIntensity = 1;
 
     // the key light, which casts the peeled corner's shadow
     this.key.position.set(-2.4, 3.2, 5.6);
@@ -389,7 +341,7 @@ export class MaterialSticker {
     this.shade.position.set(0.08, -0.16, -0.03);
     this.liner = new Mesh(
       new PlaneGeometry(W + PAD * 2, H + PAD * 2),
-      new MeshPhysicalMaterial({ map: linerTexture(), roughness: 0.42, clearcoat: 0.5, clearcoatRoughness: 0.25, alphaTest: 0.5 }),
+      new MeshPhysicalMaterial({ map: this.backing(liner), roughness: 0.42, clearcoat: 0.5, clearcoatRoughness: 0.25, alphaTest: 0.5 }),
     );
     this.liner.receiveShadow = true;
 
@@ -409,12 +361,28 @@ export class MaterialSticker {
     this.deform();
   }
 
-  async init(look: Substrate = "white", line = "White gloss film") {
+  private backing(sheet: InkSheet) {
+    const c = cnv(sheet.width, sheet.height);
+    c.getContext("2d")!.drawImage(sheet, 0, 0);
+    const t = new CanvasTexture(c);
+    t.colorSpace = SRGBColorSpace;
+    t.anisotropy = 8;
+    return t;
+  }
+
+  async init(look: Substrate, ink: InkSheet) {
     this.current = look;
-    this.use(await this.prepare(look, line));
-    this.resize();
-    this.bind();
+    this.sheets.set(look, ink);
+    this.environmentTarget = await materialStudio(this.renderer);
+    if (this.destroyed) return this.environmentTarget.dispose();
+    this.scene.environment = this.environmentTarget.texture;
+    this.use(await this.prepare(look));
+    this.size(this.setup.width, this.setup.height, this.setup.ratio);
     await this.renderer.compileAsync(this.scene, this.camera).catch(() => undefined);
+    await this.readyShadow();
+    if (this.destroyed) return;
+    this.renderer.shadowMap.needsUpdate = true;
+    this.renderer.render(this.scene, this.camera);
     gsap.ticker.add(this.tick);
     if (!this.reduce) {
       this.peel.v = this.maxPeel() * 0.7;
@@ -422,25 +390,32 @@ export class MaterialSticker {
     }
   }
 
-  /**
-   * Make every material ahead of time, one after another while the page is idle, and compile its
-   * shader in the background, so choosing one never has to wait for either.
-   */
-  async warm(list: { k: Substrate; line: string }[]) {
-    for (const { k, line } of list) {
-      if (this.destroyed) return;
-      await idle();
-      const look = await this.prepare(k, line);
-      if (this.destroyed) return;
-      await this.precompile(k, look);
-    }
+  /** Compiles what the peeled corner's shadow is drawn with (three only does it at the first drawing). */
+  private async readyShadow() {
+    const { material, geometry } = this.sticker;
+    const depth = new MeshDepthMaterial({ map: material.map, alphaTest: material.alphaTest, side: DoubleSide });
+    const into = new WebGLRenderTarget(1, 1);
+    this.renderer.setRenderTarget(into);
+    const done = this.renderer.compileAsync(new Mesh(geometry, depth), this.camera, this.scene);
+    this.renderer.setRenderTarget(null);
+    await done.catch(() => undefined);
+    into.dispose();
+  }
+
+  /** Make a material ahead of time and compile its shader, so choosing it never has to wait. */
+  async warm(k: Substrate, ink: InkSheet) {
+    if (this.destroyed) return;
+    this.sheets.set(k, ink);
+    const look = await this.prepare(k);
+    if (!this.destroyed) await this.precompile(k, look);
   }
 
   /** A new material, laid down like a fresh sticker (the ink line names it). */
-  show(k: Substrate, line: string) {
+  show(k: Substrate, ink?: InkSheet) {
+    if (ink) this.sheets.set(k, ink);
     if (k === this.current) return;
     this.current = k;
-    const ready = this.prepare(k, line);
+    const ready = this.prepare(k);
     if (this.reduce || this.drag) {
       void ready.then((look) => this.current === k && this.use(look));
       return;
@@ -487,19 +462,21 @@ export class MaterialSticker {
     return t;
   }
 
-  private prepare(k: Substrate, line: string): Promise<Look> {
-    const key = `${k}|${line}`;
-    let p = this.looks.get(key);
+  private prepare(k: Substrate): Promise<Look> {
+    let p = this.looks.get(k);
     if (!p) {
-      p = this.make(k, line);
-      this.looks.set(key, p);
+      p = this.make(k);
+      this.looks.set(k, p);
     }
     return p;
   }
 
-  private async make(k: Substrate, line: string): Promise<Look> {
+  private async make(k: Substrate): Promise<Look> {
     {
-      const { map, mask } = await printMaps(k, inkCanvas(line), this.fibre, 512);
+      const sheet = this.sheets.get(k)!;
+      const { map, mask } = await printMaps(k, sheet, this.fibre, 512);
+      if ("close" in sheet) sheet.close();
+      this.sheets.delete(k);
       const metal = METAL.has(k);
       const m = new MeshPhysicalMaterial({
         map,
@@ -654,12 +631,8 @@ export class MaterialSticker {
 
   /* -------------------------------------------------------------- camera and input */
 
-  private resize() {
-    const r = this.host.getBoundingClientRect();
-    const w = Math.max(1, r.width);
-    const h = Math.max(1, r.height);
-    // 1.5 is sharp on retina screens at a little over half the pixels of 2
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+  size(w: number, h: number, ratio: number) {
+    this.renderer.setPixelRatio(ratio);
     this.renderer.setSize(w, h, false);
     this.camera.aspect = w / h;
     const t = Math.tan((this.camera.fov * Math.PI) / 360);
@@ -673,9 +646,8 @@ export class MaterialSticker {
   }
 
   /** Where the pointer meets the sticker's plane, in the sticker's own coordinates. */
-  private at(e: { clientX: number; clientY: number }) {
-    const r = this.host.getBoundingClientRect();
-    this.ray.setFromCamera(new Vector2(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1), this.camera);
+  private at(e: Touch) {
+    this.ray.setFromCamera(new Vector2(e.x, -e.y), this.camera);
     this.board.updateMatrixWorld();
     const plane = new Plane(new Vector3(0, 0, 1), 0).applyMatrix4(this.board.matrixWorld);
     const p = this.ray.ray.intersectPlane(plane, new Vector3());
@@ -691,82 +663,68 @@ export class MaterialSticker {
     gsap.to(this.peel, { v: over ? REST + 0.3 : REST, duration: over ? 0.5 : 0.55, ease: over ? "peel" : "slap", overwrite: true, onUpdate: this.deform });
   }
 
-  private bind() {
-    const el = this.host;
-    const on = <K extends keyof HTMLElementEventMap>(t: K, fn: (e: HTMLElementEventMap[K]) => void) => {
-      el.addEventListener(t, fn as EventListener);
-      this.cleanup.push(() => el.removeEventListener(t, fn as EventListener));
-    };
-    on("pointermove", (e) => {
-      const r = el.getBoundingClientRect();
-      const nx = clamp(((e.clientX - r.left) / r.width) * 2 - 1, -1, 1);
-      const ny = clamp(((e.clientY - r.top) / r.height) * 2 - 1, -1, 1);
-      const d = this.drag;
-      if (d && d.id === e.pointerId) {
-        if (d.touch) {
-          d.moved ||= Math.hypot(e.clientX - d.x, e.clientY - d.y) > 8;
+  /** What the pointer does over the stage. */
+  touch(e: Touch) {
+    const d = this.drag;
+    switch (e.kind) {
+      case "move": {
+        if (d && d.id === e.id) {
+          if (d.touch) {
+            d.moved ||= Math.hypot(e.px - d.x, e.py - d.y) > 8;
+            return;
+          }
+          const p = this.at(e);
+          if (!p) return;
+          const dx = p.x - d.start.x;
+          const dy = p.y - d.start.y;
+          const along = dx * this.dir.x + dy * this.dir.y;
+          this.peel.v = clamp(d.peel + Math.max(along, Math.hypot(dx, dy) * 0.6) * 0.55, 0.05, this.maxPeel());
+          d.moved = true;
+          this.deform();
           return;
         }
+        if (!e.mouse) return;
+        const nx = clamp(e.x, -1, 1);
+        const ny = clamp(e.y, -1, 1);
+        // the board leans to the pointer and the studio turns, so the highlights sweep across
+        gsap.to(this.s, { tiltX: ny * 0.14, tiltY: nx * 0.2, env: nx * 1.1, duration: this.reduce ? 0 : 1, ease: "power3.out", overwrite: "auto" });
         const p = this.at(e);
-        if (!p) return;
-        const dx = p.x - d.start.x;
-        const dy = p.y - d.start.y;
-        const along = dx * this.dir.x + dy * this.dir.y;
-        this.peel.v = clamp(d.peel + Math.max(along, Math.hypot(dx, dy) * 0.6) * 0.55, 0.05, this.maxPeel());
-        d.moved = true;
-        this.deform();
+        this.lift(Boolean(p && this.inside(p)));
         return;
       }
-      if (e.pointerType !== "mouse") return;
-      // the board leans to the pointer and the studio turns, so the highlights sweep across
-      gsap.to(this.s, { tiltX: ny * 0.14, tiltY: nx * 0.2, env: nx * 1.1, duration: this.reduce ? 0 : 1, ease: "power3.out", overwrite: "auto" });
-      const p = this.at(e);
-      this.lift(Boolean(p && this.inside(p)));
-    });
-    on("pointerleave", () => {
-      if (this.drag) return;
-      this.lift(false);
-      gsap.to(this.s, { tiltX: 0, tiltY: 0, env: 0, duration: 1.4, ease: "power3.out", overwrite: "auto" });
-    });
-    on("pointerdown", (e) => {
-      if (e.button !== 0) return;
-      const p = this.at(e);
-      if (!p || !this.inside(p)) return;
-      const touch = e.pointerType !== "mouse";
-      gsap.killTweensOf(this.peel);
-      if (!touch) {
-        el.setPointerCapture(e.pointerId);
-        el.dataset.dragging = "";
-      }
-      this.drag = { id: e.pointerId, start: p, peel: this.peel.v, touch, moved: false, x: e.clientX, y: e.clientY };
-    });
-    const up = (e: PointerEvent) => {
-      const d = this.drag;
-      if (!d || d.id !== e.pointerId) return;
-      this.drag = null;
-      delete el.dataset.dragging;
-      if (el.hasPointerCapture(e.pointerId)) el.releasePointerCapture(e.pointerId);
-      if (d.touch) {
-        if (d.moved || e.type === "pointercancel") return;
-        gsap
-          .timeline({ onUpdate: this.deform })
-          .to(this.peel, { v: this.maxPeel() * 0.6, duration: this.reduce ? 0 : 0.5, ease: "peel" })
-          .to(this.peel, { v: REST, duration: this.reduce ? 0 : 0.6, ease: "slap" }, "+=0.4");
+      case "leave":
+        if (d) return;
+        this.lift(false);
+        gsap.to(this.s, { tiltX: 0, tiltY: 0, env: 0, duration: 1.4, ease: "power3.out", overwrite: "auto" });
+        return;
+      case "down": {
+        const p = this.at(e);
+        if (!p || !this.inside(p)) return;
+        gsap.killTweensOf(this.peel);
+        if (e.mouse) this.held(true);
+        this.drag = { id: e.id, start: p, peel: this.peel.v, touch: !e.mouse, moved: false, x: e.px, y: e.py };
         return;
       }
-      gsap.to(this.peel, { v: this.hovering ? REST + 0.3 : REST, duration: this.reduce ? 0 : 0.6, ease: "slap", onUpdate: this.deform });
-    };
-    on("pointerup", up);
-    on("pointercancel", up);
-    const ro = new ResizeObserver(() => this.resize());
-    ro.observe(el);
-    this.cleanup.push(() => ro.disconnect());
-    const io = new IntersectionObserver(([en]) => {
-      this.visible = en.isIntersecting;
-      this.dirty = true;
-    });
-    io.observe(el);
-    this.cleanup.push(() => io.disconnect());
+      default:
+        if (!d || d.id !== e.id) return;
+        this.drag = null;
+        this.held(false);
+        if (d.touch) {
+          if (d.moved || e.kind === "cancel") return;
+          gsap
+            .timeline({ onUpdate: this.deform })
+            .to(this.peel, { v: this.maxPeel() * 0.6, duration: this.reduce ? 0 : 0.5, ease: "peel" })
+            .to(this.peel, { v: REST, duration: this.reduce ? 0 : 0.6, ease: "slap" }, "+=0.4");
+          return;
+        }
+        gsap.to(this.peel, { v: this.hovering ? REST + 0.3 : REST, duration: this.reduce ? 0 : 0.6, ease: "slap", onUpdate: this.deform });
+    }
+  }
+
+  /** In view or not: it only draws while it is. */
+  see(on: boolean) {
+    this.visible = on;
+    this.dirty = true;
   }
 
   private tick = () => {
@@ -793,7 +751,6 @@ export class MaterialSticker {
 
   destroy() {
     this.destroyed = true;
-    for (const off of this.cleanup) off();
     gsap.ticker.remove(this.tick);
     gsap.killTweensOf(this.peel);
     gsap.killTweensOf(this.s);
@@ -810,8 +767,7 @@ export class MaterialSticker {
     this.shade.material.map?.dispose();
     this.shade.material.dispose();
     this.shade.geometry.dispose();
-    this.environmentTarget.dispose();
+    this.environmentTarget?.dispose();
     this.renderer.dispose();
-    this.renderer.domElement.remove();
   }
 }

@@ -4,6 +4,7 @@
 @import "./store.css";
 @import "./home.css";
 @import "./pdp.css";
+@import "./transitions.css";
 
 /*
  * Label Bros: a label shop for business (2026-11-11). The press-blue field with liner-cream type
@@ -60,6 +61,7 @@
   --sy: clamp(52px, 7.5svh, 100px);
   --sy-sm: clamp(36px, 5svh, 64px);
   --max: 1520px;
+  --split: clamp(28px, 4vw, 64px); /* between the two halves of a section (store.css, one centre line) */
   --hdr: 68px;
   color-scheme: light;
 }
@@ -78,6 +80,13 @@ html {
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
   scroll-padding-top: calc(var(--hdr) + 16px);
+}
+/* links within a page glide. The scroll itself is the browser's own: it runs apart from the page's
+   code, so nothing the page does can make it stick */
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
 }
 
 body {
@@ -157,8 +166,8 @@ body {
 }
 
 .hero-fade {
-  animation: hero-fade 0.9s var(--ease-out) both;
-  animation-delay: calc(0.3s + var(--i, 0) * 0.07s);
+  animation: hero-fade 0.8s var(--ease-out) both;
+  animation-delay: calc(0.16s + var(--i, 0) * 0.06s);
 }
 @keyframes hero-fade {
   from {

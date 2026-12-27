@@ -2,6 +2,7 @@
 
 import { LinearFilter, Mesh, PerspectiveCamera, PlaneGeometry, Raycaster, SRGBColorSpace, Scene, ShaderMaterial, TextureLoader, Vector2, WebGLRenderer, type Texture } from "three";
 import { gsap } from "@/lib/gsap";
+import { pace } from "@/lib/pace";
 
 /*
  * A curved, endless gallery of product photographs (after React Bits' Circular Gallery, built on
@@ -95,6 +96,7 @@ export class CurvedGallery {
     private opts: { onActive: (i: number) => void; onTap: (i: number) => void; onReady: () => void },
   ) {
     this.renderer = new WebGLRenderer({ antialias: true, alpha: true, powerPreference: "high-performance" });
+    this.renderer.debug.checkShaderErrors = process.env.NODE_ENV !== "production"; // asking holds the page up
     this.renderer.setClearColor(0x000000, 0);
     this.renderer.domElement.className = "cg-canvas";
     this.renderer.domElement.setAttribute("aria-hidden", "true");
@@ -169,7 +171,7 @@ export class CurvedGallery {
     const r = this.host.getBoundingClientRect();
     this.W = Math.max(1, r.width);
     this.H = Math.max(1, r.height);
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const dpr = Math.min(window.devicePixelRatio || 1, 2) * pace.quality;
     this.renderer.setPixelRatio(dpr);
     this.renderer.setSize(this.W, this.H, false);
     // 1 world unit = 100 px at z = 0

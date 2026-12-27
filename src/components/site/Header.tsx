@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ViewTransition } from "react";
 import { CartDrawer } from "@/components/store/CartDrawer";
 import { ProductThumb } from "@/components/store/ProductMedia";
 import { PROOF, SHIPPING } from "@/lib/facts";
@@ -12,6 +13,7 @@ import { MegaMenu } from "./MegaMenu";
 import { MobileMenu } from "./MobileMenu";
 import { Search } from "./Search";
 import { QuickContact } from "./QuickContact";
+import { ReadyAhead } from "./ReadyAhead";
 
 /*
  * The shop's header: a line of promises, then the logo, Labels and Stickers (each a menu of
@@ -135,76 +137,81 @@ export function Header({ current }: { current?: string }) {
           ))}
         </ul>
       </div>
-      <header className="hdr" data-header>
-        <div className="hdr-in">
-          <Link href="/" aria-label="Label Bros, home" className="logo-link">
-            <Logo decorative />
-          </Link>
+      {/* it stays put while the page behind it changes, and its change of hands is what starts the
+          film between two pages (app/transitions.css) */}
+      <ViewTransition name="site-header" share="still" enter="still" exit="still" default="none">
+        <header className="hdr" data-header>
+          <div className="hdr-in">
+            <Link href="/" aria-label="Label Bros, home" className="logo-link">
+              <Logo decorative />
+            </Link>
 
-          <nav aria-label="Main" className="hdr-nav">
-            <MegaMenu label="Labels" href="/labels" current={current === "/labels"}>
-              <LabelsPanel />
-            </MegaMenu>
-            <MegaMenu label="Stickers" href="/stickers" current={current === "/stickers"}>
-              <StickersPanel />
-            </MegaMenu>
-            <Link href="/business" className="hdr-link" aria-current={current === "/business" ? "page" : undefined}>
-              Bulk &amp; business
-            </Link>
-            <Link href="/how-it-works" className="hdr-link" aria-current={current === "/how-it-works" ? "page" : undefined}>
-              How it works
-            </Link>
-          </nav>
+            <nav aria-label="Main" className="hdr-nav">
+              <MegaMenu label="Labels" href="/labels" current={current === "/labels"}>
+                <LabelsPanel />
+              </MegaMenu>
+              <MegaMenu label="Stickers" href="/stickers" current={current === "/stickers"}>
+                <StickersPanel />
+              </MegaMenu>
+              <Link href="/business" className="hdr-link" aria-current={current === "/business" ? "page" : undefined}>
+                Bulk &amp; business
+              </Link>
+              <Link href="/how-it-works" className="hdr-link" aria-current={current === "/how-it-works" ? "page" : undefined}>
+                How it works
+              </Link>
+            </nav>
 
-          <div className="hdr-tools">
-            <Search />
-            <CartDrawer />
-            <Link href="/labels" className="btn btn-primary btn-sm hdr-cta">
-              Shop labels
-            </Link>
-            <MobileMenu>
-              <nav aria-label="Main" className="mob-nav">
-                <details className="mob-group" open>
-                  <summary>
-                    <Link href="/labels">Labels</Link>
-                  </summary>
-                  <ul className="mm-list">
-                    {[...byProduct, ...byFormat].map((p) => (
-                      <MenuLink key={p.slug} p={p} />
-                    ))}
+            <div className="hdr-tools">
+              <Search />
+              <CartDrawer />
+              <Link href="/labels" className="btn btn-primary btn-sm hdr-cta">
+                Shop labels
+              </Link>
+              <MobileMenu>
+                <nav aria-label="Main" className="mob-nav">
+                  <details className="mob-group" open>
+                    <summary>
+                      <Link href="/labels">Labels</Link>
+                    </summary>
+                    <ul className="mm-list">
+                      {[...byProduct, ...byFormat].map((p) => (
+                        <MenuLink key={p.slug} p={p} />
+                      ))}
+                    </ul>
+                  </details>
+                  <details className="mob-group">
+                    <summary>
+                      <Link href="/stickers">Stickers</Link>
+                    </summary>
+                    <ul className="mm-list">
+                      {[...STICKER_PRODUCTS, ...DEALS, ...(SAMPLE_PACK ? [SAMPLE_PACK] : [])].map((p) => (
+                        <MenuLink key={p.slug} p={p} />
+                      ))}
+                    </ul>
+                  </details>
+                  <ul className="mob-links">
+                    <li>
+                      <Link href="/business">Bulk &amp; business</Link>
+                    </li>
+                    <li>
+                      <Link href="/how-it-works">How it works</Link>
+                    </li>
+                    <li>
+                      <Link href="/contact">Contact us</Link>
+                    </li>
                   </ul>
-                </details>
-                <details className="mob-group">
-                  <summary>
-                    <Link href="/stickers">Stickers</Link>
-                  </summary>
-                  <ul className="mm-list">
-                    {[...STICKER_PRODUCTS, ...DEALS, ...(SAMPLE_PACK ? [SAMPLE_PACK] : [])].map((p) => (
-                      <MenuLink key={p.slug} p={p} />
-                    ))}
-                  </ul>
-                </details>
-                <ul className="mob-links">
-                  <li>
-                    <Link href="/business">Bulk &amp; business</Link>
-                  </li>
-                  <li>
-                    <Link href="/how-it-works">How it works</Link>
-                  </li>
-                  <li>
-                    <Link href="/contact">Contact us</Link>
-                  </li>
-                </ul>
-                <Link href="/labels" className="btn btn-primary mob-cta">
-                  Shop labels
-                  <Arrow />
-                </Link>
-              </nav>
-            </MobileMenu>
+                  <Link href="/labels" className="btn btn-primary mob-cta">
+                    Shop labels
+                    <Arrow />
+                  </Link>
+                </nav>
+              </MobileMenu>
+            </div>
           </div>
-        </div>
-      </header>
+        </header>
+      </ViewTransition>
       <HeaderScroll />
+      <ReadyAhead />
       <QuickContact />
     </>
   );

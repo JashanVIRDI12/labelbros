@@ -2,10 +2,12 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { BulkSlider } from "@/components/fx/BulkSlider";
 import { MaterialLab } from "@/components/fx/MaterialLab";
+import { Seam } from "@/components/fx/Seam";
 import { Hero } from "@/components/hero/Hero";
 import { Faq, HOME_FAQ } from "@/components/home/Faq";
 import { FormatCards } from "@/components/home/FormatCards";
 import { ProcessSteps } from "@/components/home/ProcessSteps";
+import { Snow } from "@/components/home/Snow";
 import { StickerCards } from "@/components/home/StickerCards";
 import { TapeMarquee } from "@/components/home/TapeMarquee";
 import { Footer } from "@/components/site/Footer";
@@ -19,7 +21,7 @@ import { ProductCard } from "@/components/store/ProductCard";
 import { QuickPrice } from "@/components/store/QuickPrice";
 import { pageMeta } from "@/lib/meta";
 import { LABEL_PRODUCTS, STICKER_MATERIALS, productBySlug } from "@/lib/products";
-import { BASE_URL, BRAND, CONTACT } from "@/lib/site";
+import { BASE_URL, BRAND, CHRISTMAS, CONTACT } from "@/lib/site";
 
 // the footer's address, in parts: "12545 Coleraine Dr, Unit 9, Caledon, ON L7E 3B5"
 const addressParts = CONTACT.address.match(/^(.+), ([^,]+), ([A-Z]{2}) ([A-Z]\d[A-Z] ?\d[A-Z]\d)$/);
@@ -92,17 +94,17 @@ export default function Home() {
 
         <section className="shelf-sec" aria-labelledby="by-product-title">
           <div className="sec-head">
-            <div className="grid gap-3">
-              <h2 id="by-product-title" className="display sec-title" data-reveal>
-                FIND THE RIGHT LABEL FOR YOUR PRODUCT
-              </h2>
+            <h2 id="by-product-title" className="display sec-title" data-reveal>
+              FIND THE RIGHT LABEL FOR YOUR PRODUCT
+            </h2>
+            <div className="sec-side">
               <p className="sec-lede">Explore <strong>product labels</strong> for food, drinks, candles, cosmetics and more. Our <strong>custom product labels</strong> give you room for your branding, product details and finishing touches, with materials suited to your packaging.</p>
               <p className="sec-lede">Choose a category to start creating your <strong>custom printed labels</strong>.</p>
+              <Link href="/labels" className="text-link">
+                View all labels
+                <Arrow />
+              </Link>
             </div>
-            <Link href="/labels" className="text-link">
-              View all labels
-              <Arrow />
-            </Link>
           </div>
           <ul className="grid-cards grid-cards-3">
             {byProduct.map((p) => (
@@ -113,6 +115,7 @@ export default function Home() {
           </ul>
         </section>
 
+        <Seam kind="roll" />
         <FormatCards products={byFormat} />
 
         <MaterialLab />
@@ -133,6 +136,7 @@ export default function Home() {
           </div>
         </BulkSlider>
         <ProcessSteps />
+        <Seam kind="cut" />
         <StickerCards products={STICKER_MATERIALS} />
 
         <TrustStrip className="trust-home" />
@@ -149,6 +153,7 @@ export default function Home() {
           ],
         }}
       />
+      {CHRISTMAS && <Snow />}
       <JsonLd data={ORGANIZATION} />
     </>
   );

@@ -19,7 +19,8 @@ export const BASE_URL = SITE_URL || "https://labelbros.ca";
 
 /**
  * Christmas dress (client, 2026-12-04, "for now"): holiday stickers on the homepage's sticker table
- * (hero/engine/christmas.ts) and a Santa hat on the logo (site/Logo.tsx). Turn off in January.
+ * (hero/engine/christmas.ts), a Santa hat on the logo (site/Logo.tsx) and snow falling in front of
+ * the homepage (home/Snow.tsx, 2026-12-27). Turn off in January.
  */
 export const CHRISTMAS = true;
 

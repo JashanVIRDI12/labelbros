@@ -59,6 +59,93 @@
   color: var(--color-field);
 }
 
+/* ---------- Snow in front of the page, while CHRISTMAS is on (home/Snow.tsx, 2026-12-27) ---------- */
+
+.snow {
+  position: fixed;
+  inset: 0;
+  z-index: 60; /* over the page and the header (50), under the quick buttons (70) and the quote drawer (85) */
+  width: 100%;
+  height: 100lvh;
+  pointer-events: none;
+}
+/* an open menu or cart lives in the header: it comes in front */
+body:has(.hdr [data-open]) .snow {
+  z-index: 40;
+}
+.home .rv {
+  padding-bottom: clamp(24px, 4svh, 48px); /* the FAQ brings its own space */
+}
+.snow-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 32px;
+  font-size: var(--text-14);
+  font-weight: 650;
+  color: var(--color-liner);
+  text-decoration: underline;
+  text-decoration-color: rgb(245 241 232 / 0.45);
+  text-underline-offset: 4px;
+}
+.snow-btn:hover {
+  text-decoration-color: currentColor;
+}
+.snow-btn svg {
+  width: 15px;
+  height: 15px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* ---------- The seams between sections (2026-12-27) ----------
+   fx/Seam.tsx: a roll unrolls, a row of stickers is die-cut. The canvas is drawn as you scroll; the
+   heights live here so nothing shifts when it starts. */
+
+.seam {
+  position: relative;
+  height: var(--seam);
+  margin-top: var(--seam-top, 0px);
+  pointer-events: none;
+}
+.seam canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.seam-roll {
+  --seam: clamp(230px, 38svh, 370px);
+  --seam-top: clamp(12px, 2vw, 28px);
+}
+.seam-cut {
+  --seam: clamp(170px, 28svh, 264px);
+  --seam-top: clamp(20px, 3vw, 44px);
+}
+@media (max-width: 767px) {
+  .seam-roll {
+    --seam: clamp(210px, 33svh, 290px);
+  }
+  .seam-cut {
+    --seam: clamp(160px, 23svh, 200px);
+  }
+}
+/* a seam brings its own air: what follows starts close to it */
+.seam + section {
+  padding-top: clamp(16px, 3svh, 40px);
+}
+@media (prefers-reduced-motion: reduce) {
+  .seam {
+    display: none;
+  }
+  .seam + section {
+    padding-top: var(--sy);
+  }
+}
+
 /* ---------- Labels for your product: the curved gallery ---------- */
 
 .lg-sec {
@@ -422,16 +509,13 @@
 
 .lab {
   display: grid;
-  gap: clamp(28px, 4vw, 64px);
-  align-items: center;
+  gap: var(--split);
   max-width: var(--max);
   margin: 0 auto;
   padding: var(--sy) var(--gutter) 0;
 }
-@media (min-width: 1024px) {
-  .lab {
-    grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
-  }
+.lab-copy .sec-lede {
+  margin-top: 18px;
 }
 .lab-list {
   display: grid;
@@ -728,10 +812,6 @@
   initial-value: 0.5;
 }
 
-.sm-head {
-  display: grid;
-  gap: 10px;
-}
 .sm-card {
   --mx: 0.5;
   --my: 0.5;
@@ -958,8 +1038,8 @@
 }
 @media (min-width: 1024px) {
   .ps {
-    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
-    gap: clamp(40px, 6vw, 110px);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--split);
   }
   .ps-side {
     position: sticky;
@@ -971,7 +1051,7 @@
 /* the track: a dashed cut line from each icon down to the next, filling in yellow */
 .ps-list {
   --icon: clamp(56px, 5vw, 72px);
-  --gap: clamp(44px, 7svh, 84px);
+  --gap: clamp(40px, 6svh, 68px);
   display: grid;
   gap: var(--gap);
 }
@@ -1043,7 +1123,6 @@
 }
 .ps-facts {
   display: grid;
-  max-width: 460px;
   margin-top: 4px;
   border-top: 1.5px solid rgb(245 241 232 / 0.5);
   font-size: var(--text-15);
