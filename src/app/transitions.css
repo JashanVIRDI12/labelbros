@@ -1,12 +1,12 @@
 /*
- * Page changes (client, 2026-12-27: like a film, and the pages must slide in and out). The set stays
- * and the scene changes: the blue ground, the promise bar, the header and the quote buttons hold still
- * while the pages slide past behind them. From a product card it is a match cut: the photo itself
- * travels to its place on the product page.
+ * Page changes (client, 2026-12-27: like a film, smooth and soft; sliding the pages sideways was tried
+ * the same day and replaced). The set stays and the scene changes: the blue ground, the promise bar,
+ * the header and the quote buttons hold still while one page melts into the next. From a product card
+ * it is a match cut: the photo itself travels to its place on the product page.
  *
  * It runs on the browser's own view transitions, started by the header changing hands between pages
  * (<ViewTransition> in site/Header.tsx), on snapshots, off the main thread. The new page is up from
- * the first moments and can be clicked at once. Which way it slides, and Back and Forward, are in lib/page-way.ts.
+ * the first moments and can be clicked at once. Back and Forward are in lib/page-way.ts.
  * Browsers without view transitions just change page.
  */
 
@@ -31,23 +31,29 @@ html:has(.drawer[data-open], .srch[open], .mob-panel[data-open]) .qc {
 }
 
 /*
- * The page: one strip of film. The new page comes in from the right and pushes the old one out to the
- * left; going back, the strip runs back. Only transforms, so the graphics chip does all of it.
+ * The page: the old one melts away while the new one comes up and settles into place, a small drift
+ * upwards for both (downwards going back). Only opacity and transforms, so the graphics chip does all
+ * of it; no blur, which would have to be worked out again for the whole screen in every frame.
  */
 :root {
-  --slide-time: 0.72s;
-  --slide: cubic-bezier(0.56, 0, 0.12, 1);
-  --slide-way: 1;
-  --slide-far: 104vw; /* a sliver of blue between the frames */
+  --melt-out: 0.34s;
+  --melt-in: 0.52s;
+  --melt-wait: 0.12s; /* the new page starts as the old one is going, so two texts are never both strong */
+  --melt-settle: 0.78s;
+  --melt-drift: 22px;
+  --melt-way: 1;
 }
 @media (max-width: 767px) {
   :root {
-    --slide-time: 0.56s;
-    --slide-far: 108vw;
+    --melt-out: 0.28s;
+    --melt-in: 0.44s;
+    --melt-wait: 0.1s;
+    --melt-settle: 0.64s;
+    --melt-drift: 14px;
   }
 }
 html[data-way="back"] {
-  --slide-way: -1;
+  --melt-way: -1;
 }
 ::view-transition-image-pair(root) {
   isolation: auto;
@@ -57,19 +63,22 @@ html[data-way="back"] {
   mix-blend-mode: normal;
 }
 ::view-transition-old(root) {
-  animation: var(--slide-time) var(--slide) both slide-out;
+  animation: var(--melt-out) cubic-bezier(0.4, 0, 0.6, 1) both melt-out;
 }
 ::view-transition-new(root) {
-  animation: var(--slide-time) var(--slide) both slide-in;
+  animation:
+    var(--melt-in) cubic-bezier(0.3, 0, 0.3, 1) var(--melt-wait) both film-arrive,
+    var(--melt-settle) cubic-bezier(0.16, 1, 0.3, 1) var(--melt-wait) both melt-settle;
 }
-@keyframes slide-out {
+@keyframes melt-out {
   to {
-    transform: translate3d(calc(var(--slide-far) * var(--slide-way) * -1), 0, 0);
+    opacity: 0;
+    transform: translate3d(0, calc(var(--melt-drift) * var(--melt-way) * -0.5), 0);
   }
 }
-@keyframes slide-in {
+@keyframes melt-settle {
   from {
-    transform: translate3d(calc(var(--slide-far) * var(--slide-way)), 0, 0);
+    transform: translate3d(0, calc(var(--melt-drift) * var(--melt-way)), 0);
   }
 }
 
@@ -115,11 +124,11 @@ html[data-way="back"] {
   }
 }
 
-/* the match cut: the photo crosses the strip to its place on the new page */
+/* the match cut: the photo glides to its place on the new page */
 ::view-transition-group(.match-cut) {
   z-index: 0;
-  animation-duration: var(--slide-time);
-  animation-timing-function: var(--slide);
+  animation-duration: 0.7s;
+  animation-timing-function: cubic-bezier(0.5, 0, 0.1, 1);
 }
 ::view-transition-image-pair(.match-cut) {
   isolation: auto;
@@ -140,12 +149,14 @@ html[data-way="back"] {
 ::view-transition-new(.match-cut) {
   animation: 0.3s ease 0.14s both film-arrive;
 }
-/* the photo is in sight on one of the two pages only: it leaves, or comes, with that page */
+/* a photo in sight on one of the two pages only goes, or comes, with that page */
 ::view-transition-old(.match-cut):only-child {
-  animation: var(--slide-time) var(--slide) both slide-out;
+  animation: var(--melt-out) cubic-bezier(0.4, 0, 0.6, 1) both melt-out;
 }
 ::view-transition-new(.match-cut):only-child {
-  animation: var(--slide-time) var(--slide) both slide-in;
+  animation:
+    var(--melt-in) cubic-bezier(0.3, 0, 0.3, 1) var(--melt-wait) both film-arrive,
+    var(--melt-settle) cubic-bezier(0.16, 1, 0.3, 1) var(--melt-wait) both melt-settle;
 }
 
 @media (prefers-reduced-motion: reduce) {
