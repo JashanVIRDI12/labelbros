@@ -425,6 +425,23 @@
   color: var(--fg-soft);
   text-wrap: pretty;
 }
+/* what is already set in a fixed pack */
+.cfg-facts {
+  display: grid;
+  margin-block: 2px;
+  border-top: 1px solid var(--rule);
+}
+.cfg-facts div {
+  display: grid;
+  grid-template-columns: 76px minmax(0, 1fr);
+  gap: 12px;
+  padding: 6px 0 5px;
+  border-bottom: 1px solid var(--rule);
+}
+.cfg-facts dt {
+  font-weight: 750;
+  color: var(--fg);
+}
 .pdp .cfg-sum {
   background: var(--color-sand);
 }
@@ -664,6 +681,28 @@
   margin-bottom: 6px;
   font-size: clamp(1.1rem, 1.5vw, 1.35rem);
   font-weight: 800;
+}
+/* a comparison in the page's own words */
+.pdp-label-table {
+  width: 100%;
+  margin-bottom: 10px;
+  border-top: 2px solid var(--rule-strong);
+  font-size: var(--text-15);
+  text-align: left;
+}
+.pdp-label-table :is(th, td) {
+  padding: 13px 18px 13px 0;
+  border-bottom: 1px solid var(--rule);
+  vertical-align: top;
+}
+.pdp-label-table :is(th, td):last-child {
+  padding-right: 0;
+}
+.pdp-label-table th {
+  font-weight: 800;
+}
+.pdp-label-table td {
+  color: var(--fg-soft);
 }
 /* other products in the page's own words, under the shelf */
 .pdp-more-cards {

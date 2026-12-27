@@ -64,6 +64,7 @@ function RelatedLinks() {
 }
 
 export const HOLOGRAPHIC_COPY: LabelPageCopy = {
+  heading: "Custom Holographic Stickers",
   Details,
   AfterFaq: RelatedLinks,
   introFacts: ["Glossy rainbow finish", "Die-cut, circle or square", "Free digital proof"],

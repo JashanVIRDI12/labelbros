@@ -705,7 +705,7 @@ const ALL: Product[] = [
   },
   {
     slug: "metallic-stickers",
-    updated: "2026-12-04",
+    updated: "2026-12-27",
     name: "Silver & gold stickers",
     plural: "metallic stickers",
     range: "stickers",
@@ -714,10 +714,10 @@ const ALL: Product[] = [
     tagline: "Brushed silver or gold for a premium shine.",
     aboutTitle: "Silver & gold stickers. Showcase your brand in metallic.",
     about: [
-      "Give your logo or artwork a metallic backdrop with custom silver and gold stickers. Silver adds a cool, reflective sheen, while gold brings a warmer finish to gift boxes, branded seals, and special edition packaging.",
-      "Keep the design simple to show more of the metallic material, or pair it with bold lettering for a striking contrast.",
+      "Give your logo or artwork a brushed gold or silver background. Our custom metallic stickers bring a reflective finish to product packaging, gift boxes, merchandise and promotional giveaways.",
+      "Choose gold for a warmer appearance or silver for a cooler sheen, then select gloss or matte. Upload your artwork or ask for design help, and approve a free digital proof before printing.",
     ],
-    cta: { title: "Make it official. Seal it in silver or gold.", text: "Finish your next gift box, product launch, or event package with a metallic sticker bearing your name. Choose silver or gold and make that final detail yours." },
+    cta: { title: "Make your next sticker metallic.", text: "Finish your next collection, gift box or promotional package with metallic stickers made from your artwork. Choose gold or silver, set your size and quantity, and approve your free proof before printing." },
     uses: ["Premium packaging", "Candles and spirits", "Gift boxes"],
     image: { src: "/products/realistic/metallic-stickers.webp", w: 1024, h: 1280, alt: "Matching round 2 inch gold and silver Your Brand metallic stickers", thumb: "/products/realistic/metallic-stickers-thumb.webp", label: { src: "/products/labels/sticker.webp", w: 716, h: 720, aspect: 0.9942 } },
     tone: "blue",
@@ -727,8 +727,8 @@ const ALL: Product[] = [
     materials: ["gold", "silver"],
     badge: "Premium",
     seo: {
-      title: "Custom silver and gold stickers",
-      description: "Custom metallic silver and gold stickers in any shape and size, gloss or matte. Free proof before we print, printed in Canada, free shipping over $100.",
+      title: "Metallic Stickers | Custom Gold & Silver | Label Bros",
+      description: "Create custom metallic stickers in brushed gold or silver. Choose gloss or matte, customise your shape and size, and approve a free digital proof.",
     },
   },
 
@@ -824,19 +824,19 @@ const ALL: Product[] = [
   // ---------- sticker deals (Sticker Bros' published deals, 2026-11-09; to be checked weekly) ----------
   {
     slug: "50-3in-custom-stickers",
-    updated: "2026-12-04",
+    updated: "2026-12-27",
     name: "50 custom stickers, 3 in",
     plural: "custom stickers",
     range: "stickers",
     kind: "deal",
     group: "deals",
     tagline: "Fifty 3 inch die-cut stickers of your design.",
-    aboutTitle: "50 custom stickers. Make them yours.",
+    aboutTitle: "Your design, printed on white vinyl",
     about: [
-      "Turn your logo, illustration, or favourite design into 50 vinyl stickers to share, sell, or give away. Each sticker follows the shape of your artwork and measures 3 inches at its widest or tallest point.",
-      "Bring your own design or let us create it for you. You’ll see a free proof before we print.",
+      "Turn your logo, illustration or message into a batch of 50 custom stickers to share, sell or include with customer orders.",
+      "These 3 inch stickers are printed on white vinyl and cut around your artwork. Choose gloss or matte, send your design or request help, then review a free digital proof before printing.",
     ],
-    cta: { title: "Get your first batch of 50 out there.", text: "Hand them out at your next event, tuck them into orders, or sell them as merch. Get 50 vinyl stickers cut around your design, each measuring 3 inches on its longest side." },
+    cta: { title: "Get your first batch of 50 out there.", text: "Hand them out, pack them with orders or sell them as merch. Choose your finish, send your artwork and approve your first batch of 3 inch stickers." },
     uses: ["Try a design", "Events", "Merch"],
     image: { src: "/products/realistic/50-3in-custom-stickers.webp", w: 1024, h: 1280, alt: "Stack of matching 3 inch red Your Brand custom vinyl stickers", thumb: "/products/realistic/50-3in-custom-stickers-thumb.webp", label: { src: "/products/labels/sticker.webp", w: 716, h: 720, aspect: 0.9942 } },
     tone: "ink",
@@ -845,7 +845,10 @@ const ALL: Product[] = [
     priceUsd: 29,
     valueUsd: 71,
     badge: "Deal",
-    seo: { title: "50 custom stickers, 3 inch", description: "Fifty 3 inch die-cut vinyl stickers of your design at one fixed price. Upload your artwork, approve your free proof, and we print them in Canada." },
+    seo: {
+      title: "50 Custom 3 Inch Stickers | White Vinyl | Label Bros",
+      description: "Order 50 custom vinyl stickers, each 3 inches on its longest side. Choose gloss or matte, upload your artwork and approve a free digital proof before printing.",
+    },
   },
   {
     slug: "250-3in-vinyl-stickers",

@@ -37,7 +37,9 @@ import { GLITTER_COPY } from "./glitter-stickers";
 import { CUSTOM_LABEL_COPY } from "./custom-labels";
 import { KRAFT_COPY } from "./kraft-stickers";
 import { HOLOGRAPHIC_COPY } from "./holographic-stickers";
-import { LABEL_BULK_PANEL, LabelBulkCopy, LabelIntro, type LabelPageCopy } from "./label-page-copy";
+import { LABEL_BULK_PANEL, LabelBulkCopy, LabelIntro, OrderIntro, type LabelPageCopy } from "./label-page-copy";
+import { METALLIC_COPY } from "./metallic-stickers";
+import { PACK_OF_50_COPY } from "./50-3in-custom-stickers";
 
 /*
  * A product page, rebuilt 2026-11-12. The stage fits the photograph's proportions and stays
@@ -63,6 +65,8 @@ const LABEL_COPY: Partial<Record<string, LabelPageCopy>> = {
   "holographic-stickers": HOLOGRAPHIC_COPY,
   "clear-stickers": CLEAR_COPY,
   "glitter-stickers": GLITTER_COPY,
+  "metallic-stickers": METALLIC_COPY,
+  "50-3in-custom-stickers": PACK_OF_50_COPY,
 };
 
 export function generateStaticParams() {
@@ -99,7 +103,7 @@ export default async function ProductPage({ params }: { params: Params }) {
     ...p.cta,
     links: [
       { href: "#customize-order", label: copy.orderLabel },
-      { href: "/business#quote", label: "Get a quote" },
+      copy.closingLink ?? { href: "/business#quote", label: "Get a quote" },
     ],
   } : p.cta;
   return (
@@ -112,11 +116,13 @@ export default async function ProductPage({ params }: { params: Params }) {
 }
 
 function Product({ p, copy }: { p: Product; copy?: LabelPageCopy }) {
-  const holographic = copy === HOLOGRAPHIC_COPY;
-  const preserveProductHeading = copy === CUSTOM_LABEL_COPY || copy === KRAFT_COPY || copy === CLEAR_COPY || copy === GLITTER_COPY;
-  const title = holographic ? "Custom Holographic Stickers" : copy && !preserveProductHeading ? p.aboutTitle : p.name;
+  // the label pages' copy opens on its own headline and leaves out the shelf; the stickers' and the
+  // general label page's open on the product's name and keep it
+  const named = !copy || p.range === "stickers" || copy === CUSTOM_LABEL_COPY;
+  const title = copy?.heading ?? (named ? p.name : p.aboutTitle);
   const Details = copy?.Details;
   const AfterBulk = copy?.AfterBulk;
+  const AfterSteps = copy?.AfterSteps;
   const AfterFaq = copy?.AfterFaq;
   const More = copy?.More;
   const section = p.range === "labels" ? { name: "Labels", href: "/labels" } : { name: "Stickers", href: "/stickers" };
@@ -148,7 +154,7 @@ function Product({ p, copy }: { p: Product; copy?: LabelPageCopy }) {
   const [lead, ...rest] = p.about;
   // the ordering guide in the client's words: sticker pages (and the sample pack) have their own
   const steps = p.range === "stickers" || p.noArtwork ? STICKER_STEPS : labelSteps();
-  const moreSection = (!copy || holographic || preserveProductHeading) && more.length > 0 && (
+  const moreSection = named && more.length > 0 && (
     <section className="lg-sec pdp-more" aria-labelledby="more-title">
       <div className="lg-head">
         <h2 id="more-title" className="display lg-title" data-reveal>
@@ -175,7 +181,8 @@ function Product({ p, copy }: { p: Product; copy?: LabelPageCopy }) {
         <section className="pdp-top" aria-labelledby="pdp-title">
           <Configurator
             p={p}
-            words={copy?.customize}
+            title={copy?.customizeTitle}
+            words={copy?.customize && <OrderIntro copy={copy} />}
             media={<ProductPhoto p={p} priority sizes={STAGE_PHOTO.sizes} />}
             head={
               <div className="pdp-head">
@@ -240,6 +247,7 @@ function Product({ p, copy }: { p: Product; copy?: LabelPageCopy }) {
           orderHref={p.noArtwork ? "/shop/custom-labels" : "#customize-order"}
           orderLabel={p.noArtwork ? "Start a custom order" : "Back to your order"}
         />
+        {AfterSteps && <AfterSteps />}
         {More && moreSection}
         {copy ? <Faq title="Frequently asked questions" items={copy.faq} lede={null} /> : <TrustStrip compact className="pdp-trust" />}
         {AfterFaq && <AfterFaq />}
