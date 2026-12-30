@@ -1,5 +1,5 @@
 import Image from "next/image";
-import { CHRISTMAS } from "@/lib/site";
+import { CHRISTMAS, CHRISTMAS_LOGO } from "@/lib/site";
 
 /**
  * The same outlined artwork is used on the site and in the downloadable brand files. In December
@@ -19,7 +19,7 @@ export function Logo({ className = "", decorative = false }: { className?: strin
         loading="eager"
         draggable={false}
       />
-      {CHRISTMAS && <SantaHat />}
+      {CHRISTMAS && CHRISTMAS_LOGO && <SantaHat />}
     </span>
   );
 }

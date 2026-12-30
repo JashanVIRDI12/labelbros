@@ -43,7 +43,7 @@ const patch = (f, change) => {
   const file = path.join(work, f);
   if (existsSync(file)) writeFileSync(file, change(readFileSync(file, "utf8")));
 };
-for (const f of ["src/app/robots.ts", "src/app/sitemap.ts"]) patch(f, (s) => `${s}\nexport const dynamic = "force-static";\n`);
+for (const f of ["src/app/robots.ts", "src/app/sitemap.ts", "src/app/search.json/route.ts"]) patch(f, (s) => `${s}\nexport const dynamic = "force-static";\n`);
 patch("src/app/shop/[slug]/page.tsx", (s) => s.replace(/^export const instant = false;$/m, ""));
 // card payments need the server (Stripe Checkout and its webhook): plain files always order on WhatsApp
 patch("src/lib/site.ts", (s) => s.replace(/^export const PAY_ONLINE: boolean = true;$/m, "export const PAY_ONLINE: boolean = false;"));

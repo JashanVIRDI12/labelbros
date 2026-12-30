@@ -23,6 +23,8 @@ export const BASE_URL = SITE_URL || "https://labelbros.ca";
  * the homepage (home/Snow.tsx, 2026-12-27). Turn off in January.
  */
 export const CHRISTMAS = true;
+// The regular logo is back; the homepage holiday effects remain independent.
+export const CHRISTMAS_LOGO = false;
 
 /*
  * Google Tag Manager (SEO plan, phase 1, 2026-12-03; the client's container GTM-5X4PMP9G since
